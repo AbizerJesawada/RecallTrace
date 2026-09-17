@@ -100,10 +100,15 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-Day 1: defining the fictional policy, scenarios, and expected
-decisions.
+Day 2 completed:
 
-No agent results or performance claims exist yet.
+- Fictional policy and three scenarios defined
+- Local Granite 4.2 8B model installed
+- Six memory-tool schemas tested
+- Initial tool-calling check passed 6/6 cases
+
+These are feasibility results from designed prompts, not agent
+performance results.
 
 ## Planned duration
 
