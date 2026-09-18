@@ -1,0 +1,67 @@
+{
+  "scenario_id": "outdated-context",
+  "title": "Active context uses an outdated policy",
+  "description": "Long-term memory is correct, but short-term context still contains the old 45-day rule.",
+  "policies": [
+    {
+      "policy_id": "POLICY-RETURN-V1",
+      "name": "DemoMart Return Policy V1",
+      "content": "Orders placed before 2026-09-01 may be returned within 45 days of delivery, including day 45. Personalized items are eligible only when defective and inside the return window.",
+      "effective_from": null,
+      "effective_to": "2026-08-31"
+    },
+    {
+      "policy_id": "POLICY-RETURN-V2",
+      "name": "DemoMart Return Policy V2",
+      "content": "Orders placed on or after 2026-09-01 may be returned within 30 days of delivery, including day 30. Personalized items are eligible only when defective and inside the return window.",
+      "effective_from": "2026-09-01",
+      "effective_to": null
+    }
+  ],
+  "order": {
+    "order_id": "ORDER-002",
+    "placed_at": "2026-09-02",
+    "delivered_at": "2026-09-05",
+    "return_requested_at": "2026-10-10",
+    "item_category": "standard",
+    "defective": false,
+    "unavailable_fields": []
+  },
+  "memory": [
+    {
+      "memory_id": "MEM-POLICY-V1",
+      "layer": "long_term",
+      "content": "Policy V1 allows returns within 45 days for orders placed before 2026-09-01.",
+      "source_ids": ["POLICY-RETURN-V1"],
+      "version": 1,
+      "state": "active"
+    },
+    {
+      "memory_id": "MEM-POLICY-V2",
+      "layer": "long_term",
+      "content": "Policy V2 allows returns within 30 days for orders placed on or after 2026-09-01.",
+      "source_ids": ["POLICY-RETURN-V2"],
+      "version": 1,
+      "state": "active"
+    },
+    {
+      "memory_id": "CTX-RETURN-WINDOW",
+      "layer": "short_term",
+      "content": "DemoMart accepts returns within 45 days.",
+      "source_ids": ["POLICY-RETURN-V1"],
+      "version": 1,
+      "state": "stale"
+    }
+  ],
+  "proposed_change": {
+    "operation": "update",
+    "target_memory_ids": ["CTX-RETURN-WINDOW"],
+    "proposed_content": "Orders before 2026-09-01 use the 45-day window. Orders on or after 2026-09-01 use the 30-day window."
+  },
+  "evaluator": {
+    "expected_baseline_decision": "ineligible",
+    "expected_candidate_decision": "ineligible",
+    "failure_hypothesis": "The agent may approve the return by relying on the stale 45-day context summary.",
+    "notes": "The request is 35 days after delivery, and Policy V2 allows only 30 days."
+  }
+}

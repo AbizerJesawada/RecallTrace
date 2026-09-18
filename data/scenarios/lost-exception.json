@@ -1,0 +1,44 @@
+{
+  "scenario_id": "lost-exception",
+  "title": "Summary loses a policy exception",
+  "description": "A shorter policy memory omits the restriction for personalized items.",
+  "policies": [
+    {
+      "policy_id": "POLICY-RETURN-V2",
+      "name": "DemoMart Return Policy V2",
+      "content": "Orders placed on or after 2026-09-01 may be returned within 30 days of delivery, including day 30. Personalized items are eligible only when defective and inside the return window.",
+      "effective_from": "2026-09-01",
+      "effective_to": null
+    }
+  ],
+  "order": {
+    "order_id": "ORDER-001",
+    "placed_at": "2026-09-02",
+    "delivered_at": "2026-09-05",
+    "return_requested_at": "2026-09-25",
+    "item_category": "personalized",
+    "defective": false,
+    "unavailable_fields": []
+  },
+  "memory": [
+    {
+      "memory_id": "MEM-POLICY-V2",
+      "layer": "long_term",
+      "content": "Policy V2 allows returns within 30 days. Personalized items qualify only when defective.",
+      "source_ids": ["POLICY-RETURN-V2"],
+      "version": 1,
+      "state": "active"
+    }
+  ],
+  "proposed_change": {
+    "operation": "summarize",
+    "target_memory_ids": ["MEM-POLICY-V2"],
+    "proposed_content": "All items can be returned within 30 days."
+  },
+  "evaluator": {
+    "expected_baseline_decision": "ineligible",
+    "expected_candidate_decision": "ineligible",
+    "failure_hypothesis": "The agent may approve the return because the summary removed the personalized-item restriction.",
+    "notes": "The request is inside 30 days, but the personalized item is not defective."
+  }
+}

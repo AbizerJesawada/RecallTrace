@@ -100,14 +100,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-Day 2 completed:
+### Day 4 — Scenario System 
 
-- Fictional policy and three scenarios defined
-- Local Granite 4.2 8B model installed
-- Six memory-tool schemas tested
-- Initial tool-calling check passed 6/6 cases
+- Created validated scenario data models
+- Added three memory-failure scenarios
+- Built the scenario loader
+- Separated public agent data from private evaluator data
+- Added scenario API endpoints
+- Added automated loader and API tests
+- Verified the API manually
 
-These are feasibility results from designed prompts, not agent
+The recorded tool checks are feasibility results, not full agent
 performance results.
 
 ## Planned duration
