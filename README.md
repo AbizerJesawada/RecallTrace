@@ -100,15 +100,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 4 — Scenario System 
+### Day 5 — Versioned Long-Term Memory ✅
 
-- Created validated scenario data models
-- Added three memory-failure scenarios
-- Built the scenario loader
-- Separated public agent data from private evaluator data
-- Added scenario API endpoints
-- Added automated loader and API tests
-- Verified the API manually
+- Added SQLite and SQLAlchemy
+- Created the memory-version database table
+- Added active and candidate branches
+- Implemented add and retrieve operations
+- Implemented version-preserving updates
+- Implemented deletion tombstones
+- Preserved complete memory history
+- Verified branch isolation
+- Complete test suite: 14 passing tests
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
