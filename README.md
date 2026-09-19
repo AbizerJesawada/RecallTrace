@@ -100,17 +100,16 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 5 — Versioned Long-Term Memory ✅
+### Day 6 — Memory API (Completed)
 
-- Added SQLite and SQLAlchemy
-- Created the memory-version database table
-- Added active and candidate branches
-- Implemented add and retrieve operations
-- Implemented version-preserving updates
-- Implemented deletion tombstones
-- Preserved complete memory history
-- Verified branch isolation
-- Complete test suite: 14 passing tests
+- Added validated memory request and response schemas
+- Added create, list, retrieve, history, update, and delete endpoints
+- Connected the API to versioned SQLite memory
+- Added HTTP error handling
+- Verified active and candidate branch separation
+- Added six Memory API tests
+- Verified the complete lifecycle manually
+- Complete test suite: 20 passing tests
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

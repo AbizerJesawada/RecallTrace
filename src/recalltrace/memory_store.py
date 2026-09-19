@@ -235,3 +235,33 @@ def delete_memory(
     session.refresh(tombstone)
 
     return tombstone
+
+def list_current_memories(
+    session: Session,
+    branch: str = "active",
+) -> list[MemoryVersionRow]:
+    """Return the newest usable version of every memory on a branch."""
+
+    _validate_branch(branch)
+
+    statement = (
+        select(MemoryVersionRow)
+        .where(MemoryVersionRow.branch == branch)
+        .order_by(
+            MemoryVersionRow.memory_id.asc(),
+            MemoryVersionRow.version.desc(),
+        )
+    )
+
+    rows = session.scalars(statement).all()
+    latest_by_memory: dict[str, MemoryVersionRow] = {}
+
+    for row in rows:
+        if row.memory_id not in latest_by_memory:
+            latest_by_memory[row.memory_id] = row
+
+    return [
+        row
+        for row in latest_by_memory.values()
+        if not row.is_deleted
+    ]

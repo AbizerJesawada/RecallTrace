@@ -6,6 +6,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from recalltrace import __version__
+from recalltrace.database import initialize_database
+from recalltrace.memory_api import router as memory_router
 from recalltrace.models import ScenarioSummary, ScenarioView
 from recalltrace.scenario_loader import (
     ScenarioLoadError,
@@ -28,6 +30,9 @@ app = FastAPI(
     description="Test changes to AI-agent memory before activation.",
     version=__version__,
 )
+
+initialize_database()
+app.include_router(memory_router)
 
 
 @app.get(

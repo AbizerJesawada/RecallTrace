@@ -1,0 +1,183 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from recalltrace.database import get_database_session
+from recalltrace.memory_schemas import (
+    MemoryBranch,
+    MemoryCreateRequest,
+    MemoryDeleteRequest,
+    MemoryResponse,
+    MemoryUpdateRequest,
+)
+from recalltrace.memory_store import (
+    MemoryAlreadyExistsError,
+    MemoryNotFoundError,
+    add_memory,
+    delete_memory,
+    get_current_memory,
+    get_memory_history,
+    list_current_memories,
+    update_memory,
+)
+
+
+router = APIRouter(
+    prefix="/memories",
+    tags=["memories"],
+)
+
+DatabaseSession = Annotated[
+    Session,
+    Depends(get_database_session),
+]
+
+
+@router.post(
+    "",
+    response_model=MemoryResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_memory(
+    request: MemoryCreateRequest,
+    session: DatabaseSession,
+) -> MemoryResponse:
+    try:
+        row = add_memory(
+            session,
+            memory_id=request.memory_id,
+            content=request.content,
+            memory_type=request.memory_type,
+            source=request.source,
+            branch=request.branch.value,
+        )
+    except MemoryAlreadyExistsError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
+
+    return MemoryResponse.model_validate(row)
+
+
+@router.get(
+    "",
+    response_model=list[MemoryResponse],
+)
+def read_memories(
+    session: DatabaseSession,
+    branch: MemoryBranch = MemoryBranch.ACTIVE,
+) -> list[MemoryResponse]:
+    rows = list_current_memories(
+        session,
+        branch=branch.value,
+    )
+
+    return [
+        MemoryResponse.model_validate(row)
+        for row in rows
+    ]
+
+
+@router.get(
+    "/{memory_id}/history",
+    response_model=list[MemoryResponse],
+)
+def read_memory_history(
+    memory_id: str,
+    session: DatabaseSession,
+    branch: MemoryBranch = MemoryBranch.ACTIVE,
+) -> list[MemoryResponse]:
+    rows = get_memory_history(
+        session,
+        memory_id=memory_id,
+        branch=branch.value,
+    )
+
+    if not rows:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Memory '{memory_id}' was not found.",
+        )
+
+    return [
+        MemoryResponse.model_validate(row)
+        for row in rows
+    ]
+
+
+@router.get(
+    "/{memory_id}",
+    response_model=MemoryResponse,
+)
+def read_memory(
+    memory_id: str,
+    session: DatabaseSession,
+    branch: MemoryBranch = MemoryBranch.ACTIVE,
+) -> MemoryResponse:
+    row = get_current_memory(
+        session,
+        memory_id=memory_id,
+        branch=branch.value,
+    )
+
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Memory '{memory_id}' was not found.",
+        )
+
+    return MemoryResponse.model_validate(row)
+
+
+@router.put(
+    "/{memory_id}",
+    response_model=MemoryResponse,
+)
+def replace_memory(
+    memory_id: str,
+    request: MemoryUpdateRequest,
+    session: DatabaseSession,
+) -> MemoryResponse:
+    try:
+        row = update_memory(
+            session,
+            memory_id=memory_id,
+            content=request.content,
+            memory_type=request.memory_type,
+            source=request.source,
+            branch=request.branch.value,
+        )
+    except MemoryNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
+
+    return MemoryResponse.model_validate(row)
+
+
+@router.delete(
+    "/{memory_id}",
+    response_model=MemoryResponse,
+)
+def remove_memory(
+    memory_id: str,
+    request: MemoryDeleteRequest,
+    session: DatabaseSession,
+) -> MemoryResponse:
+    try:
+        row = delete_memory(
+            session,
+            memory_id=memory_id,
+            source=request.source,
+            branch=request.branch.value,
+        )
+    except MemoryNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
+
+    return MemoryResponse.model_validate(row)
