@@ -100,16 +100,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 6 — Memory API (Completed)
+### Day 7 — Short-Term Working Memory (Completed)
 
-- Added validated memory request and response schemas
-- Added create, list, retrieve, history, update, and delete endpoints
-- Connected the API to versioned SQLite memory
-- Added HTTP error handling
-- Verified active and candidate branch separation
-- Added six Memory API tests
-- Verified the complete lifecycle manually
-- Complete test suite: 20 passing tests
+- Added temporary in-memory conversation storage
+- Added session isolation
+- Added user, assistant, system, and tool roles
+- Added item and character capacity protection
+- Added working-memory usage tracking
+- Added working-memory API endpoints
+- Added eleven store and API tests
+- Verified that working memory disappears after restart
+- Complete test suite: 31 passing tests
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
