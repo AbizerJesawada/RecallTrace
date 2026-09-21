@@ -100,17 +100,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 7 — Short-Term Working Memory (Completed)
+### Day 8 — Safe Context Compaction 
 
-- Added temporary in-memory conversation storage
-- Added session isolation
-- Added user, assistant, system, and tool roles
-- Added item and character capacity protection
-- Added working-memory usage tracking
-- Added working-memory API endpoints
-- Added eleven store and API tests
-- Verified that working memory disappears after restart
-- Complete test suite: 31 passing tests
+- Added non-destructive context filtering
+- Protected instructions, evidence, exceptions, and numbers
+- Added extractive summary proposals
+- Added protected-information validation
+- Added preview and apply modes
+- Added atomic context replacement
+- Added stale-summary protection
+- Added compaction API and tests
+- Complete test suite: 47 passing tests
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
