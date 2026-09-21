@@ -1,0 +1,188 @@
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from recalltrace.main import app
+from recalltrace.working_memory import WorkingMemoryStore
+from recalltrace.working_memory_api import (
+    get_working_memory_store,
+)
+
+
+@pytest.fixture
+def client() -> Generator[TestClient, None, None]:
+    test_store = WorkingMemoryStore(
+        maximum_items=2,
+        maximum_characters=100,
+    )
+
+    def override_working_memory_store() -> WorkingMemoryStore:
+        return test_store
+
+    app.dependency_overrides[get_working_memory_store] = (
+        override_working_memory_store
+    )
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+
+
+def test_add_and_read_working_memory(
+    client: TestClient,
+) -> None:
+    add_response = client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "What is the return policy?",
+        },
+    )
+
+    assert add_response.status_code == 201
+    assert add_response.json()["session_id"] == "session-101"
+    assert add_response.json()["role"] == "user"
+
+    read_response = client.get(
+        "/working-memory/session-101",
+    )
+
+    assert read_response.status_code == 200
+
+    body = read_response.json()
+
+    assert len(body["items"]) == 1
+    assert body["items"][0]["content"] == (
+        "What is the return policy?"
+    )
+    assert body["usage"]["item_count"] == 1
+
+
+def test_working_memory_sessions_are_isolated(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "Return-policy question",
+        },
+    )
+    client.post(
+        "/working-memory/session-202/items",
+        json={
+            "role": "user",
+            "content": "Order-tracking question",
+        },
+    )
+
+    first_response = client.get(
+        "/working-memory/session-101",
+    )
+    second_response = client.get(
+        "/working-memory/session-202",
+    )
+
+    assert first_response.json()["items"][0]["content"] == (
+        "Return-policy question"
+    )
+    assert second_response.json()["items"][0]["content"] == (
+        "Order-tracking question"
+    )
+
+
+def test_clear_removes_only_requested_session(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "First conversation",
+        },
+    )
+    client.post(
+        "/working-memory/session-202/items",
+        json={
+            "role": "user",
+            "content": "Second conversation",
+        },
+    )
+
+    clear_response = client.delete(
+        "/working-memory/session-101",
+    )
+
+    assert clear_response.status_code == 200
+    assert clear_response.json()["removed_item_count"] == 1
+
+    first_context = client.get(
+        "/working-memory/session-101",
+    ).json()
+    second_context = client.get(
+        "/working-memory/session-202",
+    ).json()
+
+    assert first_context["items"] == []
+    assert len(second_context["items"]) == 1
+
+
+def test_capacity_error_preserves_existing_context(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "First item",
+        },
+    )
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "assistant",
+            "content": "Second item",
+        },
+    )
+
+    full_response = client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "Third item",
+        },
+    )
+
+    assert full_response.status_code == 409
+
+    context = client.get(
+        "/working-memory/session-101",
+    ).json()
+
+    assert len(context["items"]) == 2
+    assert context["items"][0]["content"] == "First item"
+    assert context["items"][1]["content"] == "Second item"
+
+
+def test_invalid_working_memory_request_returns_422(
+    client: TestClient,
+) -> None:
+    empty_response = client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "   ",
+        },
+    )
+    invalid_role_response = client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "unknown",
+            "content": "Hello",
+        },
+    )
+
+    assert empty_response.status_code == 422
+    assert invalid_role_response.status_code == 422

@@ -15,7 +15,9 @@ from recalltrace.scenario_loader import (
     get_scenario_view,
     list_scenario_summaries,
 )
-
+from recalltrace.working_memory_api import (
+    router as working_memory_router,
+)
 
 class HealthResponse(BaseModel):
     """Response returned by the health endpoint."""
@@ -33,7 +35,7 @@ app = FastAPI(
 
 initialize_database()
 app.include_router(memory_router)
-
+app.include_router(working_memory_router)
 
 @app.get(
     "/health",
