@@ -2,6 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from recalltrace.context_compaction import (
+    StaleSummaryProposalError,
+    SummaryNotUsefulError,
+    UnsafeSummaryProposalError,
+    apply_summary_proposal,
+)
+from recalltrace.context_filter import filter_context
+from recalltrace.context_summary import create_extractive_summary
 from recalltrace.working_memory import (
     InvalidWorkingMemoryError,
     WorkingMemoryCapacityError,
@@ -9,6 +17,8 @@ from recalltrace.working_memory import (
     working_memory_store,
 )
 from recalltrace.working_memory_schemas import (
+    ContextCompactionRequest,
+    ContextCompactionResponse,
     WorkingMemoryAddRequest,
     WorkingMemoryClearResponse,
     WorkingMemoryContextResponse,
@@ -109,4 +119,88 @@ def clear_working_memory(
     return WorkingMemoryClearResponse(
         session_id=session_id,
         removed_item_count=removed_count,
+    )
+
+
+@router.post(
+    "/{session_id}/compact",
+    response_model=ContextCompactionResponse,
+)
+def compact_working_memory(
+    session_id: str,
+    request: ContextCompactionRequest,
+    store: WorkingMemoryStoreDependency,
+) -> ContextCompactionResponse:
+    try:
+        context = store.get_context(session_id)
+    except InvalidWorkingMemoryError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    filtered = filter_context(
+        context,
+        recent_item_count=request.recent_item_count,
+    )
+    proposal = create_extractive_summary(filtered)
+
+    applied = False
+    removed_item_count = 0
+
+    if request.apply:
+        try:
+            result = apply_summary_proposal(
+                store=store,
+                session_id=session_id,
+                proposal=proposal,
+            )
+        except UnsafeSummaryProposalError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(error),
+            ) from error
+        except (
+            StaleSummaryProposalError,
+            SummaryNotUsefulError,
+            WorkingMemoryCapacityError,
+        ) as error:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=str(error),
+            ) from error
+
+        applied = True
+        removed_item_count = result.removed_item_count
+
+    return ContextCompactionResponse(
+        session_id=session_id,
+        applied=applied,
+        is_safe=proposal.validation.is_safe,
+        summary_text=proposal.summary_text,
+        included_item_ids=list(
+            proposal.included_item_ids
+        ),
+        excluded_item_ids=list(
+            proposal.excluded_item_ids
+        ),
+        protected_item_ids=list(
+            proposal.protected_item_ids
+        ),
+        missing_protected_item_ids=list(
+            proposal.validation.missing_protected_item_ids
+        ),
+        original_item_count=(
+            filtered.original_item_count
+        ),
+        selected_item_count=(
+            filtered.selected_item_count
+        ),
+        original_character_count=(
+            proposal.original_character_count
+        ),
+        summary_character_count=(
+            proposal.summary_character_count
+        ),
+        removed_item_count=removed_item_count,
     )

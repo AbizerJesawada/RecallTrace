@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from threading import RLock
@@ -20,6 +21,10 @@ class WorkingMemoryCapacityError(RuntimeError):
     """Raised before working memory exceeds its safe capacity."""
 
 
+class WorkingMemoryConflictError(RuntimeError):
+    """Raised when context changed before replacement."""
+
+
 @dataclass(frozen=True, slots=True)
 class WorkingMemoryItem:
     """One immutable item held during a task or conversation."""
@@ -39,6 +44,14 @@ class WorkingMemoryUsage:
     character_count: int
     maximum_items: int
     maximum_characters: int
+
+
+@dataclass(frozen=True, slots=True)
+class WorkingMemoryReplacement:
+    """Result of atomically replacing one session."""
+
+    summary_item: WorkingMemoryItem
+    removed_item_count: int
 
 
 class WorkingMemoryStore:
@@ -126,6 +139,75 @@ class WorkingMemoryStore:
             items.append(item)
 
             return item
+
+    def replace_session_with_item(
+        self,
+        *,
+        session_id: str,
+        role: str,
+        content: str,
+        expected_item_ids: Sequence[str],
+    ) -> WorkingMemoryReplacement:
+        """Atomically replace a session with one validated item."""
+
+        clean_session_id = session_id.strip()
+        clean_role = role.strip().lower()
+        clean_content = content.strip()
+
+        if not clean_session_id:
+            raise InvalidWorkingMemoryError(
+                "session_id cannot be empty"
+            )
+
+        if clean_role not in VALID_ROLES:
+            raise InvalidWorkingMemoryError(
+                f"Invalid role '{role}'. "
+                f"Expected one of: {sorted(VALID_ROLES)}"
+            )
+
+        if not clean_content:
+            raise InvalidWorkingMemoryError(
+                "content cannot be empty"
+            )
+
+        if len(clean_content) > self.maximum_characters:
+            raise WorkingMemoryCapacityError(
+                "Replacement exceeds the character limit."
+            )
+
+        with self._lock:
+            current_items = self._sessions.get(
+                clean_session_id,
+                [],
+            )
+            current_item_ids = tuple(
+                item.item_id
+                for item in current_items
+            )
+
+            if current_item_ids != tuple(expected_item_ids):
+                raise WorkingMemoryConflictError(
+                    "Working memory changed after the "
+                    "summary proposal was created."
+                )
+
+            summary_item = WorkingMemoryItem(
+                item_id=str(uuid4()),
+                session_id=clean_session_id,
+                role=clean_role,
+                content=clean_content,
+                created_at=datetime.now(timezone.utc),
+            )
+
+            removed_item_count = len(current_items)
+            self._sessions[clean_session_id] = [
+                summary_item
+            ]
+
+            return WorkingMemoryReplacement(
+                summary_item=summary_item,
+                removed_item_count=removed_item_count,
+            )
 
     def get_context(
         self,

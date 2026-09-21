@@ -186,3 +186,122 @@ def test_invalid_working_memory_request_returns_422(
 
     assert empty_response.status_code == 422
     assert invalid_role_response.status_code == 422
+
+def test_compaction_preview_does_not_change_context(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "The item is personalized and defective.",
+        },
+    )
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "tool",
+            "content": (
+                "Defective personalized items may be returned."
+            ),
+        },
+    )
+
+    preview_response = client.post(
+        "/working-memory/session-101/compact",
+        json={
+            "recent_item_count": 1,
+            "apply": False,
+        },
+    )
+
+    assert preview_response.status_code == 200
+
+    preview = preview_response.json()
+
+    assert preview["applied"] is False
+    assert preview["is_safe"] is True
+    assert preview["original_item_count"] == 2
+    assert preview["removed_item_count"] == 0
+
+    current_context = client.get(
+        "/working-memory/session-101",
+    ).json()
+
+    assert len(current_context["items"]) == 2
+
+
+def test_compaction_apply_replaces_context_with_summary(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "The item is personalized and defective.",
+        },
+    )
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "tool",
+            "content": (
+                "Defective personalized items may be returned."
+            ),
+        },
+    )
+
+    apply_response = client.post(
+        "/working-memory/session-101/compact",
+        json={
+            "recent_item_count": 1,
+            "apply": True,
+        },
+    )
+
+    assert apply_response.status_code == 200
+
+    result = apply_response.json()
+
+    assert result["applied"] is True
+    assert result["is_safe"] is True
+    assert result["removed_item_count"] == 2
+
+    current_context = client.get(
+        "/working-memory/session-101",
+    ).json()
+
+    assert len(current_context["items"]) == 1
+    assert current_context["items"][0]["role"] == "tool"
+    assert current_context["items"][0]["content"] == (
+        result["summary_text"]
+    )
+
+
+def test_unhelpful_compaction_returns_conflict(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/working-memory/session-101/items",
+        json={
+            "role": "user",
+            "content": "Thanks",
+        },
+    )
+
+    apply_response = client.post(
+        "/working-memory/session-101/compact",
+        json={
+            "recent_item_count": 1,
+            "apply": True,
+        },
+    )
+
+    assert apply_response.status_code == 409
+
+    current_context = client.get(
+        "/working-memory/session-101",
+    ).json()
+
+    assert len(current_context["items"]) == 1
+    assert current_context["items"][0]["content"] == "Thanks"

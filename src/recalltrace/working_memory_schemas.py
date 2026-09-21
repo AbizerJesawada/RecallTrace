@@ -49,3 +49,28 @@ class WorkingMemoryContextResponse(BaseModel):
 class WorkingMemoryClearResponse(BaseModel):
     session_id: str
     removed_item_count: int
+
+class ContextCompactionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recent_item_count: int = Field(
+        default=6,
+        ge=1,
+    )
+    apply: bool = False
+
+
+class ContextCompactionResponse(BaseModel):
+    session_id: str
+    applied: bool
+    is_safe: bool
+    summary_text: str
+    included_item_ids: list[str]
+    excluded_item_ids: list[str]
+    protected_item_ids: list[str]
+    missing_protected_item_ids: list[str]
+    original_item_count: int
+    selected_item_count: int
+    original_character_count: int
+    summary_character_count: int
+    removed_item_count: int
