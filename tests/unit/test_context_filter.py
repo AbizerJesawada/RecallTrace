@@ -165,3 +165,44 @@ def test_invalid_recent_item_count_is_rejected() -> None:
             [],
             recent_item_count=0,
         )
+
+def test_damage_evidence_and_recovery_details_are_protected() -> None:
+    store = WorkingMemoryStore()
+
+    cracked_item = store.add_item(
+        session_id="session-101",
+        role="user",
+        content="The personalized mug arrived cracked.",
+    )
+    evidence_item = store.add_item(
+        session_id="session-101",
+        role="user",
+        content="The customer provided photograph evidence.",
+    )
+    replacement_item = store.add_item(
+        session_id="session-101",
+        role="assistant",
+        content="The replacement was approved.",
+    )
+    time_item = store.add_item(
+        session_id="session-101",
+        role="user",
+        content="The order arrived five days ago.",
+    )
+    store.add_item(
+        session_id="session-101",
+        role="user",
+        content="Thanks for your help.",
+    )
+
+    result = filter_context(
+        store.get_context("session-101"),
+        recent_item_count=1,
+    )
+
+    protected_ids = set(result.protected_item_ids)
+
+    assert cracked_item.item_id in protected_ids
+    assert evidence_item.item_id in protected_ids
+    assert replacement_item.item_id in protected_ids
+    assert time_item.item_id in protected_ids

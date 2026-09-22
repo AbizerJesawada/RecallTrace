@@ -7,8 +7,11 @@ from recalltrace.main import app
 from recalltrace.context.working_memory import WorkingMemoryStore
 from recalltrace.api.working_memory import (
     get_working_memory_store,
+    get_rolling_summary_generator,
 )
-
+from recalltrace.context.ollama_summary import (
+    OllamaSummaryGenerationError,
+)
 
 @pytest.fixture
 def client() -> Generator[TestClient, None, None]:
@@ -305,3 +308,93 @@ def test_unhelpful_compaction_returns_conflict(
 
     assert len(current_context["items"]) == 1
     assert current_context["items"][0]["content"] == "Thanks"
+
+def test_api_automatically_creates_rolling_summary() -> None:
+    test_store = WorkingMemoryStore()
+
+    def fake_generator(items) -> str:
+        return "Summary of the older conversation."
+
+    app.dependency_overrides[
+        get_working_memory_store
+    ] = lambda: test_store
+
+    app.dependency_overrides[
+        get_rolling_summary_generator
+    ] = lambda: fake_generator
+
+    try:
+        with TestClient(app) as test_client:
+            for label in "abcdefghijklmno":
+                response = test_client.post(
+                    "/working-memory/rolling/items",
+                    json={
+                        "role": "user",
+                        "content": (
+                            f"Conversation detail {label} "
+                            "with useful background information."
+                        ),
+                    },
+                )
+
+                assert response.status_code == 201
+
+            context_response = test_client.get(
+                "/working-memory/rolling"
+            )
+
+        context = context_response.json()
+
+        assert len(context["items"]) == 7
+        assert context["items"][0]["content"] == (
+            "Summary of the older conversation."
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_api_keeps_messages_when_summary_generation_fails() -> None:
+    test_store = WorkingMemoryStore()
+
+    def failing_generator(items) -> str:
+        raise OllamaSummaryGenerationError(
+            "Ollama is unavailable."
+        )
+
+    app.dependency_overrides[
+        get_working_memory_store
+    ] = lambda: test_store
+
+    app.dependency_overrides[
+        get_rolling_summary_generator
+    ] = lambda: failing_generator
+
+    try:
+        with TestClient(app) as test_client:
+            for label in "abcdefghijklmno":
+                response = test_client.post(
+                    "/working-memory/rolling/items",
+                    json={
+                        "role": "user",
+                        "content": (
+                            f"Conversation detail {label} "
+                            "with useful background information."
+                        ),
+                    },
+                )
+
+                assert response.status_code == 201
+
+            context_response = test_client.get(
+                "/working-memory/rolling"
+            )
+
+        context = context_response.json()
+
+        assert len(context["items"]) == 15
+        assert context["items"][-1]["content"] == (
+            "Conversation detail o "
+            "with useful background information."
+        )
+    finally:
+        app.dependency_overrides.clear()

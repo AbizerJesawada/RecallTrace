@@ -48,7 +48,7 @@ class WorkingMemoryUsage:
 
 @dataclass(frozen=True, slots=True)
 class WorkingMemoryReplacement:
-    """Result of atomically replacing one session."""
+    """Result of atomically replacing session items."""
 
     summary_item: WorkingMemoryItem
     removed_item_count: int
@@ -64,7 +64,9 @@ class WorkingMemoryStore:
         maximum_characters: int = 8_000,
     ) -> None:
         if maximum_items < 1:
-            raise ValueError("maximum_items must be at least 1")
+            raise ValueError(
+                "maximum_items must be at least 1"
+            )
 
         if maximum_characters < 1:
             raise ValueError(
@@ -111,6 +113,7 @@ class WorkingMemoryStore:
                 clean_session_id,
                 [],
             )
+
             character_count = sum(
                 len(item.content)
                 for item in items
@@ -136,6 +139,7 @@ class WorkingMemoryStore:
                 content=clean_content,
                 created_at=datetime.now(timezone.utc),
             )
+
             items.append(item)
 
             return item
@@ -180,6 +184,7 @@ class WorkingMemoryStore:
                 clean_session_id,
                 [],
             )
+
             current_item_ids = tuple(
                 item.item_id
                 for item in current_items
@@ -200,6 +205,7 @@ class WorkingMemoryStore:
             )
 
             removed_item_count = len(current_items)
+
             self._sessions[clean_session_id] = [
                 summary_item
             ]
@@ -207,6 +213,99 @@ class WorkingMemoryStore:
             return WorkingMemoryReplacement(
                 summary_item=summary_item,
                 removed_item_count=removed_item_count,
+            )
+
+    def replace_prefix_with_summary(
+        self,
+        *,
+        session_id: str,
+        content: str,
+        summarized_item_ids: Sequence[str],
+        recent_item_ids: Sequence[str],
+    ) -> WorkingMemoryReplacement:
+        """Replace older items while preserving recent items."""
+
+        clean_session_id = session_id.strip()
+        clean_content = content.strip()
+
+        if not clean_session_id:
+            raise InvalidWorkingMemoryError(
+                "session_id cannot be empty"
+            )
+
+        if not clean_content:
+            raise InvalidWorkingMemoryError(
+                "summary content cannot be empty"
+            )
+
+        if not summarized_item_ids:
+            raise InvalidWorkingMemoryError(
+                "summarized_item_ids cannot be empty"
+            )
+
+        with self._lock:
+            current_items = self._sessions.get(
+                clean_session_id,
+                [],
+            )
+
+            current_item_ids = tuple(
+                item.item_id
+                for item in current_items
+            )
+
+            expected_item_ids = (
+                tuple(summarized_item_ids)
+                + tuple(recent_item_ids)
+            )
+
+            if current_item_ids != expected_item_ids:
+                raise WorkingMemoryConflictError(
+                    "Working memory changed before the "
+                    "rolling summary was applied."
+                )
+
+            recent_items = current_items[
+                len(summarized_item_ids):
+            ]
+
+            final_character_count = (
+                len(clean_content)
+                + sum(
+                    len(item.content)
+                    for item in recent_items
+                )
+            )
+
+            if final_character_count > self.maximum_characters:
+                raise WorkingMemoryCapacityError(
+                    "Rolling summary exceeds the "
+                    "character limit."
+                )
+
+            if len(recent_items) + 1 > self.maximum_items:
+                raise WorkingMemoryCapacityError(
+                    "Rolling summary exceeds the item limit."
+                )
+
+            summary_item = WorkingMemoryItem(
+                item_id=str(uuid4()),
+                session_id=clean_session_id,
+                role="tool",
+                content=clean_content,
+                created_at=datetime.now(timezone.utc),
+            )
+
+            self._sessions[clean_session_id] = [
+                summary_item,
+                *recent_items,
+            ]
+
+            return WorkingMemoryReplacement(
+                summary_item=summary_item,
+                removed_item_count=len(
+                    summarized_item_ids
+                ),
             )
 
     def get_context(
@@ -222,7 +321,10 @@ class WorkingMemoryStore:
 
         with self._lock:
             return tuple(
-                self._sessions.get(clean_session_id, [])
+                self._sessions.get(
+                    clean_session_id,
+                    [],
+                )
             )
 
     def get_usage(
@@ -241,7 +343,10 @@ class WorkingMemoryStore:
             maximum_characters=self.maximum_characters,
         )
 
-    def clear_session(self, session_id: str) -> int:
+    def clear_session(
+        self,
+        session_id: str,
+    ) -> int:
         clean_session_id = session_id.strip()
 
         if not clean_session_id:
@@ -254,6 +359,7 @@ class WorkingMemoryStore:
                 clean_session_id,
                 [],
             )
+
             return len(removed_items)
 
 

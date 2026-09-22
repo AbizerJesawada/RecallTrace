@@ -14,7 +14,12 @@ PROTECTED_LANGUAGE = re.compile(
     r"\b("
     r"must|never|not|except|unless|only|"
     r"before|after|within|deadline|"
-    r"defective|personalized|policy"
+    r"damaged|damage|defective|broken|cracked|"
+    r"personalized|policy|"
+    r"evidence|photo|photograph|proof|"
+    r"approved|rejected|confirmed|"
+    r"refund|replacement|"
+    r"day|days|week|weeks|month|months|year|years"
     r")\b",
     re.IGNORECASE,
 )
@@ -33,7 +38,9 @@ class ContextFilterResult:
     selected_character_count: int
 
 
-def is_protected_item(item: WorkingMemoryItem) -> bool:
+def is_protected_item(
+    item: WorkingMemoryItem,
+) -> bool:
     """Return whether an item contains safety-critical context."""
 
     if item.role in PROTECTED_ROLES:
@@ -42,7 +49,10 @@ def is_protected_item(item: WorkingMemoryItem) -> bool:
     if PROTECTED_LANGUAGE.search(item.content):
         return True
 
-    return any(character.isdigit() for character in item.content)
+    return any(
+        character.isdigit()
+        for character in item.content
+    )
 
 
 def filter_context(
@@ -53,9 +63,12 @@ def filter_context(
     """Create a safe filtering proposal without changing memory."""
 
     if recent_item_count < 1:
-        raise ValueError("recent_item_count must be at least 1")
+        raise ValueError(
+            "recent_item_count must be at least 1"
+        )
 
     item_list = list(items)
+
     recent_start = max(
         0,
         len(item_list) - recent_item_count,

@@ -4,6 +4,7 @@ from recalltrace.context.working_memory import (
     InvalidWorkingMemoryError,
     WorkingMemoryCapacityError,
     WorkingMemoryStore,
+    WorkingMemoryConflictError,
 )
 
 
@@ -162,4 +163,80 @@ def test_invalid_working_memory_input_is_rejected() -> None:
             session_id="session-101",
             role="user",
             content="   ",
+        )
+
+def test_rolling_summary_preserves_recent_items() -> None:
+    store = WorkingMemoryStore()
+
+    original_items = [
+        store.add_item(
+            session_id="rolling-session",
+            role="user",
+            content=f"Message {number}",
+        )
+        for number in range(1, 11)
+    ]
+
+    old_items = original_items[:4]
+    recent_items = original_items[4:]
+
+    replacement = store.replace_prefix_with_summary(
+        session_id="rolling-session",
+        content="Summary of messages 1 to 4.",
+        summarized_item_ids=[
+            item.item_id
+            for item in old_items
+        ],
+        recent_item_ids=[
+            item.item_id
+            for item in recent_items
+        ],
+    )
+
+    updated_context = store.get_context(
+        "rolling-session"
+    )
+
+    assert replacement.removed_item_count == 4
+    assert len(updated_context) == 7
+    assert (
+        updated_context[0].content
+        == "Summary of messages 1 to 4."
+    )
+    assert updated_context[1:] == tuple(recent_items)
+
+
+def test_rolling_summary_rejects_changed_conversation() -> None:
+    store = WorkingMemoryStore()
+
+    original_items = [
+        store.add_item(
+            session_id="rolling-session",
+            role="user",
+            content=f"Message {number}",
+        )
+        for number in range(1, 11)
+    ]
+
+    old_items = original_items[:4]
+    recent_items = original_items[4:]
+
+    store.add_item(
+        session_id="rolling-session",
+        role="user",
+        content="A new message arrived.",
+    )
+
+    with pytest.raises(WorkingMemoryConflictError):
+        store.replace_prefix_with_summary(
+            session_id="rolling-session",
+            content="Outdated summary.",
+            summarized_item_ids=[
+                item.item_id
+                for item in old_items
+            ],
+            recent_item_ids=[
+                item.item_id
+                for item in recent_items
+            ],
         )

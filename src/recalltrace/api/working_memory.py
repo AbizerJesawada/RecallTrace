@@ -9,12 +9,14 @@ from recalltrace.context.compaction import (
     apply_summary_proposal,
 )
 from recalltrace.context.filter import filter_context
-from recalltrace.context.summary import create_extractive_summary
-from recalltrace.context.working_memory import (
-    InvalidWorkingMemoryError,
-    WorkingMemoryCapacityError,
-    WorkingMemoryStore,
-    working_memory_store,
+from recalltrace.context.ollama_summary import (
+    OllamaSummaryGenerationError,
+    OllamaSummaryGenerator,
+)
+from recalltrace.context.rolling_summary import (
+    RollingSummaryNotUsefulError,
+    RollingSummaryPolicy,
+    apply_rolling_summary_if_needed,
 )
 from recalltrace.context.schemas import (
     ContextCompactionRequest,
@@ -24,6 +26,14 @@ from recalltrace.context.schemas import (
     WorkingMemoryContextResponse,
     WorkingMemoryItemResponse,
     WorkingMemoryUsageResponse,
+)
+from recalltrace.context.summary import create_extractive_summary
+from recalltrace.context.working_memory import (
+    InvalidWorkingMemoryError,
+    WorkingMemoryCapacityError,
+    WorkingMemoryConflictError,
+    WorkingMemoryStore,
+    working_memory_store,
 )
 
 
@@ -37,9 +47,18 @@ def get_working_memory_store() -> WorkingMemoryStore:
     return working_memory_store
 
 
+def get_rolling_summary_generator() -> OllamaSummaryGenerator:
+    return OllamaSummaryGenerator()
+
+
 WorkingMemoryStoreDependency = Annotated[
     WorkingMemoryStore,
     Depends(get_working_memory_store),
+]
+
+RollingSummaryGeneratorDependency = Annotated[
+    OllamaSummaryGenerator,
+    Depends(get_rolling_summary_generator),
 ]
 
 
@@ -52,6 +71,7 @@ def add_working_memory_item(
     session_id: str,
     request: WorkingMemoryAddRequest,
     store: WorkingMemoryStoreDependency,
+    summary_generator: RollingSummaryGeneratorDependency,
 ) -> WorkingMemoryItemResponse:
     try:
         item = store.add_item(
@@ -69,6 +89,23 @@ def add_working_memory_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(error),
         ) from error
+
+    try:
+        apply_rolling_summary_if_needed(
+            store=store,
+            session_id=session_id,
+            policy=RollingSummaryPolicy(),
+            summary_generator=summary_generator,
+        )
+    except (
+        OllamaSummaryGenerationError,
+        RollingSummaryNotUsefulError,
+        WorkingMemoryConflictError,
+        WorkingMemoryCapacityError,
+    ):
+        # The new message remains stored even if automatic
+        # summarization is unavailable or rejected.
+        pass
 
     return WorkingMemoryItemResponse.model_validate(item)
 
@@ -96,7 +133,9 @@ def read_working_memory(
             WorkingMemoryItemResponse.model_validate(item)
             for item in items
         ],
-        usage=WorkingMemoryUsageResponse.model_validate(usage),
+        usage=WorkingMemoryUsageResponse.model_validate(
+            usage
+        ),
     )
 
 

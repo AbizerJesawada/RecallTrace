@@ -109,18 +109,21 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 9 — Memory Reliability and Error Handling
+## Current status
 
-- Added centralized memory failure policies
-- Added safe and consistent API error responses
-- Added database rollback after failed memory writes
-- Protected SQL queries, file paths, and internal errors
-- Added database and Ollama readiness checks
-- Added bounded retries for safe operations
-- Prevented automatic retries for unsafe memory writes
-- Added privacy-safe reliability audit logging
-- Protected the API when audit logging fails
-- Complete test suite: 73 passing tests
+### Day 10 — Automatic Rolling Summaries
+
+- Added message-count and character-count summary alarms
+- Added automatic summarization at 75% working-memory usage
+- Added local Granite summaries through Ollama
+- Preserved the latest six messages unchanged
+- Added atomic replacement of older messages
+- Added stale-summary conflict protection
+- Added protected-fact detection and preservation
+- Added safe rejection for empty or oversized summaries
+- Added safe handling when Ollama is unavailable
+- Connected automatic summaries to the working-memory API
+- Complete test suite: 96 passing tests
 
 ## Reliability features
 
@@ -146,6 +149,7 @@ RecallTrace protects the memory system with:
 - Day 7: Short-term working memory
 - Day 8: Context filtering, summarization, and compaction
 - Day 9: Reliability policies, health checks, retries, and audit logging
+- Day 10: Automatic rolling summaries with protected-fact preservation
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
