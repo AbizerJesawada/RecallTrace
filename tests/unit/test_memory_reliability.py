@@ -6,11 +6,11 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from recalltrace.database import Base
-from recalltrace.memory_reliability import (
+from recalltrace.reliability.storage import (
     MemoryStorageUnavailableError,
     save_memory_row,
 )
-from recalltrace.memory_table import MemoryVersionRow
+from recalltrace.memory.table import MemoryVersionRow
 
 
 @pytest.fixture

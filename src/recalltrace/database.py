@@ -35,7 +35,7 @@ def get_database_session() -> Generator[Session, None, None]:
 def initialize_database() -> None:
     """Create all registered database tables."""
 
-    from recalltrace.memory_table import MemoryVersionRow
+    from recalltrace.memory.table import MemoryVersionRow
 
     _ = MemoryVersionRow
     Base.metadata.create_all(bind=engine)

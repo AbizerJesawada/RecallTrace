@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from recalltrace.context_filter import ContextFilterResult
-from recalltrace.working_memory import WorkingMemoryItem
+from recalltrace.context.filter import ContextFilterResult
+from recalltrace.context.working_memory import WorkingMemoryItem
 
 
 @dataclass(frozen=True, slots=True)

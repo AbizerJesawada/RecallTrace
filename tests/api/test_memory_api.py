@@ -10,7 +10,7 @@ from recalltrace.database import Base, get_database_session
 from recalltrace.main import app
 from sqlalchemy.exc import OperationalError
 
-from recalltrace.memory_reliability import (
+from recalltrace.reliability.storage import (
     MemoryStorageUnavailableError,
 )
 
@@ -277,7 +277,7 @@ def test_storage_failure_returns_safe_503_response(
         )
 
     monkeypatch.setattr(
-        "recalltrace.memory_api.add_memory",
+        "recalltrace.api.memory.add_memory",
         fail_to_add_memory,
     )
 
@@ -330,7 +330,7 @@ def test_raw_database_error_does_not_expose_sql_details(
         )
 
     monkeypatch.setattr(
-        "recalltrace.memory_api.list_current_memories",
+        "recalltrace.api.memory.list_current_memories",
         fail_to_list_memories,
     )
 

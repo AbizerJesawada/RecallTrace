@@ -2,18 +2,18 @@ from dataclasses import replace
 
 import pytest
 
-from recalltrace.context_compaction import (
+from recalltrace.context.compaction import (
     StaleSummaryProposalError,
     SummaryNotUsefulError,
     UnsafeSummaryProposalError,
     apply_summary_proposal,
 )
-from recalltrace.context_filter import filter_context
-from recalltrace.context_summary import (
+from recalltrace.context.filter import filter_context
+from recalltrace.context.summary import (
     create_extractive_summary,
     validate_summary_text,
 )
-from recalltrace.working_memory import WorkingMemoryStore
+from recalltrace.context.working_memory import WorkingMemoryStore
 
 
 def test_safe_summary_replaces_original_context() -> None:

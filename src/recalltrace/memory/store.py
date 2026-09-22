@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from recalltrace.memory_reliability import save_memory_row
-from recalltrace.memory_table import MemoryVersionRow
+from recalltrace.reliability.storage import save_memory_row
+from recalltrace.memory.table import MemoryVersionRow
 
 
 VALID_BRANCHES = {"active", "candidate"}

@@ -1,9 +1,9 @@
-from recalltrace.context_filter import filter_context
-from recalltrace.context_summary import (
+from recalltrace.context.filter import filter_context
+from recalltrace.context.summary import (
     create_extractive_summary,
     validate_summary_text,
 )
-from recalltrace.working_memory import WorkingMemoryStore
+from recalltrace.context.working_memory import WorkingMemoryStore
 
 
 def test_extractive_summary_preserves_protected_context() -> None:

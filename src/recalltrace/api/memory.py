@@ -4,14 +4,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from recalltrace.database import get_database_session
-from recalltrace.memory_schemas import (
+from recalltrace.memory.schemas import (
     MemoryBranch,
     MemoryCreateRequest,
     MemoryDeleteRequest,
     MemoryResponse,
     MemoryUpdateRequest,
 )
-from recalltrace.memory_store import (
+from recalltrace.memory.store import (
     MemoryAlreadyExistsError,
     MemoryNotFoundError,
     add_memory,

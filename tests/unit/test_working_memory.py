@@ -1,6 +1,6 @@
 import pytest
 
-from recalltrace.working_memory import (
+from recalltrace.context.working_memory import (
     InvalidWorkingMemoryError,
     WorkingMemoryCapacityError,
     WorkingMemoryStore,

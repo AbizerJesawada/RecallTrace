@@ -1,10 +1,10 @@
 import pytest
 
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     get_memory_failure_policy,
 )
-from recalltrace.memory_retry import (
+from recalltrace.reliability.retry import (
     MemoryRetryExhaustedError,
     UnsafeRetryOperationError,
     execute_with_retry,

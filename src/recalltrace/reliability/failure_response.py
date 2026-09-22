@@ -1,6 +1,6 @@
 from typing import Any
 
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     get_memory_failure_policy,
 )

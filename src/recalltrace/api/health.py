@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from recalltrace import __version__
 from recalltrace.database import engine
-from recalltrace.service_health import (
+from recalltrace.reliability.service_health import (
     HealthState,
     build_system_health,
 )

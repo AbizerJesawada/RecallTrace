@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from recalltrace.models import (
+from recalltrace.scenarios.models import (
     ScenarioFixture,
     ScenarioSummary,
     ScenarioView,
@@ -12,7 +12,7 @@ from recalltrace.models import (
 
 
 SCENARIO_DIRECTORY = (
-    Path(__file__).resolve().parents[2] / "data" / "scenarios"
+    Path(__file__).resolve().parents[3] / "data" / "scenarios"
 )
 
 

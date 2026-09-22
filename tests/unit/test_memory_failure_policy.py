@@ -1,4 +1,4 @@
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     FAILURE_POLICIES,
     MemoryFailureCode,
     RecoveryAction,

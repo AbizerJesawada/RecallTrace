@@ -6,8 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 
-import recalltrace.health_api as health_api_module
-from recalltrace.health_api import get_ollama_client
+import recalltrace.api.health as health_api_module
+from recalltrace.api.health import get_ollama_client
 from recalltrace.main import app
 
 

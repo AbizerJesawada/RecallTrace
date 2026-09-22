@@ -4,10 +4,10 @@ from fastapi.testclient import TestClient
 
 import recalltrace.main as main_module
 from recalltrace.main import app
-from recalltrace.memory_reliability import (
+from recalltrace.reliability.storage import (
     MemoryStorageUnavailableError,
 )
-from recalltrace.reliability_audit import ReliabilityAuditLog
+from recalltrace.reliability.audit import ReliabilityAuditLog
 
 
 client = TestClient(app)
@@ -34,7 +34,7 @@ def test_database_failure_creates_audit_event(
         temporary_audit_log,
     )
     monkeypatch.setattr(
-        "recalltrace.memory_api.add_memory",
+        "recalltrace.api.memory.add_memory",
         raise_storage_error,
     )
 
@@ -87,7 +87,7 @@ def test_api_still_responds_when_audit_file_cannot_be_written(
         broken_audit_log,
     )
     monkeypatch.setattr(
-        "recalltrace.memory_api.add_memory",
+        "recalltrace.api.memory.add_memory",
         raise_storage_error,
     )
 

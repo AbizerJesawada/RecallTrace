@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import RLock
 from uuid import uuid4
 
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     RecoveryAction,
 )
@@ -103,7 +103,7 @@ class ReliabilityAuditLog:
         return event
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 reliability_audit_log = ReliabilityAuditLog(
     PROJECT_ROOT / "data" / "reliability-audit.jsonl"

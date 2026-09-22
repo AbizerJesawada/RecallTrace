@@ -9,31 +9,31 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from recalltrace import __version__
 from recalltrace.database import initialize_database
-from recalltrace.health_api import router as health_router
-from recalltrace.memory_api import router as memory_router
-from recalltrace.memory_failure_policy import (
+from recalltrace.api.health import router as health_router
+from recalltrace.api.memory import router as memory_router
+from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     get_memory_failure_policy,
 )
-from recalltrace.memory_failure_response import (
+from recalltrace.reliability.failure_response import (
     build_memory_failure_response,
 )
-from recalltrace.memory_reliability import (
+from recalltrace.reliability.storage import (
     MemoryStorageUnavailableError,
 )
-from recalltrace.models import ScenarioSummary, ScenarioView
-from recalltrace.reliability_audit import (
+from recalltrace.scenarios.models import ScenarioSummary, ScenarioView
+from recalltrace.reliability.audit import (
     AuditOutcome,
     ReliabilityAuditWriteError,
     reliability_audit_log,
 )
-from recalltrace.scenario_loader import (
+from recalltrace.scenarios.loader import (
     ScenarioLoadError,
     ScenarioNotFoundError,
     get_scenario_view,
     list_scenario_summaries,
 )
-from recalltrace.working_memory_api import (
+from recalltrace.api.working_memory import (
     router as working_memory_router,
 )
 

@@ -2,21 +2,21 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from recalltrace.context_compaction import (
+from recalltrace.context.compaction import (
     StaleSummaryProposalError,
     SummaryNotUsefulError,
     UnsafeSummaryProposalError,
     apply_summary_proposal,
 )
-from recalltrace.context_filter import filter_context
-from recalltrace.context_summary import create_extractive_summary
-from recalltrace.working_memory import (
+from recalltrace.context.filter import filter_context
+from recalltrace.context.summary import create_extractive_summary
+from recalltrace.context.working_memory import (
     InvalidWorkingMemoryError,
     WorkingMemoryCapacityError,
     WorkingMemoryStore,
     working_memory_store,
 )
-from recalltrace.working_memory_schemas import (
+from recalltrace.context.schemas import (
     ContextCompactionRequest,
     ContextCompactionResponse,
     WorkingMemoryAddRequest,

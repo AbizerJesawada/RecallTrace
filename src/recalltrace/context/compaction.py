@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from recalltrace.context_summary import (
+from recalltrace.context.summary import (
     ContextSummaryProposal,
 )
-from recalltrace.working_memory import (
+from recalltrace.context.working_memory import (
     WorkingMemoryConflictError,
     WorkingMemoryItem,
     WorkingMemoryStore,

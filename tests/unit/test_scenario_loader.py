@@ -2,7 +2,7 @@
 
 import pytest
 
-from recalltrace.scenario_loader import (
+from recalltrace.scenarios.loader import (
     ScenarioNotFoundError,
     get_scenario_view,
     list_scenario_summaries,

@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from recalltrace.database import Base
-from recalltrace.memory_store import (
+from recalltrace.memory.store import (
     add_memory,
     delete_memory,
     get_current_memory,

@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 
-from recalltrace.service_health import (
+from recalltrace.reliability.service_health import (
     HealthState,
     build_system_health,
     check_ollama_health,

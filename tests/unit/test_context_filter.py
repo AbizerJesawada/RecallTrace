@@ -1,7 +1,7 @@
 import pytest
 
-from recalltrace.context_filter import filter_context
-from recalltrace.working_memory import WorkingMemoryStore
+from recalltrace.context.filter import filter_context
+from recalltrace.context.working_memory import WorkingMemoryStore
 
 
 def test_filter_keeps_recent_and_excludes_old_noise() -> None:

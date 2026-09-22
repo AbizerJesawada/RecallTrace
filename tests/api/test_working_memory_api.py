@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from recalltrace.main import app
-from recalltrace.working_memory import WorkingMemoryStore
-from recalltrace.working_memory_api import (
+from recalltrace.context.working_memory import WorkingMemoryStore
+from recalltrace.api.working_memory import (
     get_working_memory_store,
 )
 

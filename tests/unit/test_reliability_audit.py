@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     RecoveryAction,
 )
-from recalltrace.reliability_audit import (
+from recalltrace.reliability.audit import (
     AuditOutcome,
     ReliabilityAuditLog,
     ReliabilityAuditWriteError,

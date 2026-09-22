@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from time import sleep
 from typing import Generic, TypeVar
 
-from recalltrace.memory_failure_policy import (
+from recalltrace.reliability.failure_policy import (
     MemoryFailurePolicy,
 )
 
