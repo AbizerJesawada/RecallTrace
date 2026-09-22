@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from recalltrace.memory_reliability import save_memory_row
 from recalltrace.memory_table import MemoryVersionRow
 
 
@@ -137,11 +138,7 @@ def add_memory(
         parent_id=None,
     )
 
-    session.add(row)
-    session.commit()
-    session.refresh(row)
-
-    return row
+    return save_memory_row(session, row)
 
 
 def update_memory(
@@ -186,11 +183,7 @@ def update_memory(
         parent_id=latest.id,
     )
 
-    session.add(row)
-    session.commit()
-    session.refresh(row)
-
-    return row
+    return save_memory_row(session, row)
 
 
 def delete_memory(
@@ -230,11 +223,8 @@ def delete_memory(
         parent_id=latest.id,
     )
 
-    session.add(tombstone)
-    session.commit()
-    session.refresh(tombstone)
+    return save_memory_row(session, tombstone)
 
-    return tombstone
 
 def list_current_memories(
     session: Session,

@@ -8,6 +8,11 @@ from sqlalchemy.pool import StaticPool
 
 from recalltrace.database import Base, get_database_session
 from recalltrace.main import app
+from sqlalchemy.exc import OperationalError
+
+from recalltrace.memory_reliability import (
+    MemoryStorageUnavailableError,
+)
 
 
 @pytest.fixture
@@ -260,3 +265,81 @@ def test_unknown_memory_operations_return_404(
             "branch": "active",
         },
     ).status_code == 404
+
+
+def test_storage_failure_returns_safe_503_response(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_to_add_memory(*args: object, **kwargs: object) -> None:
+        raise MemoryStorageUnavailableError(
+            "Private database information must not be exposed."
+        )
+
+    monkeypatch.setattr(
+        "recalltrace.memory_api.add_memory",
+        fail_to_add_memory,
+    )
+
+    response = client.post(
+        "/memories",
+        json={
+            "memory_id": "return-policy",
+            "content": "Returns are allowed within 30 days.",
+            "memory_type": "policy",
+            "source": "Reliability test",
+            "branch": "active",
+        },
+    )
+
+    assert response.status_code == 503
+
+    error = response.json()["error"]
+
+    assert error["code"] == (
+        "memory_storage_unavailable"
+    )
+    assert error["retryable"] is True
+    assert error["maximum_retries"] == 2
+    assert error["recovery_action"] == (
+        "retry_then_report"
+    )
+    assert (
+        error["may_guess_missing_information"]
+        is False
+    )
+    assert "Private database information" not in (
+        response.text
+    )
+
+
+def test_raw_database_error_does_not_expose_sql_details(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_to_list_memories(
+        *args: object,
+        **kwargs: object,
+    ) -> None:
+        raise OperationalError(
+            "SELECT secret FROM private_table",
+            {},
+            Exception(
+                "C:\\private\\database\\recalltrace.db"
+            ),
+        )
+
+    monkeypatch.setattr(
+        "recalltrace.memory_api.list_current_memories",
+        fail_to_list_memories,
+    )
+
+    response = client.get("/memories")
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == (
+        "memory_storage_unavailable"
+    )
+    assert "SELECT secret" not in response.text
+    assert "private_table" not in response.text
+    assert "C:\\private" not in response.text

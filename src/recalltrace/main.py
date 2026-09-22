@@ -2,13 +2,31 @@
 
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import SQLAlchemyError
 
 from recalltrace import __version__
 from recalltrace.database import initialize_database
+from recalltrace.health_api import router as health_router
 from recalltrace.memory_api import router as memory_router
+from recalltrace.memory_failure_policy import (
+    MemoryFailureCode,
+    get_memory_failure_policy,
+)
+from recalltrace.memory_failure_response import (
+    build_memory_failure_response,
+)
+from recalltrace.memory_reliability import (
+    MemoryStorageUnavailableError,
+)
 from recalltrace.models import ScenarioSummary, ScenarioView
+from recalltrace.reliability_audit import (
+    AuditOutcome,
+    ReliabilityAuditWriteError,
+    reliability_audit_log,
+)
 from recalltrace.scenario_loader import (
     ScenarioLoadError,
     ScenarioNotFoundError,
@@ -18,6 +36,7 @@ from recalltrace.scenario_loader import (
 from recalltrace.working_memory_api import (
     router as working_memory_router,
 )
+
 
 class HealthResponse(BaseModel):
     """Response returned by the health endpoint."""
@@ -34,8 +53,41 @@ app = FastAPI(
 )
 
 initialize_database()
+
+app.include_router(health_router)
 app.include_router(memory_router)
 app.include_router(working_memory_router)
+
+
+@app.exception_handler(MemoryStorageUnavailableError)
+@app.exception_handler(SQLAlchemyError)
+async def handle_memory_storage_failure(
+    request: Request,
+    _error: Exception,
+) -> JSONResponse:
+    """Record the failure and return a safe database error response."""
+
+    failure_code = MemoryFailureCode.STORAGE_UNAVAILABLE
+    policy = get_memory_failure_policy(failure_code)
+
+    try:
+        reliability_audit_log.record(
+            failure_code=failure_code,
+            operation=f"memory_api_{request.method.lower()}",
+            recovery_action=policy.recovery_action,
+            retry_count=0,
+            outcome=AuditOutcome.FAILED,
+        )
+    except ReliabilityAuditWriteError:
+        # The API must still return a safe response even when
+        # the separate audit file cannot be written.
+        pass
+
+    return JSONResponse(
+        status_code=policy.http_status,
+        content=build_memory_failure_response(failure_code),
+    )
+
 
 @app.get(
     "/health",

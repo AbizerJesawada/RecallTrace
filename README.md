@@ -25,7 +25,7 @@ The agent evaluates return requests using:
 - Short-term context
 - Structured memory tools
 
-RecallTrace will demonstrate three memory failures:
+RecallTrace demonstrates three memory failures:
 
 1. A summary loses an important policy exception.
 2. Active context continues using an outdated policy.
@@ -42,7 +42,10 @@ The system reports:
 - Decisions that become incorrect
 - Missing information
 - Regressions introduced by a repair
-- Token usage, tool calls, latency, and model cost
+- Token usage
+- Tool calls
+- Latency
+- Model cost
 
 ## Memory operations
 
@@ -55,7 +58,7 @@ Inspired by the AgeMem research paper, the agent can:
 - Summarize active context
 - Filter active context
 
-Paper:
+Research paper:
 
 https://arxiv.org/abs/2601.01885
 
@@ -81,6 +84,12 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 - SQLite
 
+### Local AI model
+
+- Ollama
+- Granite 4.2 8B
+- Local GPU inference
+
 ### Agent system
 
 - Custom tool-calling agent loop
@@ -100,17 +109,43 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 8 — Safe Context Compaction 
+### Day 9 — Memory Reliability and Error Handling
 
-- Added non-destructive context filtering
-- Protected instructions, evidence, exceptions, and numbers
-- Added extractive summary proposals
-- Added protected-information validation
-- Added preview and apply modes
-- Added atomic context replacement
-- Added stale-summary protection
-- Added compaction API and tests
-- Complete test suite: 47 passing tests
+- Added centralized memory failure policies
+- Added safe and consistent API error responses
+- Added database rollback after failed memory writes
+- Protected SQL queries, file paths, and internal errors
+- Added database and Ollama readiness checks
+- Added bounded retries for safe operations
+- Prevented automatic retries for unsafe memory writes
+- Added privacy-safe reliability audit logging
+- Protected the API when audit logging fails
+- Complete test suite: 73 passing tests
+
+## Reliability features
+
+RecallTrace protects the memory system with:
+
+- Safe responses when memory storage is unavailable
+- Clear recovery actions for different failure types
+- Transaction rollback to keep database sessions usable
+- Separate liveness and readiness health endpoints
+- Limited retry attempts for safe read operations
+- No automatic retries that could duplicate memory writes
+- Audit records without private memory content
+- Continued API operation when the audit log is unavailable
+
+## Development progress
+
+- Day 1: Project planning and initial structure
+- Day 2: Local Ollama model and tool-calling checks
+- Day 3: FastAPI backend foundation
+- Day 4: Scenario models, loader, and API
+- Day 5: Versioned long-term memory storage
+- Day 6: Long-term memory API
+- Day 7: Short-term working memory
+- Day 8: Context filtering, summarization, and compaction
+- Day 9: Reliability policies, health checks, retries, and audit logging
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
