@@ -38,6 +38,7 @@ def initialize_database() -> None:
     from recalltrace.context.tables import (
         ConversationMessageRow,
         ConversationSessionRow,
+        SummaryVersionRow,
     )
     from recalltrace.memory.table import MemoryVersionRow
 
@@ -46,6 +47,7 @@ def initialize_database() -> None:
         MemoryVersionRow,
         ConversationSessionRow,
         ConversationMessageRow,
+        SummaryVersionRow,
     )
 
     DATABASE_PATH.parent.mkdir(

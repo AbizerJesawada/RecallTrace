@@ -1,10 +1,15 @@
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from uuid import uuid4
-from collections.abc import Sequence
+
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from recalltrace.context.filter import is_protected_item
 from recalltrace.context.session_store import get_conversation
+from recalltrace.context.summary_history import (
+    record_summary_version,
+)
 from recalltrace.context.tables import (
     ConversationMessageRow,
     ConversationSessionRow,
@@ -18,6 +23,7 @@ from recalltrace.context.working_memory import (
     WorkingMemoryReplacement,
     WorkingMemoryUsage,
 )
+
 
 class ConversationNotFoundError(LookupError):
     """Raised when the requested conversation does not exist."""
@@ -49,7 +55,7 @@ def get_active_messages(
         )
         .order_by(
             ConversationMessageRow.is_summary.desc(),
-            ConversationMessageRow.sequence_number.asc()
+            ConversationMessageRow.sequence_number.asc(),
         )
     )
 
@@ -111,10 +117,13 @@ def add_message(
             "Working memory character limit reached."
         )
 
-    # Include archived messages so sequence numbers are never reused.
+    # Archived messages are included so sequence numbers
+    # are never reused.
     last_sequence = session.scalar(
         select(
-            func.max(ConversationMessageRow.sequence_number)
+            func.max(
+                ConversationMessageRow.sequence_number
+            )
         ).where(
             ConversationMessageRow.session_id
             == conversation.session_id
@@ -124,7 +133,6 @@ def add_message(
     expected_revision = conversation.revision
     now = datetime.now(timezone.utc)
 
-    # Only proceed if another operation has not changed this chat.
     revision_update = session.execute(
         update(ConversationSessionRow)
         .where(
@@ -142,7 +150,8 @@ def add_message(
 
     if revision_update.rowcount != 1:
         raise WorkingMemoryConflictError(
-            "The conversation changed. Reload it before retrying."
+            "The conversation changed. Reload it "
+            "before retrying."
         )
 
     message = ConversationMessageRow(
@@ -161,6 +170,7 @@ def add_message(
     session.refresh(conversation)
 
     return message
+
 
 def get_conversation_usage(
     session: Session,
@@ -194,6 +204,7 @@ def get_conversation_usage(
         maximum_characters=conversation.maximum_characters,
     )
 
+
 def load_working_memory(
     session: Session,
     *,
@@ -217,6 +228,7 @@ def load_working_memory(
         for row in rows
     )
 
+
 def replace_active_prefix_with_summary(
     session: Session,
     *,
@@ -224,6 +236,8 @@ def replace_active_prefix_with_summary(
     content: str,
     summarized_item_ids: Sequence[str],
     recent_item_ids: Sequence[str],
+    source: str = "automatic",
+    model_name: str | None = "granite4.2:8b",
 ) -> WorkingMemoryReplacement:
     """Archive older messages and create one active summary."""
 
@@ -269,6 +283,9 @@ def replace_active_prefix_with_summary(
             "summary was saved."
         )
 
+    summarized_messages = active_messages[
+        :len(summarized_item_ids)
+    ]
     recent_messages = active_messages[
         len(summarized_item_ids):
     ]
@@ -315,14 +332,14 @@ def replace_active_prefix_with_summary(
             "summary was being saved."
         )
 
-    for message in active_messages[
-        :len(summarized_item_ids)
-    ]:
+    for message in summarized_messages:
         message.is_archived = True
 
     last_sequence = session.scalar(
         select(
-            func.max(ConversationMessageRow.sequence_number)
+            func.max(
+                ConversationMessageRow.sequence_number
+            )
         ).where(
             ConversationMessageRow.session_id
             == conversation.session_id
@@ -342,6 +359,31 @@ def replace_active_prefix_with_summary(
 
     session.add(summary_row)
     session.flush()
+
+    protected_item_ids = [
+        message.item_id
+        for message in summarized_messages
+        if is_protected_item(
+            WorkingMemoryItem(
+                item_id=message.item_id,
+                session_id=message.session_id,
+                role=message.role,
+                content=message.content,
+                created_at=message.created_at,
+            )
+        )
+    ]
+
+    record_summary_version(
+        session,
+        session_id=conversation.session_id,
+        summary_item_id=summary_row.item_id,
+        archived_messages=summarized_messages,
+        protected_item_ids=protected_item_ids,
+        source=source,
+        model_name=model_name,
+    )
+
     session.refresh(conversation)
 
     summary_item = WorkingMemoryItem(
@@ -354,5 +396,7 @@ def replace_active_prefix_with_summary(
 
     return WorkingMemoryReplacement(
         summary_item=summary_item,
-        removed_item_count=len(summarized_item_ids),
+        removed_item_count=len(
+            summarized_item_ids
+        ),
     )

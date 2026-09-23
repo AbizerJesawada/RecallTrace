@@ -14,6 +14,10 @@ from recalltrace.context.session_store import (
     create_conversation,
     get_conversation,
 )
+from recalltrace.context.summary_rollback import (
+    SummaryRollbackResult,
+    rollback_summary_version,
+)
 from recalltrace.context.tables import ConversationMessageRow
 from recalltrace.context.working_memory import (
     InvalidWorkingMemoryError,
@@ -93,6 +97,7 @@ class PersistentWorkingMemoryStore:
                     content=row.content,
                     created_at=row.created_at,
                 )
+
             except Exception:
                 database_session.rollback()
                 raise
@@ -105,7 +110,7 @@ class PersistentWorkingMemoryStore:
         summarized_item_ids: Sequence[str],
         recent_item_ids: Sequence[str],
     ) -> WorkingMemoryReplacement:
-        """Persist a rolling summary and archive older messages."""
+        """Save an automatic summary and archive older messages."""
 
         with self.session_factory() as database_session:
             try:
@@ -118,12 +123,14 @@ class PersistentWorkingMemoryStore:
                             summarized_item_ids
                         ),
                         recent_item_ids=recent_item_ids,
+                        source="automatic",
+                        model_name="granite4.2:8b",
                     )
                 )
 
                 database_session.commit()
-
                 return replacement
+
             except Exception:
                 database_session.rollback()
                 raise
@@ -136,19 +143,58 @@ class PersistentWorkingMemoryStore:
         content: str,
         expected_item_ids: Sequence[str],
     ) -> WorkingMemoryReplacement:
-        """Replace all active messages with one summary."""
+        """Replace all active messages with a manual summary."""
 
         if role.strip().lower() != "tool":
             raise InvalidWorkingMemoryError(
                 "Persistent summaries must use the tool role."
             )
 
-        return self.replace_prefix_with_summary(
-            session_id=session_id,
-            content=content,
-            summarized_item_ids=expected_item_ids,
-            recent_item_ids=(),
-        )
+        with self.session_factory() as database_session:
+            try:
+                replacement = (
+                    replace_active_prefix_with_summary(
+                        database_session,
+                        session_id=session_id,
+                        content=content,
+                        summarized_item_ids=(
+                            expected_item_ids
+                        ),
+                        recent_item_ids=(),
+                        source="manual",
+                        model_name="extractive",
+                    )
+                )
+
+                database_session.commit()
+                return replacement
+
+            except Exception:
+                database_session.rollback()
+                raise
+
+    def rollback_summary(
+        self,
+        *,
+        session_id: str,
+        version: int,
+    ) -> SummaryRollbackResult:
+        """Rollback one saved summary version."""
+
+        with self.session_factory() as database_session:
+            try:
+                result = rollback_summary_version(
+                    database_session,
+                    session_id=session_id,
+                    version=version,
+                )
+
+                database_session.commit()
+                return result
+
+            except Exception:
+                database_session.rollback()
+                raise
 
     def get_context(
         self,
@@ -229,6 +275,7 @@ class PersistentWorkingMemoryStore:
                 database_session.commit()
 
                 return removed_item_count
+
             except Exception:
                 database_session.rollback()
                 raise

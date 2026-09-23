@@ -109,20 +109,22 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 11 — Persistent Working Memory
+### Day 12 — Summary History and Rollback
 
-- Added SQLite conversation-session storage
-- Added persistent conversation-message storage
-- Added message ordering and session isolation
-- Added active and archived message states
-- Added transaction rollback protection
-- Added item-count and character-count capacity checks
-- Added persistent rolling summaries
-- Preserved original messages after summarization
-- Added stale-summary conflict protection
-- Connected the working-memory API to SQLite
-- Verified that messages survive an API restart
-- Complete test suite: 118 passing tests
+- Added permanent summary-version history
+- Recorded automatic and manual summary sources
+- Preserved original messages behind summaries
+- Added summary-version lineage
+- Added protected-fact tracking
+- Added archived-message viewing
+- Added safe summary rollback
+- Prevented duplicate rollbacks
+- Added summary-history and rollback API endpoints
+- Added unit and API tests
+- Verified rollback using the running API
+
+The recorded tool checks are feasibility results, not full agent
+performance results.
 
 ## Reliability features
 

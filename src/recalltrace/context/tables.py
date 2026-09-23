@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    JSON,
     String,
     Text,
     UniqueConstraint,
@@ -132,4 +133,119 @@ class ConversationMessageRow(Base):
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
+    )
+
+class SummaryVersionRow(Base):
+    """History record describing how one summary was created."""
+
+    __tablename__ = "summary_versions"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "session_id",
+            "version",
+            name="uq_summary_session_version",
+        ),
+        UniqueConstraint(
+            "summary_item_id",
+            name="uq_summary_item",
+        ),
+        CheckConstraint(
+            "version >= 1",
+            name="ck_summary_version_positive",
+        ),
+        CheckConstraint(
+            "source IN ('automatic', 'manual')",
+            name="ck_summary_source",
+        ),
+        CheckConstraint(
+            "original_item_count >= 1",
+            name="ck_summary_original_item_count",
+        ),
+        CheckConstraint(
+            "original_character_count >= 0",
+            name="ck_summary_original_character_count",
+        ),
+        CheckConstraint(
+            "summary_character_count >= 0",
+            name="ck_summary_character_count",
+        ),
+    )
+
+    summary_version_id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+    )
+
+    session_id: Mapped[str] = mapped_column(
+        ForeignKey("conversation_sessions.session_id"),
+        nullable=False,
+    )
+
+    version: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    summary_item_id: Mapped[str] = mapped_column(
+        ForeignKey("conversation_messages.item_id"),
+        nullable=False,
+    )
+
+    previous_summary_item_id: Mapped[str | None] = mapped_column(
+        ForeignKey("conversation_messages.item_id"),
+        nullable=True,
+    )
+
+    archived_item_ids: Mapped[list[str]] = mapped_column(
+        JSON,
+        nullable=False,
+    )
+
+    protected_item_ids: Mapped[list[str]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
+    )
+
+    source: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
+    model_name: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
+    original_item_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    original_character_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    summary_character_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    is_rolled_back: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+    rolled_back_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )

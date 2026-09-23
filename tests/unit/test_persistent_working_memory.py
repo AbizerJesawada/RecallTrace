@@ -6,11 +6,15 @@ from recalltrace.context.persistent_working_memory import (
     PersistentWorkingMemoryStore,
 )
 from recalltrace.context.session_store import get_conversation
-from recalltrace.context.tables import ConversationMessageRow
-from recalltrace.database import Base
+from recalltrace.context.tables import (
+    ConversationMessageRow,
+    SummaryVersionRow,
+)
 from recalltrace.context.working_memory import (
     WorkingMemoryConflictError,
 )
+from recalltrace.database import Base
+
 
 def create_store(database_path):
     engine = create_engine(
@@ -146,6 +150,7 @@ def test_clear_removes_saved_conversation(
     finally:
         engine.dispose()
 
+
 def test_rolling_summary_and_archives_survive_restart(
     tmp_path,
 ) -> None:
@@ -216,8 +221,93 @@ def test_rolling_summary_and_archives_survive_restart(
                 for item in old_items
             }
             assert len(all_rows) == 11
+
+            history_rows = database_session.scalars(
+                select(SummaryVersionRow).where(
+                    SummaryVersionRow.session_id
+                    == "chat-101"
+                )
+            ).all()
+
+            assert len(history_rows) == 1
+
+            history = history_rows[0]
+
+            assert history.version == 1
+            assert history.source == "automatic"
+            assert history.model_name == "granite4.2:8b"
+            assert (
+                history.summary_item_id
+                == replacement.summary_item.item_id
+            )
+            assert history.archived_item_ids == [
+                item.item_id
+                for item in old_items
+            ]
+            assert history.original_item_count == 4
+            assert history.is_rolled_back is False
     finally:
         second_engine.dispose()
+
+
+def test_manual_summary_records_correct_history(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "manual-summary.db"
+    store, engine = create_store(database_path)
+
+    try:
+        first_item = store.add_item(
+            session_id="chat-101",
+            role="user",
+            content="The customer asked about a return.",
+        )
+        second_item = store.add_item(
+            session_id="chat-101",
+            role="assistant",
+            content="The agent checked the return policy.",
+        )
+
+        replacement = store.replace_session_with_item(
+            session_id="chat-101",
+            role="tool",
+            content="The customer asked about a return.",
+            expected_item_ids=[
+                first_item.item_id,
+                second_item.item_id,
+            ],
+        )
+
+        context = store.get_context("chat-101")
+
+        assert len(context) == 1
+        assert (
+            context[0].item_id
+            == replacement.summary_item.item_id
+        )
+
+        with Session(engine) as database_session:
+            history_rows = database_session.scalars(
+                select(SummaryVersionRow).where(
+                    SummaryVersionRow.session_id
+                    == "chat-101"
+                )
+            ).all()
+
+            assert len(history_rows) == 1
+
+            history = history_rows[0]
+
+            assert history.version == 1
+            assert history.source == "manual"
+            assert history.model_name == "extractive"
+            assert history.archived_item_ids == [
+                first_item.item_id,
+                second_item.item_id,
+            ]
+            assert history.is_rolled_back is False
+    finally:
+        engine.dispose()
 
 
 def test_new_message_prevents_stale_persistent_summary(
@@ -269,5 +359,65 @@ def test_new_message_prevents_stale_persistent_summary(
             item.content != "Outdated summary."
             for item in context
         )
+    finally:
+        engine.dispose()
+
+def test_persistent_store_rolls_back_summary(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "store-rollback.db"
+    store, engine = create_store(database_path)
+
+    try:
+        original_items = [
+            store.add_item(
+                session_id="chat-101",
+                role="user",
+                content=f"Message {number}",
+            )
+            for number in range(1, 5)
+        ]
+
+        old_items = original_items[:2]
+        recent_items = original_items[2:]
+
+        replacement = store.replace_prefix_with_summary(
+            session_id="chat-101",
+            content="Summary of messages 1 and 2.",
+            summarized_item_ids=[
+                item.item_id
+                for item in old_items
+            ],
+            recent_item_ids=[
+                item.item_id
+                for item in recent_items
+            ],
+        )
+
+        context_before = store.get_context("chat-101")
+
+        assert len(context_before) == 3
+        assert (
+            context_before[0].item_id
+            == replacement.summary_item.item_id
+        )
+
+        result = store.rollback_summary(
+            session_id="chat-101",
+            version=1,
+        )
+
+        context_after = store.get_context("chat-101")
+
+        assert result.restored_item_count == 2
+        assert len(context_after) == 4
+        assert [
+            item.item_id
+            for item in context_after
+        ] == [
+            item.item_id
+            for item in original_items
+        ]
+
     finally:
         engine.dispose()

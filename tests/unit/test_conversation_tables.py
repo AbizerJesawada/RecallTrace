@@ -21,6 +21,7 @@ def test_conversation_tables_are_created(tmp_path) -> None:
 
         assert "conversation_sessions" in table_names
         assert "conversation_messages" in table_names
+        assert "summary_versions" in table_names
     finally:
         engine.dispose()
 

@@ -484,3 +484,150 @@ def test_api_message_survives_store_restart(
     finally:
         app.dependency_overrides.clear()
         second_engine.dispose()
+
+def test_summary_history_messages_and_rollback_api(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "summary-api.db"
+    database_url = (
+        f"sqlite:///{database_path.as_posix()}"
+    )
+
+    engine = create_engine(
+        database_url,
+        connect_args={"check_same_thread": False},
+    )
+    Base.metadata.create_all(engine)
+
+    session_factory = sessionmaker(
+        bind=engine,
+        expire_on_commit=False,
+    )
+    store = PersistentWorkingMemoryStore(
+        session_factory=session_factory,
+    )
+
+    original_items = [
+        store.add_item(
+            session_id="summary-chat",
+            role="user",
+            content=f"Conversation message {number}",
+        )
+        for number in range(1, 5)
+    ]
+
+    old_items = original_items[:2]
+    recent_items = original_items[2:]
+
+    replacement = store.replace_prefix_with_summary(
+        session_id="summary-chat",
+        content="Summary of the first two messages.",
+        summarized_item_ids=[
+            item.item_id
+            for item in old_items
+        ],
+        recent_item_ids=[
+            item.item_id
+            for item in recent_items
+        ],
+    )
+
+    app.dependency_overrides[
+        get_working_memory_store
+    ] = lambda: store
+
+    try:
+        with TestClient(app) as test_client:
+            history_response = test_client.get(
+                "/working-memory/"
+                "summary-chat/summaries"
+            )
+
+            assert history_response.status_code == 200
+
+            history = history_response.json()
+
+            assert len(history["summaries"]) == 1
+            assert history["summaries"][0]["version"] == 1
+            assert (
+                history["summaries"][0]["source"]
+                == "automatic"
+            )
+            assert (
+                history["summaries"][0]["summary_item_id"]
+                == replacement.summary_item.item_id
+            )
+
+            messages_response = test_client.get(
+                "/working-memory/"
+                "summary-chat/summaries/1/messages"
+            )
+
+            assert messages_response.status_code == 200
+
+            archived = messages_response.json()
+
+            assert len(archived["messages"]) == 2
+            assert [
+                message["item_id"]
+                for message in archived["messages"]
+            ] == [
+                item.item_id
+                for item in old_items
+            ]
+
+            rollback_response = test_client.post(
+                "/working-memory/"
+                "summary-chat/summaries/1/rollback"
+            )
+
+            assert rollback_response.status_code == 200
+
+            rollback = rollback_response.json()
+
+            assert rollback["version"] == 1
+            assert rollback["restored_item_count"] == 2
+
+            context_response = test_client.get(
+                "/working-memory/summary-chat"
+            )
+
+            assert context_response.status_code == 200
+
+            context = context_response.json()
+
+            assert len(context["items"]) == 4
+            assert [
+                item["item_id"]
+                for item in context["items"]
+            ] == [
+                item.item_id
+                for item in original_items
+            ]
+
+            updated_history_response = test_client.get(
+                "/working-memory/"
+                "summary-chat/summaries"
+            )
+
+            updated_history = (
+                updated_history_response.json()
+            )
+
+            assert (
+                updated_history["summaries"][0][
+                    "is_rolled_back"
+                ]
+                is True
+            )
+
+            second_rollback_response = test_client.post(
+                "/working-memory/"
+                "summary-chat/summaries/1/rollback"
+            )
+
+            assert second_rollback_response.status_code == 409
+
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
