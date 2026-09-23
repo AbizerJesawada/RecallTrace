@@ -13,6 +13,9 @@ from recalltrace.context.ollama_summary import (
     OllamaSummaryGenerationError,
     OllamaSummaryGenerator,
 )
+from recalltrace.context.persistent_working_memory import (
+    PersistentWorkingMemoryStore,
+)
 from recalltrace.context.rolling_summary import (
     RollingSummaryNotUsefulError,
     RollingSummaryPolicy,
@@ -32,9 +35,8 @@ from recalltrace.context.working_memory import (
     InvalidWorkingMemoryError,
     WorkingMemoryCapacityError,
     WorkingMemoryConflictError,
-    WorkingMemoryStore,
-    working_memory_store,
 )
+from recalltrace.database import SessionLocal
 
 
 router = APIRouter(
@@ -43,8 +45,15 @@ router = APIRouter(
 )
 
 
-def get_working_memory_store() -> WorkingMemoryStore:
-    return working_memory_store
+persistent_working_memory_store = (
+    PersistentWorkingMemoryStore(
+        session_factory=SessionLocal,
+    )
+)
+
+
+def get_working_memory_store() -> PersistentWorkingMemoryStore:
+    return persistent_working_memory_store
 
 
 def get_rolling_summary_generator() -> OllamaSummaryGenerator:
@@ -52,7 +61,7 @@ def get_rolling_summary_generator() -> OllamaSummaryGenerator:
 
 
 WorkingMemoryStoreDependency = Annotated[
-    WorkingMemoryStore,
+    PersistentWorkingMemoryStore,
     Depends(get_working_memory_store),
 ]
 

@@ -109,21 +109,20 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-## Current status
+### Day 11 — Persistent Working Memory
 
-### Day 10 — Automatic Rolling Summaries
-
-- Added message-count and character-count summary alarms
-- Added automatic summarization at 75% working-memory usage
-- Added local Granite summaries through Ollama
-- Preserved the latest six messages unchanged
-- Added atomic replacement of older messages
+- Added SQLite conversation-session storage
+- Added persistent conversation-message storage
+- Added message ordering and session isolation
+- Added active and archived message states
+- Added transaction rollback protection
+- Added item-count and character-count capacity checks
+- Added persistent rolling summaries
+- Preserved original messages after summarization
 - Added stale-summary conflict protection
-- Added protected-fact detection and preservation
-- Added safe rejection for empty or oversized summaries
-- Added safe handling when Ollama is unavailable
-- Connected automatic summaries to the working-memory API
-- Complete test suite: 96 passing tests
+- Connected the working-memory API to SQLite
+- Verified that messages survive an API restart
+- Complete test suite: 118 passing tests
 
 ## Reliability features
 
@@ -150,6 +149,7 @@ RecallTrace protects the memory system with:
 - Day 8: Context filtering, summarization, and compaction
 - Day 9: Reliability policies, health checks, retries, and audit logging
 - Day 10: Automatic rolling summaries with protected-fact preservation
+- Day 11: Persistent working memory and restart recovery
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

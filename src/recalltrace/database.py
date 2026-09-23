@@ -35,7 +35,22 @@ def get_database_session() -> Generator[Session, None, None]:
 def initialize_database() -> None:
     """Create all registered database tables."""
 
+    from recalltrace.context.tables import (
+        ConversationMessageRow,
+        ConversationSessionRow,
+    )
     from recalltrace.memory.table import MemoryVersionRow
 
-    _ = MemoryVersionRow
+    # Importing the models registers their tables with Base.
+    _ = (
+        MemoryVersionRow,
+        ConversationSessionRow,
+        ConversationMessageRow,
+    )
+
+    DATABASE_PATH.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
     Base.metadata.create_all(bind=engine)

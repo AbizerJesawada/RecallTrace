@@ -12,6 +12,13 @@ from recalltrace.api.working_memory import (
 from recalltrace.context.ollama_summary import (
     OllamaSummaryGenerationError,
 )
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from recalltrace.context.persistent_working_memory import (
+    PersistentWorkingMemoryStore,
+)
+from recalltrace.database import Base
 
 @pytest.fixture
 def client() -> Generator[TestClient, None, None]:
@@ -398,3 +405,82 @@ def test_api_keeps_messages_when_summary_generation_fails() -> None:
         )
     finally:
         app.dependency_overrides.clear()
+
+def test_api_message_survives_store_restart(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "api-restart.db"
+    database_url = f"sqlite:///{database_path.as_posix()}"
+
+    first_engine = create_engine(
+        database_url,
+        connect_args={"check_same_thread": False},
+    )
+    Base.metadata.create_all(first_engine)
+
+    first_session_factory = sessionmaker(
+        bind=first_engine,
+        expire_on_commit=False,
+    )
+    first_store = PersistentWorkingMemoryStore(
+        session_factory=first_session_factory,
+    )
+
+    app.dependency_overrides[
+        get_working_memory_store
+    ] = lambda: first_store
+
+    app.dependency_overrides[
+        get_rolling_summary_generator
+    ] = lambda: (
+        lambda items: "Test summary."
+    )
+
+    try:
+        with TestClient(app) as first_client:
+            response = first_client.post(
+                "/working-memory/restart-chat/items",
+                json={
+                    "role": "user",
+                    "content": "Remember this after restart.",
+                },
+            )
+
+            assert response.status_code == 201
+    finally:
+        first_engine.dispose()
+
+    second_engine = create_engine(
+        database_url,
+        connect_args={"check_same_thread": False},
+    )
+
+    second_session_factory = sessionmaker(
+        bind=second_engine,
+        expire_on_commit=False,
+    )
+    second_store = PersistentWorkingMemoryStore(
+        session_factory=second_session_factory,
+    )
+
+    app.dependency_overrides[
+        get_working_memory_store
+    ] = lambda: second_store
+
+    try:
+        with TestClient(app) as second_client:
+            response = second_client.get(
+                "/working-memory/restart-chat"
+            )
+
+        assert response.status_code == 200
+
+        body = response.json()
+
+        assert len(body["items"]) == 1
+        assert body["items"][0]["content"] == (
+            "Remember this after restart."
+        )
+    finally:
+        app.dependency_overrides.clear()
+        second_engine.dispose()
