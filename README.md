@@ -109,17 +109,19 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 13 — Decision Test Foundation
+### Day 14 — Decision Preservation Tests
 
-- Added decision requests, evidence, and results
-- Added a local rule-based return evaluator
-- Selected the policy using the order placement date
-- Recovered missing delivery dates from saved memory
-- Added a decision API endpoint
-- Passed the complete test suite and checked the running API
+- Previewed memory changes without changing the original
+- Compared decisions before and after each proposed change
+- Detected changed answers and newly missing information
+- Checked results against private expected answers
+- Reported when a changed memory was not used by the evaluator
+- Added a preservation-test API endpoint
+- Passed 161 tests and checked the running API
 
-The local evaluator provides a reference decision. Testing how an AI
-agent's decision changes after a memory edit is the next stage.
+The local evaluator detects the lost delivery-date case. An unchanged
+answer does not prove a policy summary is safe when the evaluator did
+not use that memory.
 
 ## Reliability features
 
@@ -149,6 +151,7 @@ RecallTrace protects the memory system with:
 - Day 11: Persistent working memory and restart recovery
 - Day 12: Summary history, archived messages, and rollback
 - Day 13: Decision models, scenario evaluator, and decision API
+- Day 14: Before-and-after decision comparison and preservation reports
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

@@ -37,3 +37,41 @@ def test_unknown_scenario_returns_404() -> None:
         )
 
     assert response.status_code == 404
+
+def test_preservation_api_detects_lost_delivery_date() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/scenarios/"
+            "forgotten-fact/preservation-test"
+        )
+
+    assert response.status_code == 200
+
+    report = response.json()
+    comparison = report["comparison"]
+    assessment = report["assessment"]
+
+    assert comparison["baseline"]["outcome"] == "approve"
+    assert (
+        comparison["candidate"]["outcome"]
+        == "request_more_information"
+    )
+    assert comparison["outcome_changed"] is True
+    assert comparison["target_memory_used"] is True
+    assert assessment["lost_ability_to_decide"] is True
+
+
+def test_preservation_api_reports_when_memory_was_not_used() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/scenarios/"
+            "lost-exception/preservation-test"
+        )
+
+    assert response.status_code == 200
+
+    report = response.json()
+    comparison = report["comparison"]
+
+    assert comparison["outcome_changed"] is False
+    assert comparison["target_memory_used"] is False
