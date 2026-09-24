@@ -7,6 +7,8 @@
       "policy_id": "POLICY-RETURN-V2",
       "name": "DemoMart Return Policy V2",
       "content": "Orders placed on or after 2026-09-01 may be returned within 30 days of delivery, including day 30. Personalized items are eligible only when defective and inside the return window.",
+      "return_window_days": 30,
+      "personalized_requires_defect": true,
       "effective_from": "2026-09-01",
       "effective_to": null
     }

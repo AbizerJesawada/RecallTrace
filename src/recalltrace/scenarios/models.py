@@ -28,6 +28,11 @@ class PolicySource(StrictModel):
     policy_id: str
     name: str
     content: str
+    return_window_days: int | None = Field(
+        default=None,
+        ge=1,
+    )
+    personalized_requires_defect: bool | None = None
     effective_from: date | None = None
     effective_to: date | None = None
 

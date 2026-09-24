@@ -109,22 +109,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 12 — Summary History and Rollback
+### Day 13 — Decision Test Foundation
 
-- Added permanent summary-version history
-- Recorded automatic and manual summary sources
-- Preserved original messages behind summaries
-- Added summary-version lineage
-- Added protected-fact tracking
-- Added archived-message viewing
-- Added safe summary rollback
-- Prevented duplicate rollbacks
-- Added summary-history and rollback API endpoints
-- Added unit and API tests
-- Verified rollback using the running API
+- Added decision requests, evidence, and results
+- Added a local rule-based return evaluator
+- Selected the policy using the order placement date
+- Recovered missing delivery dates from saved memory
+- Added a decision API endpoint
+- Passed the complete test suite and checked the running API
 
-The recorded tool checks are feasibility results, not full agent
-performance results.
+The local evaluator provides a reference decision. Testing how an AI
+agent's decision changes after a memory edit is the next stage.
 
 ## Reliability features
 
@@ -152,6 +147,8 @@ RecallTrace protects the memory system with:
 - Day 9: Reliability policies, health checks, retries, and audit logging
 - Day 10: Automatic rolling summaries with protected-fact preservation
 - Day 11: Persistent working memory and restart recovery
+- Day 12: Summary history, archived messages, and rollback
+- Day 13: Decision models, scenario evaluator, and decision API
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
