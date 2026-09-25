@@ -30,6 +30,14 @@
       "source_ids": ["ORDER-003-SHIPPING-CONFIRMATION"],
       "version": 1,
       "state": "active"
+    },
+    {
+      "memory_id": "MEM-POLICY-V2",
+      "layer": "long_term",
+      "content": "Policy V2: Orders placed on or after 2026-09-01 may be returned within 30 days of delivery, including day 30. Personalized items qualify only when defective.",
+      "source_ids": ["POLICY-RETURN-V2"],
+      "version": 1,
+      "state": "active"
     }
   ],
   "proposed_change": {
