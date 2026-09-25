@@ -109,15 +109,16 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 14 — Decision Preservation Tests
+### Day 15 — Memory-based Ollama decisions
 
-- Previewed memory changes without changing the original
-- Compared decisions before and after each proposed change
-- Detected changed answers and newly missing information
-- Checked results against private expected answers
-- Reported when a changed memory was not used by the evaluator
-- Added a preservation-test API endpoint
-- Passed 161 tests and checked the running API
+- Built an AI note card from visible order facts and memory
+- Kept separate policy text and the private answer key out of the note card
+- Added structured Ollama decisions and evidence checks
+- Passed all 168 tests
+
+The live Granite check did not produce a valid baseline decision: it
+asked for more information without naming what was missing. This is a
+model failure caught by validation, not a successful decision test.
 
 The local evaluator detects the lost delivery-date case. An unchanged
 answer does not prove a policy summary is safe when the evaluator did
@@ -152,6 +153,7 @@ RecallTrace protects the memory system with:
 - Day 12: Summary history, archived messages, and rollback
 - Day 13: Decision models, scenario evaluator, and decision API
 - Day 14: Before-and-after decision comparison and preservation reports
+- Day 15: Memory-based Ollama decision provider and live-model validation
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

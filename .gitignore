@@ -33,3 +33,5 @@ data/*.db-wal
 
 # Local reliability audit records
 data/*.jsonl
+
+*.egg-info/
