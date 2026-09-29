@@ -81,3 +81,26 @@ def test_broken_reply_is_unknown_not_wrong() -> None:
     assert assessment.candidate_matches_expected is False
     assert assessment.introduced_wrong_decision is None
     assert assessment.lost_ability_to_decide is None
+
+def test_outdated_policy_failure_is_not_reported_as_success() -> None:
+    fixture = get_fixture("outdated-context")
+    comparison = AIComparison(
+        baseline=answer(
+            "outdated-context",
+            DecisionOutcome.REQUEST_MORE_INFORMATION,
+        ),
+        candidate=DecisionAttempt(
+            result=None,
+            error="Ollama returned an invalid decision.",
+        ),
+    )
+
+    assessment = assess_ai_comparison(
+        comparison=comparison,
+        fixture=fixture,
+    )
+
+    assert assessment.baseline_matches_expected is False
+    assert assessment.candidate_matches_expected is None
+    assert assessment.introduced_wrong_decision is None
+    assert assessment.lost_ability_to_decide is None

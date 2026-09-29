@@ -132,3 +132,88 @@ def test_request_for_more_information_must_name_missing_fact() -> None:
         OllamaDecisionProvider(
             client=fake_client,
         ).evaluate(make_request())
+
+def test_rejects_missing_fact_that_is_already_visible() -> None:
+    fake_client = FakeOllamaClient({
+        "outcome": "request_more_information",
+        "reason": "I need the order condition.",
+        "used_evidence_ids": ["order-item-type"],
+        "missing_information": ["order-condition"],
+        "confidence": 0.4,
+    })
+
+    with pytest.raises(
+        OllamaDecisionError,
+        match="already available",
+    ):
+        OllamaDecisionProvider(
+            client=fake_client,
+        ).evaluate(make_request())
+
+
+def test_retries_once_when_missing_fact_is_not_named() -> None:
+    answers = [
+        {
+            "outcome": "request_more_information",
+            "reason": "I need more information.",
+            "used_evidence_ids": ["order-item-type"],
+            "missing_information": [],
+            "confidence": 0.5,
+        },
+        {
+            "outcome": "reject",
+            "reason": "The personalized item is not defective.",
+            "used_evidence_ids": [
+                "order-item-type",
+                "order-condition",
+                "MEM-POLICY-V2",
+            ],
+            "missing_information": [],
+            "confidence": 0.9,
+        },
+    ]
+
+    class SequencedClient:
+        def __init__(self) -> None:
+            self.calls = []
+
+        def chat(self, **kwargs):
+            self.calls.append(kwargs)
+            answer = answers[len(self.calls) - 1]
+            return SimpleNamespace(
+                message=SimpleNamespace(
+                    content=json.dumps(answer)
+                )
+            )
+
+    client = SequencedClient()
+    result = OllamaDecisionProvider(
+        client=client,
+    ).evaluate(make_request())
+
+    assert result.outcome == DecisionOutcome.REJECT
+    assert len(client.calls) == 2
+
+def test_rejects_wrong_day_count_in_reason() -> None:
+    request = build_decision_request(
+        get_scenario_view("outdated-context")
+    )
+    fake_client = FakeOllamaClient({
+        "outcome": "reject",
+        "reason": "The request was 48 days after placement.",
+        "used_evidence_ids": [
+            "order-placed-at",
+            "return-requested-at",
+            "MEM-POLICY-V2",
+        ],
+        "missing_information": [],
+        "confidence": 0.9,
+    })
+
+    with pytest.raises(
+        OllamaDecisionError,
+        match="incorrect date claim",
+    ):
+        OllamaDecisionProvider(
+            client=fake_client,
+        ).evaluate(request)

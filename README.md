@@ -87,7 +87,8 @@ not reproduce AgeMem's reinforcement-learning training method.
 ### Local AI model
 
 - Ollama
-- Granite 4.2 8B
+- Granite 4.2 8B as the default decision model
+- Qwen3.5 4B for experimental comparisons
 - Local GPU inference
 
 ### Agent system
@@ -109,17 +110,17 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 16 — AI decision preservation reports
+### Day 17 - Live-model reliability checks
 
-- Compared AI attempts with original and proposed memory
-- Kept invalid model replies separate from valid decisions
-- Added an API endpoint that reports unknown results as `null`
-- Added a return-rule memory to make the forgotten-delivery-date test fair
-- Passed all 180 tests
+- Added one correction retry when an AI answer asks for more information but names no missing fact.
+- Tested Qwen3.5 4B on the return-policy scenarios.
+- Added checks that reject explicit incorrect day counts and cutoff-date claims in AI explanations.
+- The full test suite passes.
 
-Controlled tests verify the comparison and API behavior. In live checks,
-Granite returned invalid replies for both `lost-exception` and
-`forgotten-fact`, so those comparisons remain inconclusive. No proposed
+Qwen produced the expected before-and-after result for `forgotten-fact`.
+In `outdated-context`, it made incorrect date claims in both attempts;
+the checks rejected both answers, so that comparison remains inconclusive.
+These checks do not verify every part of an AI explanation. No proposed
 memory change was saved.
 
 ## Reliability features
@@ -153,6 +154,7 @@ RecallTrace protects the memory system with:
 - Day 14: Before-and-after decision comparison and preservation reports
 - Day 15: Memory-based Ollama decision provider and live-model validation
 - Day 16: AI before-and-after reports with explicit invalid-reply handling
+- Day 17: Qwen comparison, bounded correction retry, and date-claim checks
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
