@@ -3,7 +3,7 @@ from enum import Enum
 from recalltrace.scenarios.models import OrderFacts, PolicySource
 
 class DecisionOutcome(str, Enum):
-    """Possible customer-support decisions."""
+    """Current outcomes for yes/no-style decisions."""
 
     APPROVE = "approve"
     REJECT = "reject"

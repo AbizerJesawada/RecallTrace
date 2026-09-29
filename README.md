@@ -110,18 +110,24 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
-### Day 17 - Live-model reliability checks
+### Day 18 - Reusable decision checks
 
-- Added one correction retry when an AI answer asks for more information but names no missing fact.
-- Tested Qwen3.5 4B on the return-policy scenarios.
-- Added checks that reject explicit incorrect day counts and cutoff-date claims in AI explanations.
-- The full test suite passes.
+- Added a check runner that accepts project-supplied decision checks.
+- Reports `unknown` when no check applies, `failed` when a check finds an issue,
+  and `checks_passed` only for checks that actually ran.
+- Moved the return-date audit behind an optional return-specific check.
+- Added a non-shop memory-change comparison test using project-version memory.
+- The full test suite passed locally: 200 tests.
 
-Qwen produced the expected before-and-after result for `forgotten-fact`.
-In `outdated-context`, it made incorrect date claims in both attempts;
-the checks rejected both answers, so that comparison remains inconclusive.
-These checks do not verify every part of an AI explanation. No proposed
-memory change was saved.
+`checks_passed` does not mean an entire AI answer is correct. The general
+runner does not assume shop rules, and an unverified answer is never labeled
+safe by that runner. The current Ollama demo prompt and outcome choices are
+still tailored to yes/no return decisions; broader agent adapters remain work
+for later days. The Day 17 live-model findings remain in
+`docs/progress/day-17-results.md`.
+
+See [project-supplied decision checks](docs/decision-checks.md) for the check
+contract and the meaning of each status.
 
 ## Reliability features
 
@@ -155,6 +161,7 @@ RecallTrace protects the memory system with:
 - Day 15: Memory-based Ollama decision provider and live-model validation
 - Day 16: AI before-and-after reports with explicit invalid-reply handling
 - Day 17: Qwen comparison, bounded correction retry, and date-claim checks
+- Day 18: Project-supplied checks and a non-shop memory-change example
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

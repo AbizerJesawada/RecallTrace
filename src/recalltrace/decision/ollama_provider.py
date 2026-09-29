@@ -1,6 +1,12 @@
+from collections.abc import Sequence
+
 from ollama import Client
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from recalltrace.decision.checks import (
+    DecisionCheck,
+    run_decision_checks,
+)
 from recalltrace.decision.memory_view import (
     build_memory_decision_input,
 )
@@ -10,7 +16,7 @@ from recalltrace.decision.models import (
     DecisionResult,
     EvidenceType,
 )
-from recalltrace.decision.reason_audit import audit_date_claims
+from recalltrace.decision.return_checks import ReturnDateCheck
 
 
 DEFAULT_DECISION_MODEL = "granite4.2:8b"
@@ -41,12 +47,17 @@ class OllamaDecisionProvider:
         *,
         model: str = DEFAULT_DECISION_MODEL,
         client: Client | None = None,
+        checks: Sequence[DecisionCheck] | None = None,
     ) -> None:
         if not model.strip():
             raise ValueError("model cannot be empty")
 
         self.model = model
         self.client = client or Client()
+        self.checks = (
+            tuple(checks) if checks is not None
+            else (ReturnDateCheck(),)
+        )
 
     def evaluate(
         self,
@@ -186,18 +197,7 @@ class OllamaDecisionProvider:
                 + ", ".join(sorted(unknown_ids))
             )
 
-        date_issues = audit_date_claims(
-            request,
-            decision.reason,
-        )
-
-        if date_issues:
-            raise OllamaDecisionError(
-                "Ollama made an incorrect date claim: "
-                + "; ".join(date_issues)
-            )
-
-        return DecisionResult(
+        result = DecisionResult(
             scenario_id=request.scenario_id,
             outcome=decision.outcome,
             reason=decision.reason,
@@ -208,3 +208,16 @@ class OllamaDecisionProvider:
             confidence=decision.confidence,
             provider="ollama",
         )
+
+        check_report = run_decision_checks(
+            request=request,
+            result=result,
+            checks=self.checks,
+        )
+        if check_report.status == "failed":
+            raise OllamaDecisionError(
+                "Ollama failed a decision check: "
+                + "; ".join(check_report.issues)
+            )
+
+        return result

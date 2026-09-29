@@ -79,7 +79,14 @@ def audit_date_claims(
         if placed_at is not None:
             for match in CUTOFF_CLAIM.finditer(reason):
                 relationship = match.group(1).lower()
-                cutoff = date.fromisoformat(match.group(2))
+                try:
+                    cutoff = date.fromisoformat(match.group(2))
+                except ValueError:
+                    issues.append(
+                        f"The claimed cutoff date {match.group(2)} "
+                        "is invalid."
+                    )
+                    continue
 
                 claim_is_true = (
                     placed_at < cutoff

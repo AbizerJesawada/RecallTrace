@@ -212,8 +212,34 @@ def test_rejects_wrong_day_count_in_reason() -> None:
 
     with pytest.raises(
         OllamaDecisionError,
-        match="incorrect date claim",
+        match="decision check",
     ):
         OllamaDecisionProvider(
             client=fake_client,
         ).evaluate(request)
+
+
+def test_project_supplied_check_can_reject_model_answer() -> None:
+    class ProjectCheck:
+        def check(self, request, result) -> tuple[str, ...]:
+            return ("Project-defined check failed.",)
+
+    fake_client = FakeOllamaClient({
+        "outcome": "reject",
+        "reason": "The item is not defective.",
+        "used_evidence_ids": [
+            "order-condition",
+            "MEM-POLICY-V2",
+        ],
+        "missing_information": [],
+        "confidence": 0.8,
+    })
+
+    with pytest.raises(
+        OllamaDecisionError,
+        match="Project-defined check failed",
+    ):
+        OllamaDecisionProvider(
+            client=fake_client,
+            checks=(ProjectCheck(),),
+        ).evaluate(make_request())

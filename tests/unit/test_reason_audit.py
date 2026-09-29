@@ -41,3 +41,17 @@ def test_flags_wrong_before_cutoff_claim() -> None:
 
     assert len(issues) == 1
     assert "2026-09-02" in issues[0]
+
+
+def test_invalid_cutoff_date_is_reported_not_crashed() -> None:
+    request = build_decision_request(
+        get_scenario_view("outdated-context")
+    )
+
+    issues = audit_date_claims(
+        request,
+        "The order was placed before 2026-13-01.",
+    )
+
+    assert len(issues) == 1
+    assert "invalid" in issues[0]
