@@ -110,6 +110,22 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Days 19–20 - Task-neutral preservation previews
+
+- Added an open-text task adapter that does not assume a shop or return-policy
+  question. The existing return-policy demo remains available.
+- Added a generic Ollama prompt with citation and missing-information checks.
+- Added independent before-and-after runs for a proposed memory change, with
+  optional exact answer keys and project-supplied checks.
+- Added a task preservation API and a fictional software-version example.
+
+The generic API previews a change only; it does not save it. A changed answer
+is not automatically a wrong answer. Without an answer key or applicable check,
+the report marks correctness as unknown. See
+[task-neutral preservation](docs/task-preservation.md) for an example and
+limitations. These additions have fake-provider tests, not a claimed live-model
+accuracy result.
+
 ### Day 18 - Reusable decision checks
 
 - Added a check runner that accepts project-supplied decision checks.
@@ -162,6 +178,8 @@ RecallTrace protects the memory system with:
 - Day 16: AI before-and-after reports with explicit invalid-reply handling
 - Day 17: Qwen comparison, bounded correction retry, and date-claim checks
 - Day 18: Project-supplied checks and a non-shop memory-change example
+- Day 19: Open-text task models and a task-neutral Ollama provider
+- Day 20: Generic before-and-after preview, API, and non-shop example
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

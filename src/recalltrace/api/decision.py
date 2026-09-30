@@ -11,6 +11,7 @@ from recalltrace.decision.memory_change import (
 from recalltrace.decision.ollama_provider import (
     OllamaDecisionProvider,
 )
+from recalltrace.decision.ollama_task_provider import OllamaTaskProvider
 from recalltrace.decision.preservation_runner import (
     run_preservation_test,
 )
@@ -23,6 +24,20 @@ from recalltrace.decision.schemas import (
     AIPreservationReportResponse,
     DecisionResponse,
     PreservationReportResponse,
+)
+from recalltrace.decision.task_memory_change import (
+    TaskMemoryChange,
+)
+from recalltrace.decision.task_models import TaskEvidence, TaskRequest
+from recalltrace.decision.task_preservation import (
+    ExpectedTaskAnswer,
+    run_task_preservation_test,
+)
+from recalltrace.decision.task_provider import TaskProvider
+from recalltrace.decision.task_schemas import (
+    ExpectedTaskAnswerInput,
+    TaskPreservationInput,
+    TaskPreservationResponse,
 )
 from recalltrace.scenarios.loader import (
     ScenarioLoadError,
@@ -44,6 +59,10 @@ def get_ai_decision_provider() -> DecisionProvider:
     return OllamaDecisionProvider()
 
 
+def get_task_provider() -> TaskProvider:
+    return OllamaTaskProvider()
+
+
 DecisionProviderDependency = Annotated[
     DecisionProvider,
     Depends(get_decision_provider),
@@ -53,6 +72,75 @@ AIDecisionProviderDependency = Annotated[
     DecisionProvider,
     Depends(get_ai_decision_provider),
 ]
+
+TaskProviderDependency = Annotated[
+    TaskProvider,
+    Depends(get_task_provider),
+]
+
+
+def _expected_task_answer(
+    value: ExpectedTaskAnswerInput | None,
+) -> ExpectedTaskAnswer | None:
+    if value is None:
+        return None
+    return ExpectedTaskAnswer(
+        status=value.status,
+        answer=value.answer,
+        missing_information=(
+            tuple(value.missing_information)
+            if value.missing_information is not None
+            else None
+        ),
+    )
+
+
+@router.post(
+    "/tasks/preservation-test",
+    response_model=TaskPreservationResponse,
+)
+def test_task_preservation(
+    payload: TaskPreservationInput,
+    provider: TaskProviderDependency,
+) -> TaskPreservationResponse:
+    """Preview a memory change for a caller-supplied, non-shop task."""
+
+    try:
+        request = TaskRequest(
+            task_id=payload.task_id,
+            question=payload.question,
+            evidence=tuple(
+                TaskEvidence(
+                    evidence_id=item.evidence_id,
+                    content=item.content,
+                    kind=item.kind,
+                )
+                for item in payload.evidence
+            ),
+        )
+        change = TaskMemoryChange(
+            operation=payload.change.operation,
+            target_evidence_id=payload.change.target_evidence_id,
+            proposed_content=payload.change.proposed_content,
+        )
+        report = run_task_preservation_test(
+            request=request,
+            change=change,
+            provider=provider,
+            expected_baseline=_expected_task_answer(
+                payload.expected_baseline
+            ),
+            expected_candidate=_expected_task_answer(
+                payload.expected_candidate
+            ),
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    return TaskPreservationResponse.model_validate(report)
 
 
 @router.get(
