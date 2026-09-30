@@ -6,6 +6,10 @@ from recalltrace.decision.task_checks import (
     TaskCheckReport,
     run_task_checks,
 )
+from recalltrace.decision.task_evidence_audit import (
+    TaskEvidenceAudit,
+    audit_task_evidence,
+)
 from recalltrace.decision.task_memory_change import (
     TaskMemoryChange,
     preview_task_memory_change,
@@ -53,6 +57,8 @@ class TaskPreservationReport:
     task_id: str
     baseline: TaskAttempt
     candidate: TaskAttempt
+    baseline_evidence: TaskEvidenceAudit
+    candidate_evidence: TaskEvidenceAudit
     baseline_checks: TaskCheckReport
     candidate_checks: TaskCheckReport
     answer_changed: bool | None
@@ -157,6 +163,14 @@ def run_task_preservation_test(
         task_id=request.task_id,
         baseline=baseline,
         candidate=candidate,
+        baseline_evidence=audit_task_evidence(
+            request=request,
+            result=baseline.result,
+        ),
+        candidate_evidence=audit_task_evidence(
+            request=candidate_request,
+            result=candidate.result,
+        ),
         baseline_checks=baseline_checks,
         candidate_checks=candidate_checks,
         answer_changed=answer_changed,

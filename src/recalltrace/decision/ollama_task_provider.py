@@ -32,7 +32,12 @@ def build_task_input(request: TaskRequest) -> str:
     """Render only task-visible evidence for the model."""
 
     lines = [
-        f"- [{item.evidence_id}] {json.dumps(item.content)}"
+        (
+            f"- [{item.evidence_id}] {json.dumps(item.content)}"
+            f" (source={json.dumps(item.source_id)}, "
+            f"version={item.version}, state={item.state}, "
+            f"proposed={item.proposed})"
+        )
         for item in request.evidence
     ]
     return (
@@ -66,7 +71,8 @@ class OllamaTaskProvider:
             "a concise answer. If a required fact is missing, use status "
             "needs_information, set answer to null, and name the missing "
             "fact. Cite only evidence IDs you were shown. Respond with "
-            "the final JSON object only."
+            "the final JSON object only. A stale item may be outdated; "
+            "if evidence conflicts, do not silently choose one."
         )
         if self.task_instructions:
             instructions += (

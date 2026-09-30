@@ -15,6 +15,11 @@ class TaskEvidence:
     evidence_id: str
     content: str
     kind: Literal["fact", "memory", "context"]
+    subject: str | None = None
+    source_id: str | None = None
+    version: int | None = None
+    state: Literal["active", "stale"] = "active"
+    proposed: bool = False
 
     def __post_init__(self) -> None:
         if not self.evidence_id.strip():
@@ -23,6 +28,14 @@ class TaskEvidence:
             raise ValueError("evidence content cannot be empty")
         if self.kind not in {"fact", "memory", "context"}:
             raise ValueError("evidence kind is invalid")
+        if self.subject is not None and not self.subject.strip():
+            raise ValueError("evidence subject cannot be empty")
+        if self.source_id is not None and not self.source_id.strip():
+            raise ValueError("evidence source_id cannot be empty")
+        if self.version is not None and self.version < 1:
+            raise ValueError("evidence version must be positive")
+        if self.state not in {"active", "stale"}:
+            raise ValueError("evidence state is invalid")
 
 
 @dataclass(frozen=True, slots=True)

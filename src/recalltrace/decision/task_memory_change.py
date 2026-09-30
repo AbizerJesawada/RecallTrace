@@ -61,7 +61,13 @@ def preview_task_memory_change(
     else:
         content = (change.proposed_content or "").strip()
         evidence = tuple(
-            replace(item, content=content)
+            replace(
+                item,
+                content=content,
+                source_id=None,
+                version=None,
+                proposed=True,
+            )
             if item.evidence_id == change.target_evidence_id
             else item
             for item in request.evidence

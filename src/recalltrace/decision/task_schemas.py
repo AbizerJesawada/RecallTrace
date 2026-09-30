@@ -11,6 +11,10 @@ class TaskEvidenceInput(BaseModel):
     evidence_id: str = Field(min_length=1)
     content: str = Field(min_length=1)
     kind: Literal["fact", "memory", "context"]
+    subject: str | None = None
+    source_id: str | None = None
+    version: int | None = Field(default=None, ge=1)
+    state: Literal["active", "stale"] = "active"
 
 
 class TaskMemoryChangeInput(BaseModel):
@@ -40,6 +44,23 @@ class TaskPreservationInput(BaseModel):
     expected_candidate: ExpectedTaskAnswerInput | None = None
 
 
+class TaskCaseInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task_id: str = Field(min_length=1)
+    question: str = Field(min_length=1)
+    evidence: list[TaskEvidenceInput]
+    expected_baseline: ExpectedTaskAnswerInput | None = None
+    expected_candidate: ExpectedTaskAnswerInput | None = None
+
+
+class TaskSuiteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    change: TaskMemoryChangeInput
+    cases: list[TaskCaseInput] = Field(min_length=1)
+
+
 class TaskResultResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -65,6 +86,32 @@ class TaskCheckReportResponse(BaseModel):
     status: Literal["unknown", "checks_passed", "failed"]
     issues: list[str]
     checks_run: int
+    errored: bool
+
+
+class CitedEvidenceResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    evidence_id: str
+    source_id: str | None
+    version: int | None
+    state: Literal["active", "stale"]
+    proposed: bool
+
+
+class EvidenceWarningResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: Literal["stale", "possible_conflict", "unseen_citation"]
+    evidence_ids: list[str]
+    subject: str | None
+
+
+class TaskEvidenceAuditResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    cited: list[CitedEvidenceResponse]
+    warnings: list[EvidenceWarningResponse]
 
 
 class TaskPreservationResponse(BaseModel):
@@ -73,6 +120,8 @@ class TaskPreservationResponse(BaseModel):
     task_id: str
     baseline: TaskAttemptResponse
     candidate: TaskAttemptResponse
+    baseline_evidence: TaskEvidenceAuditResponse
+    candidate_evidence: TaskEvidenceAuditResponse
     baseline_checks: TaskCheckReportResponse
     candidate_checks: TaskCheckReportResponse
     answer_changed: bool | None
@@ -80,3 +129,20 @@ class TaskPreservationResponse(BaseModel):
     candidate_matches_expected: bool | None
     introduced_wrong_answer: bool | None
     correctness_unknown: bool
+
+
+class TaskReviewResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    status: Literal["harmful", "inconclusive", "ready_for_review"]
+    reasons: list[str]
+
+
+class TaskSuiteResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    target_evidence_id: str
+    reports: list[TaskPreservationResponse]
+    changed_answer_count: int
+    failed_attempt_count: int
+    review: TaskReviewResponse

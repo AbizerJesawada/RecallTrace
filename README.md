@@ -110,6 +110,20 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Days 21-24 - Evidence review and multi-question tests
+
+- Trace task citations to caller-supplied source and version metadata.
+- Warn about notes marked stale, same-subject notes with different text, and
+  unseen citations; warnings do not decide which note is true.
+- Preview one proposed memory change against several independent questions.
+- Triage a suite as `harmful`, `inconclusive`, or `ready_for_review`.
+
+`ready_for_review` still requires human approval and never applies a change.
+The suite uses optional exact answer keys; tests with fake providers do not
+establish live-model accuracy. See
+[task-neutral preservation](docs/task-preservation.md) for the contract and
+limits.
+
 ### Days 19–20 - Task-neutral preservation previews
 
 - Added an open-text task adapter that does not assume a shop or return-policy
@@ -180,6 +194,10 @@ RecallTrace protects the memory system with:
 - Day 18: Project-supplied checks and a non-shop memory-change example
 - Day 19: Open-text task models and a task-neutral Ollama provider
 - Day 20: Generic before-and-after preview, API, and non-shop example
+- Day 21: Source/version tracing for task evidence and citations
+- Day 22: Stale, possible-conflict, and unseen-citation warnings
+- Day 23: Multi-question preservation suite and API
+- Day 24: Conservative suite review gate; no automatic memory writes
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

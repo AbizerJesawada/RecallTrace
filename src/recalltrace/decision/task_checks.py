@@ -19,6 +19,7 @@ class TaskCheckReport:
     status: Literal["unknown", "checks_passed", "failed"]
     issues: tuple[str, ...]
     checks_run: int
+    errored: bool = False
 
 
 def run_task_checks(
@@ -36,11 +37,13 @@ def run_task_checks(
 
     issues: list[str] = []
     checks_run = 0
+    errored = False
     for check in checks:
         try:
             check_issues = check.check(request, result)
         except Exception:
             issues.append(f"{type(check).__name__} could not run.")
+            errored = True
             continue
         if check_issues is None:
             continue
@@ -55,4 +58,5 @@ def run_task_checks(
         ),
         issues=tuple(issues),
         checks_run=checks_run,
+        errored=errored,
     )

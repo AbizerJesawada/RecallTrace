@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from copy import deepcopy
 
 import pytest
 from fastapi.testclient import TestClient
@@ -146,3 +147,79 @@ def test_api_preserves_second_attempt_after_first_failure(
     assert report["candidate"]["result"]["answer"] == "No"
     assert report["answer_changed"] is None
     assert report["correctness_unknown"] is True
+
+
+def suite_payload() -> dict:
+    first = payload()
+    first.pop("change")
+    first["evidence"][0].update({
+        "subject": "python-version",
+        "source_id": "pyproject.toml",
+        "version": 2,
+    })
+    first["expected_baseline"] = {
+        "status": "answered", "answer": "Yes"
+    }
+    first["expected_candidate"] = {
+        "status": "answered", "answer": "No"
+    }
+    second = deepcopy(first)
+    second["task_id"] = "setup-guide"
+    second["question"] = "Does the project use Python 3.11?"
+    return {"change": payload()["change"], "cases": [first, second]}
+
+
+def test_suite_api_reports_sources_and_review(
+    provider: FakeTaskProvider,
+) -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite", json=suite_payload()
+        )
+
+    assert response.status_code == 200
+    suite = response.json()
+    assert len(suite["reports"]) == 2
+    assert suite["changed_answer_count"] == 2
+    assert suite["failed_attempt_count"] == 0
+    assert suite["review"]["status"] == "ready_for_review"
+    cited = suite["reports"][0]["baseline_evidence"]["cited"][0]
+    assert cited["source_id"] == "pyproject.toml"
+    assert cited["version"] == 2
+    candidate_cited = suite["reports"][0]["candidate_evidence"]["cited"][0]
+    assert candidate_cited["proposed"] is True
+    assert candidate_cited["source_id"] is None
+    assert len(provider.requests) == 4
+
+
+def test_suite_api_flags_stale_evidence_for_review(
+    provider: FakeTaskProvider,
+) -> None:
+    request_payload = suite_payload()
+    request_payload["cases"][0]["evidence"][0]["state"] = "stale"
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite", json=request_payload
+        )
+
+    assert response.status_code == 200
+    suite = response.json()
+    assert suite["review"]["status"] == "inconclusive"
+    warnings = suite["reports"][0]["baseline_evidence"]["warnings"]
+    assert any(item["kind"] == "stale" for item in warnings)
+
+
+def test_invalid_suite_is_rejected_before_model_calls(
+    provider: FakeTaskProvider,
+) -> None:
+    request_payload = suite_payload()
+    request_payload["cases"][1]["evidence"][0]["kind"] = "fact"
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite", json=request_payload
+        )
+
+    assert response.status_code == 422
+    assert provider.requests == []

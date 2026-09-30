@@ -36,8 +36,16 @@ from recalltrace.decision.task_preservation import (
 from recalltrace.decision.task_provider import TaskProvider
 from recalltrace.decision.task_schemas import (
     ExpectedTaskAnswerInput,
+    TaskCaseInput,
+    TaskMemoryChangeInput,
     TaskPreservationInput,
     TaskPreservationResponse,
+    TaskSuiteInput,
+    TaskSuiteResponse,
+)
+from recalltrace.decision.task_suite import (
+    TaskCase,
+    run_task_preservation_suite,
 )
 from recalltrace.scenarios.loader import (
     ScenarioLoadError,
@@ -95,6 +103,35 @@ def _expected_task_answer(
     )
 
 
+def _task_request(
+    payload: TaskPreservationInput | TaskCaseInput,
+) -> TaskRequest:
+    return TaskRequest(
+        task_id=payload.task_id,
+        question=payload.question,
+        evidence=tuple(
+            TaskEvidence(
+                evidence_id=item.evidence_id,
+                content=item.content,
+                kind=item.kind,
+                subject=item.subject,
+                source_id=item.source_id,
+                version=item.version,
+                state=item.state,
+            )
+            for item in payload.evidence
+        ),
+    )
+
+
+def _task_change(payload: TaskMemoryChangeInput) -> TaskMemoryChange:
+    return TaskMemoryChange(
+        operation=payload.operation,
+        target_evidence_id=payload.target_evidence_id,
+        proposed_content=payload.proposed_content,
+    )
+
+
 @router.post(
     "/tasks/preservation-test",
     response_model=TaskPreservationResponse,
@@ -106,23 +143,8 @@ def test_task_preservation(
     """Preview a memory change for a caller-supplied, non-shop task."""
 
     try:
-        request = TaskRequest(
-            task_id=payload.task_id,
-            question=payload.question,
-            evidence=tuple(
-                TaskEvidence(
-                    evidence_id=item.evidence_id,
-                    content=item.content,
-                    kind=item.kind,
-                )
-                for item in payload.evidence
-            ),
-        )
-        change = TaskMemoryChange(
-            operation=payload.change.operation,
-            target_evidence_id=payload.change.target_evidence_id,
-            proposed_content=payload.change.proposed_content,
-        )
+        request = _task_request(payload)
+        change = _task_change(payload.change)
         report = run_task_preservation_test(
             request=request,
             change=change,
@@ -141,6 +163,42 @@ def test_task_preservation(
         ) from error
 
     return TaskPreservationResponse.model_validate(report)
+
+
+@router.post(
+    "/tasks/preservation-suite",
+    response_model=TaskSuiteResponse,
+)
+def test_task_preservation_suite(
+    payload: TaskSuiteInput,
+    provider: TaskProviderDependency,
+) -> TaskSuiteResponse:
+    """Preview one memory change across several caller-supplied tasks."""
+
+    try:
+        report = run_task_preservation_suite(
+            cases=tuple(
+                TaskCase(
+                    request=_task_request(case),
+                    expected_baseline=_expected_task_answer(
+                        case.expected_baseline
+                    ),
+                    expected_candidate=_expected_task_answer(
+                        case.expected_candidate
+                    ),
+                )
+                for case in payload.cases
+            ),
+            change=_task_change(payload.change),
+            provider=provider,
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    return TaskSuiteResponse.model_validate(report)
 
 
 @router.get(

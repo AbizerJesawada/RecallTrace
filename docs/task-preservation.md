@@ -47,3 +47,44 @@ checks ran without finding an issue, not that the whole answer is correct.
 Ollama must be running with the configured local model for a live API call.
 The automated tests substitute a fake provider, so they do not test the live
 model's quality or availability.
+
+## Source tracing and warnings (Days 21–22)
+
+Evidence may optionally include `subject`, `source_id`, `version`, and
+`state` (`active` or `stale`). For example, a memory about the project's
+Python version can use `subject: "python-version"`,
+`source_id: "pyproject.toml"`, and `version: 2`. The response links cited
+evidence IDs to that metadata. A replacement in the candidate is marked
+`proposed: true` and does **not** retain the original source or version as if
+the source had already been updated.
+
+The report warns about evidence marked stale, multiple notes with the same
+subject but different text, and citations to IDs that were not shown. These
+are *possible* issues: the service does not verify that a caller-supplied
+source is genuine or decide which conflicting note is true. It does not
+automatically refresh stale memory.
+
+## Multi-question suite and review gate (Days 23–24)
+
+`POST /decisions/tasks/preservation-suite` accepts one `change` and a nonempty
+list of `cases`. Each case has the same question/evidence/optional answer-key
+fields as the single-task endpoint. Every case must contain the target as a
+visible memory item. The suite checks all cases before calling a model, then
+runs the original and proposed versions of each question independently.
+
+The response includes all reports, a changed-answer count, failed-attempt
+count, and one review status:
+
+- `harmful`: a known-correct baseline became wrong, or a project check passed
+  on the baseline and failed on the candidate.
+- `inconclusive`: an attempt or check failed to run, an answer key is missing
+  or mismatched, or evidence has a stale/conflict/citation warning.
+- `ready_for_review`: supplied exact answer keys matched for every case and
+  no warning was found. This still requires a person to review; it is **not**
+  an automatic apply decision or a guarantee of truth.
+
+For example, the same proposed Python-version change can be tested against
+both "Can NovaLib 5 run?" and "Should our setup guide say Python 3.11?".
+Changing one note may affect more than one answer. The suite preview never
+writes the proposed change to storage, and its API does not accept executable
+checks; Python callers can supply trusted project checks.
