@@ -9,6 +9,7 @@ from recalltrace.decision.ai_preservation_runner import (
 )
 from recalltrace.decision.laya_review import (
     LayaReviewAdvisor,
+    effective_review_priority,
     try_laya_review,
 )
 from recalltrace.decision.memory_change import (
@@ -247,9 +248,14 @@ def test_task_suite_with_laya_review(
             detail=str(error),
         ) from error
 
-    return TaskSuiteLayaResponse.model_validate(
-        {"suite": report, "laya": try_laya_review(report, advisor)}
-    )
+    laya_attempt = try_laya_review(report, advisor)
+    return TaskSuiteLayaResponse.model_validate({
+        "suite": report,
+        "laya": laya_attempt,
+        "effective_review_priority": effective_review_priority(
+            report.review, laya_attempt
+        ),
+    })
 
 
 @router.get(

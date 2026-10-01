@@ -3,9 +3,9 @@
 RecallTrace is an agentic AI memory debugging project.
 
 It tests whether updating, summarizing, filtering, or forgetting an
-AI agent's memory changes important decisions. Developers can preview
-a memory change, run decision tests, compare repairs, and approve or
-roll back the change.
+AI agent's memory changes important decisions. The current backend can
+preview a memory change and compare decisions. A general approval and
+rollback workflow is planned.
 
 ## Core question
 
@@ -36,27 +36,27 @@ RecallTrace demonstrates three memory failures:
 Decision Preservation Tests compare the agent's behavior before and
 after a proposed memory change.
 
-The system reports:
+With suitable answer keys or checks, current preservation reports can show:
 
 - Decisions that remain correct
 - Decisions that become incorrect
 - Missing information
 - Regressions introduced by a repair
-- Token usage
-- Tool calls
-- Latency
-- Model cost
+
+Token usage, tool calls, latency, and model cost are planned additions.
 
 ## Memory operations
 
-Inspired by the AgeMem research paper, the agent can:
+Inspired by the AgeMem research paper, RecallTrace currently supports:
 
 - Add long-term memory
 - Update long-term memory
 - Delete long-term memory
-- Retrieve memory into active context
-- Summarize active context
-- Filter active context
+- Summarizing active context
+- Filtering active context
+
+Connecting stored long-term memories to a tested active-context snapshot is
+planned for Day 31; it is not yet one integrated retrieval workflow.
 
 Research paper:
 
@@ -67,7 +67,7 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Technology stack
 
-### Frontend
+### Planned frontend
 
 - React
 - TypeScript
@@ -92,16 +92,16 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Optional local Laya checkpoint for advisory review priority
 - Local GPU inference
 
-### Agent system
+### Agent system (partly planned)
 
-- Custom tool-calling agent loop
+- Custom tool-calling agent loop (planned)
 - Provider-independent model adapter
 - AgeMem-inspired memory operations
 
 ### Testing
 
 - pytest
-- Vitest
+- Vitest (planned for the frontend)
 
 ### Development
 
@@ -110,6 +110,31 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Visual Studio Code
 
 ## Current status
+
+### Days 27–30 - Research-prototype checks
+
+- Added 18 labelled synthetic Laya review cases with separate development and
+  held-out splits, a confusion matrix, and a harmful-as-low miss count.
+- Compared two question wordings and two local Laya checkpoints. The selected
+  general-English/explicit setup matched 4/9 synthetic holdout labels; it
+  marked one of three high-priority cases `low` and the other two `medium`.
+  The holdout had already been inspected in an earlier run, so this is
+  exploratory—not a deployment-quality accuracy estimate.
+- Added an explicit review-priority floor: a deterministic `harmful` finding
+  stays urgent even when Laya says `low`. Laya remains advisory.
+- Added repeated before/after trials with an unchanged-input control, plus a
+  weight-free, read-only local demo.
+
+In a three-trial local check, `qwen3.5:4b` produced invalid candidate answers
+and the report stayed inconclusive. `granite4.2:8b` produced stable `Yes`
+baseline/control answers and stable `No` candidate answers on one synthetic
+software-version task. This is a limited observation, not a general model
+benchmark.
+
+Run `python -m scripts.run_research_demo` for the synthetic demonstration.
+See [research-prototype methods and limits](docs/research-prototype.md).
+The full product still needs the stored-memory bridge, persisted proposals,
+human approval and rollback, UI, traces, and release work in the roadmap.
 
 ### Day 26 - Local Laya smoke check
 
@@ -133,7 +158,7 @@ not reproduce AgeMem's reinforcement-learning training method.
   result. No memory change is applied automatically.
 
 Laya is an optional local dependency. Automated tests use fake Laya responses;
-local model accuracy and hardware performance still need a live check. See
+the three-case live check is not an accuracy study. See
 [local Laya setup](docs/laya-review.md).
 
 ### Days 21-24 - Evidence review and multi-question tests
@@ -230,6 +255,10 @@ RecallTrace protects the memory system with:
 The recorded tool checks are feasibility results, not full agent
 performance results.
 
-## Planned duration
+## Roadmap
 
-30 implementation days.
+Day 30 is the research-prototype milestone, Day 42 targets a usable local
+workflow, and Day 50 targets a portfolio-ready release with a demo and
+reproducible results. These are targets; completion depends on the release
+checks. See the [remaining roadmap](docs/roadmap.md) for the audited gaps,
+day-by-day work, and definition of done.

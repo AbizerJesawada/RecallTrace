@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from recalltrace.decision.task_suite import TaskSuiteReport
+from recalltrace.decision.task_review import TaskReview
 
 
 class LayaReviewError(RuntimeError):
@@ -32,6 +33,21 @@ REVIEW_QUESTIONS = {
     },
 }
 
+REVIEW_QUESTIONS_EXPLICIT = {
+    "review_priority": {
+        "type": "choice",
+        "instructions": (
+            "Assign a human-review priority from the aggregate test flags. "
+            "This is not permission to apply a memory change."
+        ),
+        "criteria": {
+            "high": "introduced_wrong_answer_count or candidate_check_failure_count is positive; a regression needs urgent review.",
+            "medium": "No known regression, but an attempt failed, correctness is unknown, or warning_kinds is nonempty.",
+            "low": "No regression, failed attempt, unknown correctness, or warning was reported.",
+        },
+    },
+}
+
 
 @dataclass(frozen=True, slots=True)
 class LayaReviewSignal:
@@ -44,6 +60,20 @@ class LayaReviewAttempt:
     signal: LayaReviewSignal | None
     error: str | None
     succeeded: bool
+
+
+def effective_review_priority(
+    review: TaskReview,
+    attempt: LayaReviewAttempt,
+) -> Literal["high", "medium", "low"]:
+    """Never let an experimental model lower deterministic review urgency."""
+
+    if review.status == "harmful":
+        return "high"
+    suggested = attempt.signal.priority if attempt.signal is not None else "medium"
+    if review.status == "inconclusive" and suggested == "low":
+        return "medium"
+    return suggested
 
 
 def build_laya_review_state(suite: TaskSuiteReport) -> str:
@@ -105,9 +135,19 @@ class LayaReviewAdvisor:
         return self._runner
 
     def assess(self, suite: TaskSuiteReport) -> LayaReviewSignal:
+        return self.assess_state(build_laya_review_state(suite))
+
+    def assess_state(
+        self,
+        state: str,
+        *,
+        questions: dict | None = None,
+    ) -> LayaReviewSignal:
+        """Evaluate synthetic aggregate flags without constructing a task suite."""
+
         try:
             result = self._get_runner().predict(
-                build_laya_review_state(suite), REVIEW_QUESTIONS
+                state, REVIEW_QUESTIONS if questions is None else questions
             )
         except LayaReviewError:
             raise

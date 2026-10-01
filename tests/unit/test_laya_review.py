@@ -5,9 +5,13 @@ import pytest
 from recalltrace.decision.laya_review import (
     LayaReviewAdvisor,
     LayaReviewError,
+    LayaReviewAttempt,
+    LayaReviewSignal,
     build_laya_review_state,
+    effective_review_priority,
     try_laya_review,
 )
+from recalltrace.decision.task_review import TaskReview
 from recalltrace.decision.task_memory_change import TaskMemoryChange
 from recalltrace.decision.task_models import (
     TaskEvidence,
@@ -129,3 +133,23 @@ def test_unconfigured_laya_is_explicitly_unavailable() -> None:
 
     assert attempt.succeeded is False
     assert attempt.error == "Local Laya review is not configured."
+
+
+@pytest.mark.parametrize(
+    ("gate", "suggestion", "effective"),
+    [
+        ("harmful", "low", "high"),
+        ("inconclusive", "low", "medium"),
+        ("inconclusive", "high", "high"),
+        ("ready_for_review", "low", "low"),
+    ],
+)
+def test_deterministic_priority_floor(gate, suggestion, effective) -> None:
+    attempt = LayaReviewAttempt(LayaReviewSignal(suggestion, 0.99), None, True)
+    assert effective_review_priority(TaskReview(gate, ()), attempt) == effective
+
+
+def test_unavailable_laya_never_reduces_harmful_priority() -> None:
+    unavailable = LayaReviewAttempt(None, "not configured", False)
+    assert effective_review_priority(TaskReview("harmful", ()), unavailable) == "high"
+    assert effective_review_priority(TaskReview("ready_for_review", ()), unavailable) == "medium"

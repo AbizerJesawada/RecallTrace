@@ -34,5 +34,6 @@ data/*.db-wal
 
 # Local reliability audit records
 data/*.jsonl
+!data/laya_review_cases.jsonl
 
 *.egg-info/

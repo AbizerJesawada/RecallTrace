@@ -168,3 +168,4 @@ class TaskSuiteLayaResponse(BaseModel):
 
     suite: TaskSuiteResponse
     laya: LayaReviewAttemptResponse
+    effective_review_priority: Literal["high", "medium", "low"]

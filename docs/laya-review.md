@@ -56,7 +56,8 @@ same environment for installation and the smoke check.
 Send the same JSON body used by
 `POST /decisions/tasks/preservation-suite` to
 `POST /decisions/tasks/preservation-suite/laya-review`. The response contains
-the unchanged `suite` report and a separate `laya` attempt. For example:
+the unchanged `suite` report, a separate raw `laya` attempt, and an
+`effective_review_priority` safety floor. For example:
 
 ```json
 {
@@ -65,14 +66,18 @@ the unchanged `suite` report and a separate `laya` attempt. For example:
     "succeeded": true,
     "signal": {"priority": "high", "answer_confidence": 0.74},
     "error": null
-  }
+  },
+  "effective_review_priority": "high"
 }
 ```
 
 This is an abbreviated shape, not a complete response. If Laya is missing or
 fails, `laya.succeeded` is `false`, `signal` is `null`, and the normal suite
 report remains available. Laya and the deterministic gate may disagree; Day 25
-only records both signals. It does not silently choose one.
+records both signals. Days 27–28 add an explicit effective priority: `harmful`
+always maps to `high`, and `inconclusive` cannot map below `medium`, regardless
+of Laya's raw answer. This prioritizes human review; it never grants approval.
+See [research prototype](research-prototype.md) for the labelled evaluation.
 
 The optional Python dependency is declared as `.[laya]`. The normal test suite
 uses fake runners, so it does not download or load model weights.

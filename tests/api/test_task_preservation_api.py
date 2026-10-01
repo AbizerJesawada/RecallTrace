@@ -262,6 +262,7 @@ def test_laya_endpoint_keeps_the_deterministic_gate(
     assert body["laya"]["succeeded"] is True
     assert body["laya"]["signal"]["priority"] == "high"
     assert body["laya"]["signal"]["answer_confidence"] == 0.74
+    assert body["effective_review_priority"] == "high"
 
 
 def test_laya_endpoint_reports_unconfigured_model_without_losing_suite(
@@ -280,3 +281,32 @@ def test_laya_endpoint_reports_unconfigured_model_without_losing_suite(
     assert body["suite"]["review"]["status"] == "ready_for_review"
     assert body["laya"]["succeeded"] is False
     assert body["laya"]["signal"] is None
+    assert body["effective_review_priority"] == "medium"
+
+
+class LowLayaRunner:
+    def predict(self, state, questions):
+        return {"answers": {"review_priority": {
+            "choice": "low", "answer_confidence": 0.99,
+        }}}
+
+
+def test_harmful_suite_is_urgent_even_when_laya_says_low(
+    provider: FakeTaskProvider,
+) -> None:
+    request_payload = suite_payload()
+    for case in request_payload["cases"]:
+        case["expected_candidate"]["answer"] = "Yes"
+    app.dependency_overrides[get_laya_review_advisor] = (
+        lambda: LayaReviewAdvisor(runner=LowLayaRunner())
+    )
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite/laya-review",
+            json=request_payload,
+        )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["suite"]["review"]["status"] == "harmful"
+    assert body["laya"]["signal"]["priority"] == "low"
+    assert body["effective_review_priority"] == "high"
