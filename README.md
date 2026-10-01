@@ -89,6 +89,7 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Ollama
 - Granite 4.2 8B as the default decision model
 - Qwen3.5 4B for experimental comparisons
+- Optional local Laya checkpoint for advisory review priority
 - Local GPU inference
 
 ### Agent system
@@ -109,6 +110,19 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Visual Studio Code
 
 ## Current status
+
+### Day 25 - Optional local Laya Review Radar
+
+- Added an opt-in Laya adapter that assigns a human-review priority to a
+  multi-question preservation report.
+- Laya sees only aggregate counts and warning kinds, not raw memory or question
+  text. The existing deterministic gate remains separate and authoritative.
+- A missing model or invalid Laya reply is reported without losing the suite
+  result. No memory change is applied automatically.
+
+Laya is an optional local dependency. Automated tests use fake Laya responses;
+local model accuracy and hardware performance still need a live check. See
+[local Laya setup](docs/laya-review.md).
 
 ### Days 21-24 - Evidence review and multi-question tests
 
@@ -198,6 +212,7 @@ RecallTrace protects the memory system with:
 - Day 22: Stale, possible-conflict, and unseen-citation warnings
 - Day 23: Multi-question preservation suite and API
 - Day 24: Conservative suite review gate; no automatic memory writes
+- Day 25: Optional local Laya advisory priority and failure isolation
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

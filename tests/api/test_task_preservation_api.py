@@ -4,7 +4,11 @@ from copy import deepcopy
 import pytest
 from fastapi.testclient import TestClient
 
-from recalltrace.api.decision import get_task_provider
+from recalltrace.api.decision import (
+    get_laya_review_advisor,
+    get_task_provider,
+)
+from recalltrace.decision.laya_review import LayaReviewAdvisor
 from recalltrace.decision.task_models import TaskRequest, TaskResult, TaskStatus
 from recalltrace.decision.task_provider import TaskProviderError
 from recalltrace.main import app
@@ -223,3 +227,56 @@ def test_invalid_suite_is_rejected_before_model_calls(
 
     assert response.status_code == 422
     assert provider.requests == []
+
+
+class FakeLayaRunner:
+    def predict(self, state, questions):
+        assert "case_count" in state
+        assert "review_priority" in questions
+        return {
+            "answers": {
+                "review_priority": {
+                    "choice": "high",
+                    "answer_confidence": 0.74,
+                }
+            }
+        }
+
+
+def test_laya_endpoint_keeps_the_deterministic_gate(
+    provider: FakeTaskProvider,
+) -> None:
+    app.dependency_overrides[get_laya_review_advisor] = (
+        lambda: LayaReviewAdvisor(runner=FakeLayaRunner())
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite/laya-review",
+            json=suite_payload(),
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["suite"]["review"]["status"] == "ready_for_review"
+    assert body["laya"]["succeeded"] is True
+    assert body["laya"]["signal"]["priority"] == "high"
+    assert body["laya"]["signal"]["answer_confidence"] == 0.74
+
+
+def test_laya_endpoint_reports_unconfigured_model_without_losing_suite(
+    provider: FakeTaskProvider,
+) -> None:
+    app.dependency_overrides[get_laya_review_advisor] = lambda: None
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/decisions/tasks/preservation-suite/laya-review",
+            json=suite_payload(),
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["suite"]["review"]["status"] == "ready_for_review"
+    assert body["laya"]["succeeded"] is False
+    assert body["laya"]["signal"] is None

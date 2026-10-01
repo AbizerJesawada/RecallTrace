@@ -1,9 +1,15 @@
+import os
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from recalltrace.decision.ai_preservation_runner import (
     run_ai_preservation_test,
+)
+from recalltrace.decision.laya_review import (
+    LayaReviewAdvisor,
+    try_laya_review,
 )
 from recalltrace.decision.memory_change import (
     InvalidProposedMemoryChangeError,
@@ -41,10 +47,12 @@ from recalltrace.decision.task_schemas import (
     TaskPreservationInput,
     TaskPreservationResponse,
     TaskSuiteInput,
+    TaskSuiteLayaResponse,
     TaskSuiteResponse,
 )
 from recalltrace.decision.task_suite import (
     TaskCase,
+    TaskSuiteReport,
     run_task_preservation_suite,
 )
 from recalltrace.scenarios.loader import (
@@ -71,6 +79,13 @@ def get_task_provider() -> TaskProvider:
     return OllamaTaskProvider()
 
 
+def get_laya_review_advisor() -> LayaReviewAdvisor | None:
+    model_path = os.getenv("RECALLTRACE_LAYA_MODEL_DIR", "").strip()
+    if not model_path:
+        return None
+    return LayaReviewAdvisor(model_path=Path(model_path))
+
+
 DecisionProviderDependency = Annotated[
     DecisionProvider,
     Depends(get_decision_provider),
@@ -84,6 +99,11 @@ AIDecisionProviderDependency = Annotated[
 TaskProviderDependency = Annotated[
     TaskProvider,
     Depends(get_task_provider),
+]
+
+LayaReviewAdvisorDependency = Annotated[
+    LayaReviewAdvisor | None,
+    Depends(get_laya_review_advisor),
 ]
 
 
@@ -165,6 +185,28 @@ def test_task_preservation(
     return TaskPreservationResponse.model_validate(report)
 
 
+def _run_task_suite(
+    payload: TaskSuiteInput,
+    provider: TaskProvider,
+) -> TaskSuiteReport:
+    return run_task_preservation_suite(
+        cases=tuple(
+            TaskCase(
+                request=_task_request(case),
+                expected_baseline=_expected_task_answer(
+                    case.expected_baseline
+                ),
+                expected_candidate=_expected_task_answer(
+                    case.expected_candidate
+                ),
+            )
+            for case in payload.cases
+        ),
+        change=_task_change(payload.change),
+        provider=provider,
+    )
+
+
 @router.post(
     "/tasks/preservation-suite",
     response_model=TaskSuiteResponse,
@@ -176,22 +218,7 @@ def test_task_preservation_suite(
     """Preview one memory change across several caller-supplied tasks."""
 
     try:
-        report = run_task_preservation_suite(
-            cases=tuple(
-                TaskCase(
-                    request=_task_request(case),
-                    expected_baseline=_expected_task_answer(
-                        case.expected_baseline
-                    ),
-                    expected_candidate=_expected_task_answer(
-                        case.expected_candidate
-                    ),
-                )
-                for case in payload.cases
-            ),
-            change=_task_change(payload.change),
-            provider=provider,
-        )
+        report = _run_task_suite(payload, provider)
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -199,6 +226,30 @@ def test_task_preservation_suite(
         ) from error
 
     return TaskSuiteResponse.model_validate(report)
+
+
+@router.post(
+    "/tasks/preservation-suite/laya-review",
+    response_model=TaskSuiteLayaResponse,
+)
+def test_task_suite_with_laya_review(
+    payload: TaskSuiteInput,
+    provider: TaskProviderDependency,
+    advisor: LayaReviewAdvisorDependency,
+) -> TaskSuiteLayaResponse:
+    """Return an advisory local-Laya priority beside the normal gate."""
+
+    try:
+        report = _run_task_suite(payload, provider)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    return TaskSuiteLayaResponse.model_validate(
+        {"suite": report, "laya": try_laya_review(report, advisor)}
+    )
 
 
 @router.get(

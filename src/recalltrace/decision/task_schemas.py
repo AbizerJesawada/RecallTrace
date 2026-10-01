@@ -146,3 +146,25 @@ class TaskSuiteResponse(BaseModel):
     changed_answer_count: int
     failed_attempt_count: int
     review: TaskReviewResponse
+
+
+class LayaReviewSignalResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    priority: Literal["high", "medium", "low"]
+    answer_confidence: float = Field(ge=0, le=1)
+
+
+class LayaReviewAttemptResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    signal: LayaReviewSignalResponse | None
+    error: str | None
+    succeeded: bool
+
+
+class TaskSuiteLayaResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    suite: TaskSuiteResponse
+    laya: LayaReviewAttemptResponse
