@@ -111,6 +111,18 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Day 26 - Local Laya smoke check
+
+- Added a repeatable script with three labelled, synthetic memory-change
+  reports. It prints the deterministic gate next to the real local Laya
+  priority, confidence, and elapsed time.
+- The checkpoint is loaded from `RECALLTRACE_LAYA_MODEL_DIR`; the script keeps
+  Hugging Face offline during inference.
+- A live local run matched 1 of 3 expected priorities. Laya marked even the
+  harmful example `low`. Its confidence has not been calibrated for RecallTrace.
+  The deterministic gate still reported `harmful`. Treat
+  Laya's priority as experimental; see [Day 26 results](docs/progress/day-26-results.md).
+
 ### Day 25 - Optional local Laya Review Radar
 
 - Added an opt-in Laya adapter that assigns a human-review priority to a
@@ -213,6 +225,7 @@ RecallTrace protects the memory system with:
 - Day 23: Multi-question preservation suite and API
 - Day 24: Conservative suite review gate; no automatic memory writes
 - Day 25: Optional local Laya advisory priority and failure isolation
+- Day 26: Labelled local Laya smoke check and setup guidance
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
