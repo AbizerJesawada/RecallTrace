@@ -123,6 +123,32 @@ def run_task_preservation_test(
     baseline = _attempt(request, provider)
     candidate = _attempt(candidate_request, provider)
 
+    return compare_task_attempts(
+        request=request,
+        candidate_request=candidate_request,
+        baseline=baseline,
+        candidate=candidate,
+        expected_baseline=expected_baseline,
+        expected_candidate=expected_candidate,
+        checks=checks,
+    )
+
+
+def compare_task_attempts(
+    *,
+    request: TaskRequest,
+    candidate_request: TaskRequest,
+    baseline: TaskAttempt,
+    candidate: TaskAttempt,
+    expected_baseline: ExpectedTaskAnswer | None = None,
+    expected_candidate: ExpectedTaskAnswer | None = None,
+    checks: Sequence[TaskCheck] = (),
+) -> TaskPreservationReport:
+    """Compare evaluated snapshots, including add/retrieve/filter previews."""
+
+    if request.task_id != candidate_request.task_id:
+        raise ValueError("Before and after requests must have the same task ID.")
+
     def check_attempt(
         task_request: TaskRequest,
         attempt: TaskAttempt,

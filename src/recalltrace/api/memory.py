@@ -1,3 +1,4 @@
+import os
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -34,10 +35,19 @@ DatabaseSession = Annotated[
 ]
 
 
+def require_local_admin_writes() -> None:
+    """Legacy CRUD is an explicit local admin path, not a reviewed agent write."""
+
+    if os.getenv("RECALLTRACE_ENABLE_ADMIN_WRITES", "true").lower() != "true":
+        raise HTTPException(403, "Direct admin writes are disabled; use memory proposals.")
+
+
 @router.post(
     "",
     response_model=MemoryResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_local_admin_writes)],
+    summary="Local admin: create memory without review",
 )
 def create_memory(
     request: MemoryCreateRequest,
@@ -134,6 +144,8 @@ def read_memory(
 @router.put(
     "/{memory_id}",
     response_model=MemoryResponse,
+    dependencies=[Depends(require_local_admin_writes)],
+    summary="Local admin: replace memory without review",
 )
 def replace_memory(
     memory_id: str,
@@ -161,6 +173,8 @@ def replace_memory(
 @router.delete(
     "/{memory_id}",
     response_model=MemoryResponse,
+    dependencies=[Depends(require_local_admin_writes)],
+    summary="Local admin: forget memory without review",
 )
 def remove_memory(
     memory_id: str,

@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard-no-fastapi-cloud-cli]==0.141.1",
     "ollama==0.6.2",
+    "SQLAlchemy==2.0.54",
 ]
 
 [project.optional-dependencies]

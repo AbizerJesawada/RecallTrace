@@ -3,9 +3,9 @@
 RecallTrace is an agentic AI memory debugging project.
 
 It tests whether updating, summarizing, filtering, or forgetting an
-AI agent's memory changes important decisions. The current backend can
-preview a memory change and compare decisions. A general approval and
-rollback workflow is planned.
+AI agent's memory changes important decisions. The backend can test exact
+stored versions, save proposals and reports, record human decisions, and
+apply or roll back a passing proposal with version checks.
 
 ## Core question
 
@@ -51,12 +51,14 @@ Inspired by the AgeMem research paper, RecallTrace currently supports:
 
 - Add long-term memory
 - Update long-term memory
-- Delete long-term memory
+- Reversibly forget and restore long-term memory
+- Consolidate several notes into a tested summary
 - Summarizing active context
 - Filtering active context
 
-Connecting stored long-term memories to a tested active-context snapshot is
-planned for Day 31; it is not yet one integrated retrieval workflow.
+The stored-memory review workflow can retrieve a specified active version
+into a tested context snapshot or filter it out. Automatic retrieval ranking
+and the agent's own save/skip decisions remain planned.
 
 Research paper:
 
@@ -111,6 +113,27 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Days 31-34 - Stored memory review and rollback
+
+- Added exact stored-version previews for add, update, summarize, delete,
+  retrieve, and filter, with an unchanged-input control for every task case.
+- Persist proposals, evidence snapshots, reports, answer-key provenance, and
+  provider configuration so a human can reopen what was tested.
+- Added explicit approve/reject actions, atomic application with fresh version
+  checks, and rollback that refuses to overwrite later edits.
+- Tested lost summary exceptions, stale retrieval, irrelevant additions,
+  misleading notes, concurrent approvals, and failed-write recovery.
+- The full suite passed: 313 tests. A synthetic temporary-database demo
+  exercised all six operations and restored the original visible content.
+
+Run `python -m scripts.check_memory_review` for the demo. See
+[stored memory review](docs/memory-review.md) for API examples and limitations.
+Retrieval/filter approval records a context snapshot; it does not write a
+persistent working-memory session. Legacy `/memories` writes are a local admin
+path and can be disabled. Deletion is reversible forgetting, not permanent
+erasure. The demo remains local and synthetic; no new live-model accuracy
+claim is made by these tests.
+
 ### Days 27–30 - Research-prototype checks
 
 - Added 18 labelled synthetic Laya review cases with separate development and
@@ -133,8 +156,8 @@ benchmark.
 
 Run `python -m scripts.run_research_demo` for the synthetic demonstration.
 See [research-prototype methods and limits](docs/research-prototype.md).
-The full product still needs the stored-memory bridge, persisted proposals,
-human approval and rollback, UI, traces, and release work in the roadmap.
+The full product still needs the UI, automatic memory selection/retrieval,
+agent traces, broader evaluation, and release work in the roadmap.
 
 ### Day 26 - Local Laya smoke check
 
@@ -251,6 +274,14 @@ RecallTrace protects the memory system with:
 - Day 24: Conservative suite review gate; no automatic memory writes
 - Day 25: Optional local Laya advisory priority and failure isolation
 - Day 26: Labelled local Laya smoke check and setup guidance
+- Day 27: Synthetic Laya development/holdout dataset and error counts
+- Day 28: Exploratory checkpoint and question-wording comparison
+- Day 29: Repeated task trials with an unchanged-input control
+- Day 30: Reproducible research demo and measured limitations
+- Day 31: Stored-version bridge and six memory-operation previews
+- Day 32: Saved proposals, frozen evidence, reports, and provider configuration
+- Day 33: Human decisions and atomic, version-checked application
+- Day 34: Rollback, audit/write-failure recovery, and forgetting semantics
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

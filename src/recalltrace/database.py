@@ -1,4 +1,5 @@
 from collections.abc import Generator
+import os
 from pathlib import Path
 
 from sqlalchemy import create_engine
@@ -6,7 +7,9 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATABASE_PATH = PROJECT_ROOT / "data" / "recalltrace.db"
+DATABASE_PATH = Path(os.getenv(
+    "RECALLTRACE_DATABASE_PATH", str(PROJECT_ROOT / "data" / "recalltrace.db")
+)).expanduser().resolve()
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 
 
@@ -41,10 +44,13 @@ def initialize_database() -> None:
         SummaryVersionRow,
     )
     from recalltrace.memory.table import MemoryVersionRow
+    from recalltrace.memory.proposal_tables import MemoryProposalAuditRow, MemoryProposalRow
 
     # Importing the models registers their tables with Base.
     _ = (
         MemoryVersionRow,
+        MemoryProposalRow,
+        MemoryProposalAuditRow,
         ConversationSessionRow,
         ConversationMessageRow,
         SummaryVersionRow,

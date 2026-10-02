@@ -1,0 +1,80 @@
+from typing import Annotated, Callable, Literal, TypeVar
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from recalltrace.api.decision import get_task_provider
+from recalltrace.database import get_database_session
+from recalltrace.decision.stored_memory import StoredMemoryConflict
+from recalltrace.decision.task_provider import TaskProvider
+from recalltrace.memory.proposal_schemas import ProposalCreate, ProposalDecision, ProposalResponse
+from recalltrace.memory.proposals import (
+    ProposalConflictError, ProposalNotFoundError, approve_proposal, create_proposal,
+    get_proposal, list_proposals, reject_proposal, rollback_proposal,
+)
+
+
+router = APIRouter(prefix="/memory-proposals", tags=["memory review"])
+DatabaseSession = Annotated[Session, Depends(get_database_session)]
+ProviderDependency = Annotated[TaskProvider, Depends(get_task_provider)]
+Result = TypeVar("Result")
+
+
+def _run(function: Callable[..., Result], *args, **kwargs) -> Result:
+    try:
+        return function(*args, **kwargs)
+    except ProposalNotFoundError as error:
+        raise HTTPException(404, str(error)) from error
+    except (StoredMemoryConflict, ProposalConflictError) as error:
+        raise HTTPException(409, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@router.post("", response_model=ProposalResponse, status_code=201)
+def preview_and_save(
+    payload: ProposalCreate, session: DatabaseSession, provider: ProviderDependency,
+) -> ProposalResponse:
+    """Test exact stored versions and save a pending proposal; active memory is unchanged."""
+
+    return _run(create_proposal, session, payload=payload, provider=provider)
+
+
+@router.get("", response_model=list[ProposalResponse])
+def read_proposals(
+    session: DatabaseSession,
+    status: Literal["pending", "approved", "rejected", "rolled_back"] | None = None,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> list[ProposalResponse]:
+    return _run(list_proposals, session, status=status, limit=limit, offset=offset)
+
+
+@router.get("/{proposal_id}", response_model=ProposalResponse)
+def read_proposal(proposal_id: str, session: DatabaseSession) -> ProposalResponse:
+    return _run(get_proposal, session, proposal_id)
+
+
+@router.post("/{proposal_id}/approve", response_model=ProposalResponse)
+def approve(
+    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+) -> ProposalResponse:
+    """Record a human decision and atomically apply a passing, current proposal."""
+
+    return _run(approve_proposal, session, proposal_id, decision)
+
+
+@router.post("/{proposal_id}/reject", response_model=ProposalResponse)
+def reject(
+    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+) -> ProposalResponse:
+    return _run(reject_proposal, session, proposal_id, decision)
+
+
+@router.post("/{proposal_id}/rollback", response_model=ProposalResponse)
+def rollback(
+    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+) -> ProposalResponse:
+    """Append restoring versions; refuse to overwrite subsequent memory edits."""
+
+    return _run(rollback_proposal, session, proposal_id, decision)
