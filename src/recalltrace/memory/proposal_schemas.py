@@ -97,6 +97,10 @@ class ProposalCreate(ProposalInputModel):
 class ProposalDecision(ProposalInputModel):
     reviewer: str = Field(min_length=1, max_length=100)
     reason: str = Field(min_length=1, max_length=1000)
+    feedback_category: Literal[
+        "correctness", "missing_fact", "source_quality", "privacy", "duplicate",
+        "stale_context", "other",
+    ] | None = None
 
 
 class ProposalAuditResponse(BaseModel):
@@ -106,6 +110,7 @@ class ProposalAuditResponse(BaseModel):
     reason: str
     version_changes: dict
     created_at: datetime
+    feedback_category: str | None = None
 
 
 class ProposalResponse(BaseModel):

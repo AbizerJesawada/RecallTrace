@@ -5,11 +5,28 @@ is a research-prototype milestone, Day 42 targets a usable **local** review
 workflow, and Day 50 targets a portfolio-ready release. These are targets,
 not deadlines that override failed tests or unfinished work.
 
+## Locked scope baseline
+
+Locked on 2026-10-02 after the final scope review. Days 35-50 below are the
+agreed portfolio-release scope. Do not add unrelated features or remove
+promised capabilities without an explicit user-approved scope change.
+Implementation details may change when tests or experiments provide evidence;
+record the reason and preserve the acceptance criteria. Safety fixes and
+prerequisites are part of implementation, not permission to expand the product.
+Locking this plan does not guarantee completion by a date or certify code that
+has not been built and tested.
+
 Days 31-34 now provide the local stored-version review workflow described in
 [memory review](memory-review.md). The full suite passed with 313 tests, and
 the synthetic temporary-database demo exercised all six operations and
 rollback. Automatic memory selection/ranking and the agent's own tool choices
 remain later milestones.
+
+Days 35-37 now provide the local review frontend and API extensions described
+in [review UI](review-ui.md). Verification: 321 backend tests, 18 frontend tests,
+TypeScript/production build, and an isolated localhost proxy/API smoke check.
+Visual browser automation was unavailable; full browser/accessibility checks
+remain Day 38. These updates record implementation status, not a scope change.
 
 ## What exists now
 
@@ -41,7 +58,7 @@ remain later milestones.
 | Evidence-use correctness | Citation IDs and stale/conflict warnings do not prove that an answer follows from the cited text. A project-check regression test now covers a valid citation with an unsupported claim. | Day 32 example implemented; broader independent claim checks remain Day 42. |
 | Approval and general rollback | The reviewed path now guards versions, state, and audit records atomically. Legacy memory CRUD is an identified local admin path that can be disabled. | Days 33-34 implemented; authenticated public review remains later deployment work. |
 | Forgetting versus erasure | Tombstones, history, and saved proposal/report snapshots retain content for rollback. Permanent erasure is not implemented. | Day 34 semantics documented. Keep real customer data out of the demo until retention and erasure controls exist. |
-| Reviewer interface | No React/Vite application files exist yet. | Build comparison and review screens; Days 35-38. |
+| Reviewer interface | Local React/Vite comparison, memory explorer, feedback, and reviewed actions exist; visual/browser accessibility verification remains open. | Days 35-37 implemented; full UI flow and browser checks remain Day 38. |
 | Agent trace and usage | Preservation reports do not yet contain token use, tool calls, latency, or cost. There is no complete custom tool-calling agent loop. | Instrument providers, add a bounded agent loop and trace; Days 39-40. |
 | Input and inference bounds | New proposal inputs cap case counts and text sizes. The older task suite and model call duration still need consistent bounds. | Complete suite, timeout, and retry budgets before an interactive demo; Days 39-40 and 46. |
 | Untrusted memory content | A synthetic misled-answer test confirms poisoned text cannot execute writes through the preview workflow. Live-model and tool-loop attacks remain untested. | Day 32 synthetic case implemented; attempted tool-bypass tests remain Day 40. |
@@ -64,6 +81,34 @@ system. Track these as separate capabilities across the remaining milestones:
   not certify summarization or selective forgetting.
 - **Use:** Did the agent cite and correctly use the retrieved evidence? Compare
   task outcomes as well as retrieval quality and model/tool failures.
+
+### Explicit lifecycle deliverables (not just memory-change tests)
+
+These are remaining implementation goals, not capabilities already completed:
+
+| Capability | Deliverable and example | Acceptance evidence | Days |
+| --- | --- | --- | --- |
+| Select what to remember | A bounded save/skip policy proposes saving an order's delivery date, but skips greetings, duplicates, and unnecessary private details. Writes still require the reviewed path. | Labelled useful/noisy/private examples; measure useful facts saved and unnecessary facts saved separately. | 40, 42, 43 |
+| Organize and connect facts | Attach subject/order, source, time, and version metadata; distinguish different customers and orders rather than mixing their notes. | Wrong-subject and duplicate-fact tests; trace each included memory to its stored version. | 39-40, 42 |
+| Retrieve relevant memory | Add relevance-based retrieval over stored notes with subject and version filters, not only exact-ID lookup. A query for ORDER-003 must not use ORDER-002's delivery date. | Labelled relevant-note sets; report precision/recall at the configured retrieval limit, missed facts, and stale/wrong-subject inclusions. | 39-40, 42, 48 |
+| Build bounded context | Select and deduplicate retrieved facts within an explicit context budget; log why each note was included or excluded. | Distractor-heavy and budget-boundary cases; report relevant facts retained, context size, and downstream answer quality. | 39-40, 42 |
+| Handle conflicts and missing sources | Detect conflicting dates, stale policies, and unavailable source references; surface uncertainty rather than silently picking a convenient fact. | Conflict, stale-version, and unavailable-source examples with explicit warnings or requests for information. Source metadata is not proof of authenticity. | 40, 42-43 |
+| Maintain each memory operation | Exercise add, merge through a reviewed summarization/update proposal, update, summarize, forget, retrieve, filter, and restore independently. | Operation-specific end-to-end cases, including a summary that must retain an exception and forgetting that must not erase unrelated facts. | 40, 42-43, 48 |
+| Decide when to use memory | Let the bounded agent choose when to save, retrieve, or skip a memory tool, and record those choices. | Compare a no-memory path, fixed retrieval, and agent-selected retrieval on the same labelled tasks; count unnecessary calls and failures. | 40, 42, 48 |
+| Freshness and expiry | Distinguish when a note was recorded from when its facts are valid; support validity bounds and expiry without silently erasing history. | Boundary-date, expired-note, and explicitly unknown-validity cases. | 39-42 |
+| Conversation-to-long-term transfer | Propose useful facts from working memory for reviewed long-term storage, preserving original message/source references. | Useful/noisy/private extraction cases and traceable promotion after approval. | 40-42 |
+| Across-session continuity | Retrieve approved facts in a later session under the correct subject scope. | Restart and new-session cases; another subject's facts must not enter context. Subject filters are not authentication. | 40-42 |
+| Search consistency | Keep retrieval aligned with approved updates, forgetting, and rollback, including any derived search index or cache. | Old content is not returned as current; rebuild/recovery tests if an index exists. | 39-41 |
+| Repeated summarization | Preserve exceptions, dates, and lineage through several rounds of summary and compaction. | Multi-round summaries compared against original facts, with omissions and contradictions reported separately. | 42-43 |
+| Memory growth | Measure retrieval latency, context quality, and storage growth with hundreds/thousands of synthetic distractors. | Reproducible size tiers and performance measurements on documented hardware. | 43, 48 |
+| Reviewer feedback | Save structured rejection/correction reasons without treating them as automatic ground truth or training. | Feedback attached to proposal/version; recurring failure categories reported without sensitive text in logs. | 37, 43, 48 |
+
+Use a shared end-to-end example: the agent saves ORDER-003's delivery date,
+later retrieves that date and the applicable policy, excludes another order's
+date and an outdated policy, then answers with the correct evidence. Repeat
+with noise, a conflicting date, a missing source, and selective forgetting.
+Keep both memory-quality measurements and answer-preservation measurements;
+one cannot substitute for the other. Include a second non-shopping domain.
 
 The evaluation design draws on [AgeMem's memory-tool actions](https://arxiv.org/abs/2601.01885)
 and [MemoryAgentBench's retrieval, learning, long-range understanding, and
@@ -105,43 +150,105 @@ full benchmark.
   and restoration separately from retrieval/filter previews. Document
   reversible forgetting versus permanent erasure and the retention policy;
   do not claim that a tombstone removes historical content.
-- **Day 35:** Start the React/TypeScript/Vite application and connect it to the
-  read-only proposal/report APIs. Show the operation type and whether that
-  operation has its own passing preservation tests.
-- **Day 36:** Show the original and proposed memory, before/after answers,
-  citations, warnings, and gate in one comparison view. Also show which
-  memories were retrieved, filtered out, or ignored and the available reason.
-- **Day 37:** Add a review queue and explicit human actions. Show Laya as an
-  experimental suggestion and highlight disagreement with the gate.
-- **Day 38:** Test the UI flow, keyboard access, empty/error states, and the
-  approve/rollback journey against a local API.
-- **Day 39:** Capture real Ollama token counts and latency; distinguish a
-  measured cost from an estimate. Include failures and retries. Add counts for
-  memory writes, retrieval hits/misses, and context items used. Set and test
-  suite-size, evidence-size, model-call timeout, and retry budgets.
-- **Day 40:** Add a bounded tool-using agent path and record its tool calls so
-  preservation tests can compare full task traces, not only final answers.
-  Include bounded choices about what to save, retrieve, summarize, filter, or
-  forget; do not allow an unreviewed tool call to bypass write safeguards.
-  Test poisoned retrieved notes that attempt to redirect answers or tool use.
-- **Day 41:** Add schema migrations and backend CI, document configuration, and test
-  database backup/restore for the local installation.
-- **Day 42:** Run end-to-end examples in at least two domains, record preliminary results
-  and known limits, and align README claims with the working build. Measure
-  save/skip decisions, retrieval relevance, stale/conflict handling, selective
-  forgetting, and downstream answer quality separately. Include independent
-  answer keys and cases where a citation is valid but the claim it supports
-  is false or irrelevant.
+
+## Remaining implementation: Days 35-42
+
+Days 35-37 are implemented as noted below; later items remain planned.
+Existing features remain in scope.
+Each day ends with tests, a progress record, and an updated list of unresolved
+items. Overlapping work can continue across days; do not silently mark a
+feature complete because its scheduled day has passed.
+
+Dependency order matters: land the metadata schema migration before persisting
+new subject/validity fields or running retrieval against an existing database,
+even if that prerequisite is pulled forward from Day 41. Add required API
+contracts before the UI uses them. Establish retrieval/context interfaces
+before wiring agent tools. Once the agent path exists, revisit the UI to expose
+its real traces; do not fabricate trace data to finish the earlier UI milestone.
+
+- **Day 35 (implemented) - Frontend foundation:** Start React/TypeScript/Vite, connect to
+  read-only memory/proposal/report APIs, and show version history, operation
+  types, and operation-specific test coverage. Add loading, empty, and failure
+  states. Verify the frontend build and API contracts.
+- **Day 36 (implemented) - Memory and evidence explorer:** Show original/proposed content,
+  before/after answers, citations, warnings, and review gate. Expose source,
+  subject, version, and context inclusion/exclusion information where available;
+  explicitly mark unavailable metadata. Trace summaries to their source notes.
+  Test rendering of incomplete and failed reports.
+- **Day 37 (implemented) - Review queue and feedback:** Add explicit approve, reject, and
+  rollback actions with pending/stale/error states. Capture structured human
+  rejection/correction reasons and optional comments linked to the proposal.
+  Show Laya as experimental advice, including disagreement and unavailable
+  results; it cannot authorize writes. Test duplicate actions and version races.
+- **Day 38 - Complete UI workflow:** Test keyboard access, error recovery,
+  history, feedback, approval, and rollback against a local API. Add browser
+  end-to-end tests and clearly label synthetic, live, and prerecorded output.
+  Recheck that UI actions cannot bypass server-side gates.
+- **Day 39 - Retrieval, context, and measurement:** Implement relevance-ranked
+  retrieval with subject/version filtering and labelled relevance cases.
+  Introduce explicit validity/expiry metadata, with a migration plan for
+  existing notes and unknown validity; creation time is not validity time.
+  Build deduplicated context within an explicit budget and trace exclusions.
+  Test search/cache consistency after update, forget, and rollback; if using a
+  derived index, define atomic invalidation or version validation and rebuilding.
+  Capture real tokens, latency, retries, failures, retrieval hits/misses, and
+  context size. Label estimated costs separately. Enforce suite, evidence,
+  tool-call, timeout, and retry budgets. Exact-ID lookup is not relevance ranking.
+- **Day 40 - Bounded memory-using agent:** Connect retrieval/context to a bounded
+  tool loop. Implement save/skip choices, duplicate detection, conflict and
+  unavailable-source handling, and reviewed proposals for add, update, merge,
+  summarize, and forget. Promote useful working-memory facts to long-term
+  proposals with original-message lineage; retain human approval for writes.
+  Support later-session retrieval under explicit subject scope and trace tool
+  choices, including unnecessary calls. Test poisoned notes and tool-bypass
+  attempts. Subject scoping does not establish user authentication.
+  Define fact-ingestion contracts: preserve origin, distinguish reported claims
+  from verified facts, validate malformed inputs, and surface ambiguous subject
+  references instead of attaching them to a guessed person/order. Do not invent
+  an external-source verification connector or claim unverified text is trusted.
+- **Day 41 - Durable lifecycle and CI:** Add schema migrations, including the
+  new memory metadata, and backend CI. Test upgrades of existing databases,
+  backup/restore, restart/new-session continuity, expiry boundaries, and
+  index/cache recovery. Preserve review/audit invariants through failures.
+  Document configuration and retention across memory history, summaries,
+  proposals, indexes, and backups. Reversible forgetting is not permanent erasure.
+- **Day 42 - Full lifecycle evaluation:** Run at least two domains with
+  independently prepared answer keys and labelled relevant facts. Test
+  learn -> reviewed save -> later-session retrieve -> build context -> answer
+  -> correction -> exclude old version -> selective forget -> restore.
+  Add distractors, wrong subjects, conflicts, missing sources, expiry, and
+  multiple rounds of summarization. Evaluate each operation independently.
+  Compare no-memory, fixed-retrieval, and agent-selected paths under matching
+  budgets. Report useful/noisy facts saved, retrieval precision/recall at the
+  chosen limit, context omissions, tool choices, evidence-use correctness,
+  answer quality, and failures separately. Record preliminary limitations.
+  Include no-relevant-memory and genuinely unanswerable tasks, paraphrased
+  queries, reordered evidence, and multi-step questions requiring more than one
+  fact. A model must abstain when evidence is insufficient, not retrieve a
+  loosely related note and guess. Freeze datasets, scoring rules, and acceptance
+  thresholds before the final evaluation; report uncertainty and invalid runs.
 
 ## Portfolio release: Days 43-50
 
 - **Day 43:** Fix the highest-impact failures found in the Day 42 end-to-end
   runs. Re-run those scenarios and keep their before/after evidence.
+  Include repeated-summary degradation and reviewer-feedback categories.
+  Add reproducible retrieval/storage tests at hundreds and thousands of
+  synthetic notes; record latency and quality rather than assuming scalability.
 - **Day 44:** Add a repeatable one-machine setup and demo command, sample data,
   configuration examples, and troubleshooting for Ollama, Laya, and the
   database. Verify the setup from a fresh environment.
+  Include database migration, index rebuild where applicable, demo reset,
+  backup/restore, and machine/model requirements. Keep reset targets explicit
+  and synthetic-only; do not delete a user's database as a setup shortcut.
+  Inventory code, model, and dataset licenses and attribution requirements.
+  Do not bundle model weights or third-party data unless redistribution is
+  permitted; otherwise document separate downloads and their requirements.
 - **Day 45:** Extend CI to the frontend and release checks. Run weight-free tests on
   every change; keep large live-model evaluation as a separate documented run.
+  Include API contracts, browser end-to-end tests, migration/recovery tests,
+  lifecycle regressions, and dependency/security checks. Pin evaluation
+  configuration and keep development cases separate from held-out cases.
   Use [GitHub's Python CI guide](https://docs.github.com/en/actions/tutorials/build-and-test-code/python)
   when implementing the workflow.
 - **Day 46:** Decide the showcase format and build it. A public static
@@ -152,21 +259,40 @@ full benchmark.
   access controls have been implemented. See
   [Vite's static deployment guide](https://vite.dev/guide/static-deploy.html)
   and [FastAPI deployment concepts](https://fastapi.tiangolo.com/deployment/concepts/).
+  Make privacy and exposure a release decision: define what export/logging
+  includes, restrict origins and admin writes, and test authorization/isolation
+  if exposing an interactive API. If those checks are unfinished, publish only
+  the static synthetic showcase or a packaged localhost demo.
 - **Day 47:** Validate the published demo or packaged local demo from a clean
   browser and machine. Check every link, sample scenario, error state,
   screenshot, and rollback path. Do not present recorded output as live inference.
+  Demonstrate later-session remembering, conflict/expiry handling, a protected
+  summary, and forgetting with its retention warning. Verify source/version
+  lineage, cancellation/timeouts, and recovery when a model is unavailable.
 - **Day 48:** Publish a concise evaluation: labelled cases, harmful misses,
   false alarms, model variability, latency, token/tool usage where measured,
   and clear limits. Include operation-by-operation memory tests and retrieval
   misses, rather than only before/after answer changes. Reproduce its numbers
   from committed scripts and data.
+  Publish multi-session, repeated-summary, expiry, memory-growth, and
+  tool-choice results. Summarize reviewer-feedback categories without claiming
+  feedback trained a model. Separate fake-provider and live-model results;
+  report sample counts, failed runs, and Laya's harmful misses and calibration
+  limitations. Do not select new settings on the final held-out evaluation.
 - **Day 49:** Write the final README and architecture explanation, take demo
   screenshots, record a short walkthrough, and prepare accurate resume bullets
   describing what was built and measured.
+  Explain the entire lifecycle, security boundaries, reproducibility limits,
+  and which checks are domain-specific. State that AgeMem-inspired tools do
+  not reproduce its reinforcement-learning training.
 - **Day 50:** Run the release checklist, fix any blocking failure, tag a
   version, and publish a release with notes and links to the demo and
   evaluation. GitHub documents the
   [release process](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
+  Audit every promised feature against implementation and test evidence.
+  Publish any unresolved limitation explicitly; an unchecked release gate
+  remains unfinished even on Day 50. This milestone is a portfolio release,
+  not a claim of production readiness or general agent-memory reliability.
 
 The project is ready to showcase when someone can follow the setup guide or
 open the demo, inspect a harmful and a harmless memory change, see the human
@@ -176,6 +302,35 @@ excluded from context, and one selective-forgetting case. The backend and
 frontend checks must pass in CI. The README must distinguish measured behavior
 from plans and from prerecorded demo output. A date alone does not satisfy
 these conditions.
+
+### Release acceptance checklist
+
+- Useful facts can be selected from conversation and proposed with source
+  lineage; noisy/private material and duplicates have explicit test cases.
+- Approved facts survive restart and later sessions within the correct scope.
+- Retrieval/context tests cover relevance, wrong subjects, conflicts, expiry,
+  stale versions, missing sources, and bounded context with exclusion reasons.
+- Add, update, merge, summarize, retrieve, filter, forget, and restore have
+  separate end-to-end evidence. Multi-round summaries are checked against
+  original facts, not only the preceding summary.
+- Stored memory and derived retrieval state agree after application, forgetting,
+  rollback, and recovery. Retention and absence of permanent erasure are clear.
+- Agent traces show when it saves/retrieves/skips memory, with enforced budgets
+  and no unreviewed writes; poisoned-memory/tool-bypass tests run.
+- Human review, feedback, approval, rollback, UI accessibility, migrations,
+  backup/recovery, setup, and backend/frontend CI are verified.
+- Measured multi-domain quality and scale results are reproducible, with failed
+  runs and model limitations reported. Laya remains advisory.
+- The showcase is synthetic/local or static unless interactive deployment
+  security gates have passed. Resume claims match measured capabilities.
+- Ingestion preserves origin and uncertainty; ambiguous subjects are not
+  silently guessed. Unanswerable/no-relevant-memory cases test abstention.
+- Evaluation scoring and thresholds were fixed before final held-out runs;
+  release materials include applicable licenses and research attribution.
+
+Model training remains a separate research extension, not a hidden Day 50
+requirement. Collecting feedback or changing prompts is not model training;
+adding actual training needs its own dataset, compute budget, and evaluation.
 
 ## Beyond the portfolio release
 

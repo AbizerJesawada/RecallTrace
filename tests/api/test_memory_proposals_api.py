@@ -6,7 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from recalltrace.api.decision import get_task_provider
+from recalltrace.api.decision import get_task_provider, get_laya_review_advisor
+from recalltrace.decision.laya_review import LayaReviewSignal
 from recalltrace.database import Base, get_database_session
 from recalltrace.decision.task_models import TaskResult, TaskStatus
 from recalltrace.main import app
@@ -144,3 +145,80 @@ def test_list_input_bounds_and_status_validation(client):
     assert client.get("/memory-proposals", params={"limit": 1000}).status_code == 422
     assert client.get("/memory-proposals", params={"offset": -1}).status_code == 422
     assert client.get("/memory-proposals", params={"status": "unknown"}).status_code == 422
+
+
+def test_structured_feedback_roundtrips_and_replay_does_not_replace_it(client):
+    saved = client.post("/memory-proposals", json=payload()).json()
+    url = f"/memory-proposals/{saved['proposal_id']}/reject"
+    response = client.post(url, json={**decision(), "feedback_category": "source_quality"})
+    assert response.status_code == 200
+    event = response.json()["audit"][-1]
+    assert event["feedback_category"] == "source_quality"
+    assert event["reason"] == decision()["reason"]
+    repeated = client.post(url, json={**decision(), "feedback_category": "privacy"}).json()
+    assert repeated["audit"] == response.json()["audit"]
+    assert client.get("/memories/python-version").json()["version"] == 1
+
+
+def test_feedback_validation_and_legacy_decisions(client):
+    saved = client.post("/memory-proposals", json=payload()).json()
+    url = f"/memory-proposals/{saved['proposal_id']}/approve"
+    assert client.post(url, json={**decision(), "feedback_category": "invented"}).status_code == 422
+    result = client.post(url, json=decision()).json()
+    assert result["audit"][-1]["feedback_category"] is None
+    assert result["audit"][-1]["reason"] == decision()["reason"]
+
+
+def test_advisory_unavailable_does_not_rerun_provider_or_write_memory(client):
+    saved = client.post("/memory-proposals", json=payload()).json()
+    def no_inference():
+        raise AssertionError("Saved advisory must not use the task provider.")
+    app.dependency_overrides[get_task_provider] = no_inference
+    app.dependency_overrides[get_laya_review_advisor] = lambda: None
+    url = f"/memory-proposals/{saved['proposal_id']}/advisory"
+    result = client.post(url).json()
+    assert result["laya"]["signal"] is None
+    assert result["authorizes_application"] is False
+    assert result["report_hash"] == saved["report_hash"]
+    assert client.get(f"/memory-proposals/{saved['proposal_id']}").json() == saved
+    assert client.get("/memories/python-version").json()["version"] == 1
+    assert client.post("/memory-proposals/missing/advisory").status_code == 404
+
+
+def test_laya_sees_flags_not_private_text_and_cannot_lower_harmful_gate(client):
+    class Advisor:
+        def assess_state(self, state):
+            assert "introduced_wrong_answer_count" in state
+            assert "Python 3.11" not in state
+            assert "Can the library run?" not in state
+            return LayaReviewSignal("low", .99)
+    app.dependency_overrides[get_laya_review_advisor] = lambda: Advisor()
+    data = payload(); data["change"]["content"] = "Python 3.9"
+    saved = client.post("/memory-proposals", json=data).json()
+    result = client.post(f"/memory-proposals/{saved['proposal_id']}/advisory").json()
+    assert result["laya"]["signal"]["priority"] == "low"
+    assert result["effective_review_priority"] == "high"
+    assert client.post(f"/memory-proposals/{saved['proposal_id']}/approve", json=decision()).status_code == 409
+
+
+def test_failed_advisory_retains_report_and_masks_internal_error(client):
+    class Advisor:
+        def assess_state(self, state):
+            raise RuntimeError("private checkpoint directory")
+    app.dependency_overrides[get_laya_review_advisor] = lambda: Advisor()
+    saved = client.post("/memory-proposals", json=payload()).json()
+    response = client.post(f"/memory-proposals/{saved['proposal_id']}/advisory")
+    assert response.status_code == 200
+    assert response.json()["laya"]["succeeded"] is False
+    assert "private checkpoint" not in response.text
+    assert client.get(f"/memory-proposals/{saved['proposal_id']}").json() == saved
+
+
+def test_feedback_on_apply_and_restore_is_audited_atomically(client):
+    saved = client.post("/memory-proposals", json=payload()).json()
+    base = f"/memory-proposals/{saved['proposal_id']}"
+    approved = client.post(base + "/approve", json={**decision(), "feedback_category": "correctness"}).json()
+    assert approved["audit"][-1]["feedback_category"] == "correctness"
+    restored = client.post(base + "/rollback", json={**decision(), "feedback_category": "other"}).json()
+    assert restored["audit"][-1]["feedback_category"] == "other"
+    assert client.get("/memories/python-version").json()["version"] == 3

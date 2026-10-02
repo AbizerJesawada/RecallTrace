@@ -112,6 +112,30 @@ def _audit(
     ))
 
 
+def _decision_reason(decision: ProposalDecision) -> str:
+    # Store optional structured feedback in the existing immutable audit text;
+    # legacy decisions remain plain text and require no database migration.
+    if decision.feedback_category is None:
+        return decision.reason
+    return canonical_json({
+        "format": "recalltrace-review-feedback-v1",
+        "reason": decision.reason, "category": decision.feedback_category,
+    })
+
+
+def _read_feedback(reason: str) -> tuple[str, str | None]:
+    try:
+        value = json.loads(reason)
+    except (ValueError, TypeError):
+        return reason, None
+    if (isinstance(value, dict)
+            and value.get("format") == "recalltrace-review-feedback-v1"
+            and isinstance(value.get("reason"), str)
+            and isinstance(value.get("category"), str)):
+        return value["reason"], value["category"]
+    return reason, None
+
+
 def create_proposal(
     session: Session, *, payload: ProposalCreate, provider: TaskProvider,
     checks_by_task: Mapping[str, Sequence[TaskCheck]] | None = None,
@@ -237,7 +261,8 @@ def get_proposal(session: Session, proposal_id: str) -> ProposalResponse:
         rollback_versions=json.loads(row.rollback_json),
         audit=[{
             "id": event.id, "action": event.action, "actor": event.actor,
-            "reason": event.reason, "created_at": event.created_at,
+            "reason": _read_feedback(event.reason)[0], "created_at": event.created_at,
+            "feedback_category": _read_feedback(event.reason)[1],
             "version_changes": json.loads(event.version_changes_json),
         } for event in audit_rows],
     )
@@ -315,7 +340,7 @@ def approve_proposal(
             row.status = "approved"
             versions = {key: value["version"] for key, value in applied.items()}
             _audit(session, row, "approved_context" if snapshot["context_only"] else "applied",
-                   decision.reviewer, decision.reason, versions)
+                   decision.reviewer, _decision_reason(decision), versions)
     return get_proposal(session, proposal_id)
 
 
@@ -330,7 +355,7 @@ def reject_proposal(
             raise ProposalConflictError("Only a pending proposal can be rejected.")
         else:
             row.status = "rejected"
-            _audit(session, row, "rejected", decision.reviewer, decision.reason)
+            _audit(session, row, "rejected", decision.reviewer, _decision_reason(decision))
     return get_proposal(session, proposal_id)
 
 
@@ -360,6 +385,6 @@ def rollback_proposal(
                 )
             row.rollback_json = canonical_json(restored)
             row.status = "rolled_back"
-            _audit(session, row, "rolled_back", decision.reviewer, decision.reason,
+            _audit(session, row, "rolled_back", decision.reviewer, _decision_reason(decision),
                    {key: value["version"] for key, value in restored.items()})
     return get_proposal(session, proposal_id)

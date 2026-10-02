@@ -3,7 +3,9 @@ from typing import Annotated, Callable, Literal, TypeVar
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from recalltrace.api.decision import get_task_provider
+from recalltrace.api.decision import get_task_provider, get_laya_review_advisor
+from recalltrace.decision.laya_review import LayaReviewAdvisor
+from recalltrace.decision.proposal_advisory import review_saved_proposal
 from recalltrace.database import get_database_session
 from recalltrace.decision.stored_memory import StoredMemoryConflict
 from recalltrace.decision.task_provider import TaskProvider
@@ -17,6 +19,7 @@ from recalltrace.memory.proposals import (
 router = APIRouter(prefix="/memory-proposals", tags=["memory review"])
 DatabaseSession = Annotated[Session, Depends(get_database_session)]
 ProviderDependency = Annotated[TaskProvider, Depends(get_task_provider)]
+AdvisorDependency = Annotated[LayaReviewAdvisor | None, Depends(get_laya_review_advisor)]
 Result = TypeVar("Result")
 
 
@@ -53,6 +56,15 @@ def read_proposals(
 @router.get("/{proposal_id}", response_model=ProposalResponse)
 def read_proposal(proposal_id: str, session: DatabaseSession) -> ProposalResponse:
     return _run(get_proposal, session, proposal_id)
+
+
+@router.post("/{proposal_id}/advisory")
+def advisory(proposal_id: str, session: DatabaseSession, advisor: AdvisorDependency) -> dict:
+    """Opt-in Laya advice on aggregate saved flags; no memory writes or task inference."""
+    proposal = _run(get_proposal, session, proposal_id)
+    # Do not hold a database transaction while loading or running a local model.
+    session.rollback()
+    return review_saved_proposal(proposal, advisor)
 
 
 @router.post("/{proposal_id}/approve", response_model=ProposalResponse)

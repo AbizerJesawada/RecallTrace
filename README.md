@@ -69,7 +69,7 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Technology stack
 
-### Planned frontend
+### Frontend (local review workspace)
 
 - React
 - TypeScript
@@ -103,7 +103,7 @@ not reproduce AgeMem's reinforcement-learning training method.
 ### Testing
 
 - pytest
-- Vitest (planned for the frontend)
+- Vitest and Testing Library for frontend component tests
 
 ### Development
 
@@ -112,6 +112,23 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Visual Studio Code
 
 ## Current status
+
+### Days 35-37 - Local review UI and feedback
+
+- Added a React/TypeScript/Vite workspace for saved proposals, before/after
+  evidence, sources/versions, summary lineage, and memory history.
+- Added confirmed human approve/reject/rollback actions and categorized
+  reviewer feedback without bypassing server-side gates or version checks.
+- Added opt-in Laya advice for saved reports; it sees aggregate flags only,
+  cannot authorize writes, and shows unavailable/disagreement states.
+- Verification: 321 backend tests, 18 frontend tests, and the TypeScript/
+  production build passed. A temporary-database localhost proxy/API smoke
+  check applied and rolled back a clean synthetic proposal.
+
+See [local review UI setup](docs/review-ui.md). Browser automation was unavailable
+in this session; visual and full browser/accessibility checks remain Day 38.
+The UI remains local/synthetic-only, with self-declared reviewer identities.
+Automatic memory selection/retrieval and agent traces remain later milestones.
 
 ### Days 31-34 - Stored memory review and rollback
 
@@ -156,7 +173,7 @@ benchmark.
 
 Run `python -m scripts.run_research_demo` for the synthetic demonstration.
 See [research-prototype methods and limits](docs/research-prototype.md).
-The full product still needs the UI, automatic memory selection/retrieval,
+The full product still needs full browser validation, automatic memory selection/retrieval,
 agent traces, broader evaluation, and release work in the roadmap.
 
 ### Day 26 - Local Laya smoke check
@@ -282,6 +299,9 @@ RecallTrace protects the memory system with:
 - Day 32: Saved proposals, frozen evidence, reports, and provider configuration
 - Day 33: Human decisions and atomic, version-checked application
 - Day 34: Rollback, audit/write-failure recovery, and forgetting semantics
+- Day 35: Local frontend foundation and API-connected saved review workspace
+- Day 36: Memory/version explorer, evidence comparisons, and visibility snapshots
+- Day 37: Confirmed human review, categorized feedback, and saved-report Laya advice
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
