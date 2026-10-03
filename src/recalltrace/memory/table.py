@@ -79,6 +79,8 @@ class MemoryVersionRow(Base):
         nullable=False,
     )
 
+    metadata_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}", server_default="{}")
+
     operation: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

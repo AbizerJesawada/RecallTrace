@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AgentPanel from "./AgentPanel";
 import {
   api,
   ApiError,
@@ -617,8 +618,10 @@ function MemoryHistory({ id, revision }: { id: string; revision: number }) {
                 {item.created_at}
               </p>
               <p className="muted">
-                Subject and validity metadata: not available in the current
-                stored-memory contract.
+                Subject: {display(item.metadata?.subject)} · fact key: {display(item.metadata?.fact_key)} ·
+                valid from: {display(item.metadata?.valid_from)} · valid through: {display(item.metadata?.valid_to)} ·
+                source available: {display(item.metadata?.source_available)} · origin: {display(item.metadata?.origin)}.
+                Declared metadata is not external truth verification.
               </p>
             </article>
           ))}
@@ -628,7 +631,7 @@ function MemoryHistory({ id, revision }: { id: string; revision: number }) {
   );
 }
 export default function App() {
-  const [tab, setTab] = useState<"proposals" | "memories">("proposals");
+  const [tab, setTab] = useState<"proposals" | "memories" | "agent">("proposals");
   const [filter, setFilter] = useState("pending");
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<string>();
@@ -679,10 +682,13 @@ export default function App() {
         <button disabled={busy} onClick={refresh}>
           Refresh lists
         </button>
+        <button aria-pressed={tab === "agent"} disabled={busy} onClick={() => setTab("agent")}>
+          Agent workspace
+        </button>
       </nav>
-      <main id="main" className="workspace">
+      <main id="main" tabIndex={-1} className="workspace">
         <aside>
-          {tab === "proposals" ? (
+          {tab === "agent" ? <p>Scope is caller-declared, not authentication. Local synthetic use only.</p> : tab === "proposals" ? (
             <>
               <label>
                 Proposal status
@@ -814,7 +820,7 @@ export default function App() {
           )}
         </aside>
         <div className="detail">
-          {tab === "proposals" ? (
+          {tab === "agent" ? <AgentPanel busy={busy} setBusy={setBusy} /> : tab === "proposals" ? (
             selected ? (
               <ProposalView
                 key={selected}
@@ -843,8 +849,8 @@ export default function App() {
         </div>
       </main>
       <footer>
-        Decision preservation is one part of the memory lifecycle. Automatic
-        selection, relevance ranking, and agent traces remain later milestones.
+        Decision preservation is one part of the memory lifecycle. Lexical retrieval and
+        bounded agent traces are experimental; model advice never authorizes writes.
       </footer>
     </>
   );

@@ -113,9 +113,13 @@ Days 35-37 verification: 321 backend tests and 18 frontend tests passed; the
 TypeScript check and production build passed. A real localhost Vite-to-FastAPI
 proxy check read all three gates, applied the clean synthetic proposal, and
 rolled it back with feedback in an isolated temporary database.
-Browser automation was unavailable in the implementation session; no visual
-or full browser end-to-end result is claimed. Full browser/accessibility
-verification remains Day 38.
+Day 38 added `npm run test:e2e`: four Playwright Chromium tests against a
+disposable synthetic database passed. The memory explorer, proposal detail,
+and confirmation form passed the tested axe-core WCAG 2/2.1 A/AA rules;
+desktop and mobile screenshots were inspected. This does not cover every
+assistive technology or make the localhost API safe for public deployment.
+The separate Agent workspace shows real retrieval/tool traces; see
+[bounded memory agent](memory-agent.md).
 
 Implementation references: [React with Vite](https://react.dev/learn/build-a-react-app-from-scratch),
 [Vite setup](https://vite.dev/guide/), and [Vitest setup](https://vitest.dev/guide/).

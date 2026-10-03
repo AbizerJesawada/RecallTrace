@@ -61,6 +61,7 @@ nav {
   display: flex;
   gap: 10px;
   margin: 0 4% 24px;
+  flex-wrap: wrap;
 }
 .workspace {
   display: grid;
@@ -282,7 +283,7 @@ pre {
 footer {
   padding: 25px 4%;
   font-size: 12px;
-  color: #64756c;
+  color: #526259;
 }
 .skip {
   position: absolute;

@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from recalltrace.decision.task_models import TaskStatus
+from recalltrace.memory.metadata import MemoryMetadata
 
 
 class ProposalInputModel(BaseModel):
@@ -64,6 +65,7 @@ class ProposalChange(ProposalInputModel):
     content: str | None = Field(default=None, min_length=1, max_length=20000)
     memory_type: str | None = Field(default=None, min_length=1, max_length=50)
     source: str = Field(min_length=1, max_length=255)
+    metadata: MemoryMetadata | None = None
     summary_sources: list[StoredMemoryReference] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
@@ -76,7 +78,7 @@ class ProposalChange(ProposalInputModel):
         if self.operation in {"add", "update", "summarize"}:
             if self.content is None:
                 raise ValueError("This operation requires proposed content.")
-        elif self.content is not None or self.memory_type is not None:
+        elif self.content is not None or self.memory_type is not None or self.metadata is not None:
             raise ValueError("This operation cannot replace content or memory type.")
         if self.summary_sources and self.operation != "summarize":
             raise ValueError("Only summarization can have additional source memories.")

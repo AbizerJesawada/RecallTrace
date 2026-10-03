@@ -13,6 +13,7 @@ from recalltrace.api.health import router as health_router
 from recalltrace.api.memory import router as memory_router
 from recalltrace.api.decision import router as decision_router
 from recalltrace.api.memory_proposals import router as memory_proposals_router
+from recalltrace.api.agent import router as agent_router
 from recalltrace.reliability.failure_policy import (
     MemoryFailureCode,
     get_memory_failure_policy,
@@ -61,6 +62,7 @@ app.include_router(memory_router)
 app.include_router(working_memory_router)
 app.include_router(decision_router)
 app.include_router(memory_proposals_router)
+app.include_router(agent_router)
 
 
 @app.exception_handler(MemoryStorageUnavailableError)

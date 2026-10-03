@@ -1,4 +1,5 @@
 import json
+from time import perf_counter
 
 from ollama import Client
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -60,7 +61,8 @@ class OllamaTaskProvider:
         if not model.strip():
             raise ValueError("model cannot be empty")
         self.model = model
-        self.client = client or Client()
+        self.client = client or Client(timeout=30)
+        self.last_usage = {}
         self.task_instructions = task_instructions.strip()
 
     def system_instructions(self) -> str:
@@ -107,6 +109,10 @@ class OllamaTaskProvider:
         }
 
     def evaluate(self, request: TaskRequest) -> TaskResult:
+        if len(request.evidence) > 50 or len(build_task_input(request)) > 50000:
+            raise OllamaTaskError("Task input budget exceeded")
+        started = perf_counter()
+        self.last_usage = {"prompt_tokens": None, "completion_tokens": None, "retries": 0}
         instructions = self.system_instructions()
 
         try:
@@ -121,9 +127,14 @@ class OllamaTaskProvider:
                 options={"temperature": 0},
             )
         except Exception as error:
+            self.last_usage["elapsed_seconds"] = perf_counter() - started
             raise OllamaTaskError(
                 "Ollama could not answer the task."
             ) from error
+
+        self.last_usage.update({"prompt_tokens": getattr(response, "prompt_eval_count", None),
+                                "completion_tokens": getattr(response, "eval_count", None),
+                                "elapsed_seconds": perf_counter() - started})
 
         try:
             answer = ModelTaskAnswer.model_validate_json(

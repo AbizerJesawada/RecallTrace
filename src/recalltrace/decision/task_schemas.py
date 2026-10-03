@@ -8,11 +8,11 @@ from recalltrace.decision.task_models import TaskStatus
 class TaskEvidenceInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    evidence_id: str = Field(min_length=1)
-    content: str = Field(min_length=1)
+    evidence_id: str = Field(min_length=1, max_length=100)
+    content: str = Field(min_length=1, max_length=20000)
     kind: Literal["fact", "memory", "context"]
-    subject: str | None = None
-    source_id: str | None = None
+    subject: str | None = Field(default=None, max_length=100)
+    source_id: str | None = Field(default=None, max_length=255)
     version: int | None = Field(default=None, ge=1)
     state: Literal["active", "stale"] = "active"
 
@@ -22,7 +22,7 @@ class TaskMemoryChangeInput(BaseModel):
 
     operation: Literal["update", "summarize", "delete"]
     target_evidence_id: str = Field(min_length=1)
-    proposed_content: str | None = None
+    proposed_content: str | None = Field(default=None, max_length=20000)
 
 
 class ExpectedTaskAnswerInput(BaseModel):
@@ -36,9 +36,9 @@ class ExpectedTaskAnswerInput(BaseModel):
 class TaskPreservationInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    task_id: str = Field(min_length=1)
-    question: str = Field(min_length=1)
-    evidence: list[TaskEvidenceInput]
+    task_id: str = Field(min_length=1, max_length=100)
+    question: str = Field(min_length=1, max_length=2000)
+    evidence: list[TaskEvidenceInput] = Field(max_length=50)
     change: TaskMemoryChangeInput
     expected_baseline: ExpectedTaskAnswerInput | None = None
     expected_candidate: ExpectedTaskAnswerInput | None = None
@@ -47,9 +47,9 @@ class TaskPreservationInput(BaseModel):
 class TaskCaseInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    task_id: str = Field(min_length=1)
-    question: str = Field(min_length=1)
-    evidence: list[TaskEvidenceInput]
+    task_id: str = Field(min_length=1, max_length=100)
+    question: str = Field(min_length=1, max_length=2000)
+    evidence: list[TaskEvidenceInput] = Field(max_length=50)
     expected_baseline: ExpectedTaskAnswerInput | None = None
     expected_candidate: ExpectedTaskAnswerInput | None = None
 
@@ -58,7 +58,7 @@ class TaskSuiteInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     change: TaskMemoryChangeInput
-    cases: list[TaskCaseInput] = Field(min_length=1)
+    cases: list[TaskCaseInput] = Field(min_length=1, max_length=20)
 
 
 class TaskResultResponse(BaseModel):

@@ -10,6 +10,7 @@ from recalltrace.decision.task_models import TaskEvidence, TaskRequest
 from recalltrace.memory.proposal_schemas import ProposalCreate, StoredMemoryReference
 from recalltrace.memory.store import get_latest_memory_version
 from recalltrace.memory.table import MemoryVersionRow
+from recalltrace.memory.metadata import read_metadata
 
 
 class StoredMemoryConflict(ValueError):
@@ -27,7 +28,7 @@ def digest(value: str) -> str:
 def memory_snapshot(row: MemoryVersionRow | None) -> dict | None:
     if row is None:
         return None
-    return {
+    value = {
         "row_id": row.id,
         "memory_id": row.memory_id,
         "branch": row.branch,
@@ -39,6 +40,10 @@ def memory_snapshot(row: MemoryVersionRow | None) -> dict | None:
         "parent_id": row.parent_id,
         "operation": row.operation,
     }
+    metadata = read_metadata(row).model_dump(mode="json", exclude_defaults=True)
+    if metadata:
+        value["metadata"] = metadata
+    return value
 
 
 def assert_current_snapshots(session: Session, guards: dict) -> None:
@@ -150,11 +155,14 @@ def resolve_proposal(session: Session, payload: ProposalCreate) -> ResolvedPropo
 
 
 def _evidence(ref: StoredMemoryReference, value: dict) -> TaskEvidence:
+    subject = value.get("metadata", {}).get("subject")
+    if subject is not None and ref.subject is not None and subject != ref.subject:
+        raise StoredMemoryConflict("Reference subject differs from the stored memory subject.")
     return TaskEvidence(
         evidence_id=ref.evidence_id or ref.memory_id,
         content=value["content"],
         kind="memory",
-        subject=ref.subject,
+        subject=subject or ref.subject,
         source_id=value["source"],
         version=value["version"],
     )

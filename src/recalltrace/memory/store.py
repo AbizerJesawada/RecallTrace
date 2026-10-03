@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from recalltrace.reliability.storage import save_memory_row
 from recalltrace.memory.table import MemoryVersionRow
+from recalltrace.memory.metadata import MemoryMetadata, metadata_json
 
 
 VALID_BRANCHES = {"active", "candidate"}
@@ -98,6 +99,7 @@ def add_memory(
     memory_type: str,
     source: str,
     branch: str = "active",
+    metadata: MemoryMetadata | dict | None = None,
 ) -> MemoryVersionRow:
     """Add the first version of a memory to one branch."""
 
@@ -136,6 +138,7 @@ def add_memory(
         operation="add",
         is_deleted=False,
         parent_id=None,
+        metadata_json=metadata_json(metadata),
     )
 
     return save_memory_row(session, row)
@@ -149,6 +152,7 @@ def update_memory(
     source: str,
     branch: str = "active",
     memory_type: str | None = None,
+    metadata: MemoryMetadata | dict | None = None,
 ) -> MemoryVersionRow:
     """Create a new version without changing the previous version."""
 
@@ -181,6 +185,7 @@ def update_memory(
         operation="update",
         is_deleted=False,
         parent_id=latest.id,
+        metadata_json=latest.metadata_json if metadata is None else metadata_json(metadata),
     )
 
     return save_memory_row(session, row)
@@ -221,6 +226,7 @@ def delete_memory(
         operation="delete",
         is_deleted=True,
         parent_id=latest.id,
+        metadata_json=latest.metadata_json,
     )
 
     return save_memory_row(session, tombstone)

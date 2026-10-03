@@ -344,6 +344,6 @@ describe("review workspace", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: /python.*v1/ }),
     );
-    await screen.findByText(/Subject and validity metadata: not available/);
+    await screen.findByText(/Declared metadata is not external truth verification/);
   });
 });

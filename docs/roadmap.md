@@ -16,6 +16,11 @@ prerequisites are part of implementation, not permission to expand the product.
 Locking this plan does not guarantee completion by a date or certify code that
 has not been built and tested.
 
+User-approved amendment on 2026-10-03: broaden Laya's advisory evaluation
+across the six memory operations in Days 42 and 48. This does not expand its
+authority or replace any existing milestone. Day 38's visual browser and full
+accessibility verification remain required and unchanged.
+
 Days 31-34 now provide the local stored-version review workflow described in
 [memory review](memory-review.md). The full suite passed with 313 tests, and
 the synthetic temporary-database demo exercised all six operations and
@@ -25,8 +30,15 @@ remain later milestones.
 Days 35-37 now provide the local review frontend and API extensions described
 in [review UI](review-ui.md). Verification: 321 backend tests, 18 frontend tests,
 TypeScript/production build, and an isolated localhost proxy/API smoke check.
-Visual browser automation was unavailable; full browser/accessibility checks
-remain Day 38. These updates record implementation status, not a scope change.
+Visual browser automation was unavailable in the Day 35-37 session; the
+browser/accessibility checks were scheduled for Day 38. These updates record
+implementation status, not a scope change.
+
+Days 38-41 now have a local implementation and verification record in
+[Day 41 results](progress/day-41-results.md). Browser, frontend and backend
+checks passed locally. CI is configured but has not yet been observed on a
+remote runner. The lexical retriever and bounded agent have explicit limits;
+Day 42's multi-domain evaluation is not complete.
 
 ## What exists now
 
@@ -44,25 +56,28 @@ remain Day 38. These updates record implementation status, not a scope change.
 - Optional local Ollama answers and a separate Laya review-priority signal.
   The first live Laya check matched only 1 of 3 labelled examples; it marked a
   harmful change `low`. The deterministic gate still marked it `harmful`.
+- A local bounded memory agent can retrieve current versions by lexical rank,
+  decide to answer or skip, and propose selected facts for human review. Its
+  traces and proposed writes still need the Day 42 multi-domain assessment.
 
 ## Capabilities and remaining gaps
 
 | Gap | Why it matters | Planned work |
 | --- | --- | --- |
-| Laya evaluation | A three-case smoke check cannot establish useful review priority. | Labelled cases, held-out comparison, safety floor; Days 27-28. |
+| Laya evaluation | Early synthetic results do not establish useful review priority across the memory lifecycle. | Keep Days 27-28 results; add operation-stratified advisory evaluation, rule-based comparison, harmful misses, false alarms, disagreement, latency, and failures in Days 42 and 48. |
 | Model variability | Two model calls may disagree even without a memory change. | Repeated paired runs and a no-change control; Day 29. |
-| Stored-memory bridge | Exact-ID retrieval is wired into saved proposal tests; the older experimental task APIs still accept caller-supplied evidence. Automatic relevance ranking remains unbuilt. | Day 31 bridge implemented; agent retrieval choices and evaluation remain Days 40 and 42. |
+| Stored-memory bridge | Exact-ID proposal tests and a new lexical current-version retriever exist. The older experimental task APIs still accept caller-supplied evidence. Semantic relevance and larger-scale quality are unmeasured. | Day 39 lexical retrieval and Day 40 tool choices implemented locally; evaluate relevance and agent choices on Days 42 and 48. |
 | Trusted inputs and answer keys | Stored versions and declared key provenance are captured, but external source authenticity and key correctness are not independently established. | Days 31-32 implemented; independent evaluation cases remain Day 42. |
-| Memory formation and retrieval quality | Current tests emphasize answer changes, not whether an agent saves useful facts, skips noise, retrieves relevant versions, or filters stale context. | Operation-specific cases in Days 31-32; agent choices and traces in Days 39-40; multi-domain evaluation in Days 42 and 48. |
+| Memory formation and retrieval quality | A narrow save/skip heuristic and current-version retrieval have synthetic tests. Their usefulness across conversations and domains remains unknown. | Operation-specific cases in Days 31-32; agent tools in Days 39-40; multi-domain evaluation in Days 42 and 48. |
 | Saved proposals and reports | New proposals retain frozen inputs and reports. Exact replay still depends on available checkpoints and the matching project-check code. | Day 32 implemented, with unavailable model identity explicitly recorded as unknown. |
 | Evidence-use correctness | Citation IDs and stale/conflict warnings do not prove that an answer follows from the cited text. A project-check regression test now covers a valid citation with an unsupported claim. | Day 32 example implemented; broader independent claim checks remain Day 42. |
 | Approval and general rollback | The reviewed path now guards versions, state, and audit records atomically. Legacy memory CRUD is an identified local admin path that can be disabled. | Days 33-34 implemented; authenticated public review remains later deployment work. |
 | Forgetting versus erasure | Tombstones, history, and saved proposal/report snapshots retain content for rollback. Permanent erasure is not implemented. | Day 34 semantics documented. Keep real customer data out of the demo until retention and erasure controls exist. |
-| Reviewer interface | Local React/Vite comparison, memory explorer, feedback, and reviewed actions exist; visual/browser accessibility verification remains open. | Days 35-37 implemented; full UI flow and browser checks remain Day 38. |
-| Agent trace and usage | Preservation reports do not yet contain token use, tool calls, latency, or cost. There is no complete custom tool-calling agent loop. | Instrument providers, add a bounded agent loop and trace; Days 39-40. |
-| Input and inference bounds | New proposal inputs cap case counts and text sizes. The older task suite and model call duration still need consistent bounds. | Complete suite, timeout, and retry budgets before an interactive demo; Days 39-40 and 46. |
-| Untrusted memory content | A synthetic misled-answer test confirms poisoned text cannot execute writes through the preview workflow. Live-model and tool-loop attacks remain untested. | Day 32 synthetic case implemented; attempted tool-bypass tests remain Day 40. |
-| Reproducible operation | The app creates tables at startup; no migration or CI workflow exists yet. | Migrations, CI, local setup and backup checks; Day 41. |
+| Reviewer interface | Local React/Vite comparison, memory explorer, feedback and reviewed actions have passed synthetic Playwright and targeted axe-core scans. Broader assistive-technology coverage remains open. | Days 35-38 implemented locally; Day 47 clean-machine validation remains. |
+| Agent trace and usage | The bounded agent records tool traces and measured latency; available Ollama token counts are recorded in new attempt metrics. Cost is not measured and older reports are unchanged. | Days 39-40 locally implemented; assess tool-choice quality on Day 42. |
+| Input and inference bounds | Proposal and older task inputs are capped. The agent has step, model-call, scan and context limits; Ollama has per-call transport timeouts. A synchronous external provider that ignores deadlines cannot be forcibly interrupted. | Days 39-40 bounded local path; tighten isolation and public-service limits before any interactive deployment on Day 46. |
+| Untrusted memory content | Synthetic poisoned-note and forbidden-tool attempts cannot bypass reviewed writes. A live-model red-team run and broad attack coverage remain open. | Day 32 and Day 40 synthetic checks implemented; broader live tests and limitations in Days 42 and 48. |
+| Reproducible operation | SQLite revisioned migration, explicit online backup/restore and backend CI workflow exist. The remote workflow has not been observed. | Day 41 locally verified; fresh setup and broader CI remain Days 44-45. |
 | Broader evidence | Automated tests often use fake providers; live task quality across domains is still mostly unknown. | Multi-domain end-to-end runs and honest result report; Day 42. |
 | Public demonstration | There is no runnable public demo or recorded walkthrough yet. Local Ollama/Laya model weights make a permanently hosted live model optional rather than assumed. | Choose a safe demo mode, deploy or package it, and record a walkthrough; Days 43-47. |
 | Release proof | There is no tagged release with a measured evaluation, setup guide, screenshots, and a final end-to-end checklist. | Documentation, reproducibility, CI, and release review; Days 44-50. |
@@ -116,6 +131,40 @@ selective-forgetting dimensions](https://arxiv.org/abs/2507.05257). This is a
 scoped local implementation, not a reproduction of either paper's training or
 full benchmark.
 
+### Broader Laya advisory evaluation
+
+This is planned evaluation work, not a claim that Laya has improved reliability.
+Keep its role limited to optional review-priority advice:
+
+- Prepare clean, harmful, and inconclusive cases for **add, update, summarize,
+  delete, retrieve, and filter**, across the two evaluation domains. Document
+  labels and their evidence before inference. Distinguish heuristic labels from
+  independently assessed outcomes; a deterministic gate is not ground truth.
+- Compare raw Laya priority, a documented rule-based priority baseline, and
+  Laya plus the deterministic safety floor on the same cases. Select checkpoint
+  and question settings on development cases only, then freeze them before
+  evaluating untouched held-out cases.
+- Report harmful cases labelled low or medium, unnecessary high-priority
+  warnings on clean cases, and disagreements with the deterministic gate in
+  both directions. Include confusion matrices, sample counts, operation/domain
+  breakdowns, and raw versus effective priority; the safety floor must not hide
+  raw Laya misses.
+- Measure cold-start and subsequent inference latency, unavailable models,
+  timeouts, invalid replies, and other failures. Keep confidence explicitly
+  uncalibrated; do not turn it into an approval threshold.
+- Save reproducible evaluation artifacts with checkpoint/question settings,
+  labels, gate, raw/effective priority, latency, and errors. Keep fake-provider
+  and live-model evidence separate. Aggregate-flag input tests priority advice,
+  not whether Laya independently understands the underlying memory text.
+- Test that disagreement or model failure cannot weaken the gate or authorize
+  a write. Show those states clearly in the UI. Publish weak or negative results
+  honestly and retain the option to disable Laya advice.
+
+Laya does not choose which facts to remember, control agent tools, approve
+memory changes, or train from feedback. Adding those roles requires a separate
+scope decision. The existing memory-selection and tool-loop milestones remain
+independent of this advisory evaluation.
+
 ## Day-by-day plan
 
 - **Day 27:** Build a labelled dataset of harmful, inconclusive, and clean
@@ -153,7 +202,7 @@ full benchmark.
 
 ## Remaining implementation: Days 35-42
 
-Days 35-37 are implemented as noted below; later items remain planned.
+Days 35-41 have local implementation and checks noted below; later items remain planned.
 Existing features remain in scope.
 Each day ends with tests, a progress record, and an updated list of unresolved
 items. Overlapping work can continue across days; do not silently mark a
@@ -180,11 +229,11 @@ its real traces; do not fabricate trace data to finish the earlier UI milestone.
   rejection/correction reasons and optional comments linked to the proposal.
   Show Laya as experimental advice, including disagreement and unavailable
   results; it cannot authorize writes. Test duplicate actions and version races.
-- **Day 38 - Complete UI workflow:** Test keyboard access, error recovery,
+- **Day 38 (implemented locally) - Complete UI workflow:** Test keyboard access, error recovery,
   history, feedback, approval, and rollback against a local API. Add browser
   end-to-end tests and clearly label synthetic, live, and prerecorded output.
   Recheck that UI actions cannot bypass server-side gates.
-- **Day 39 - Retrieval, context, and measurement:** Implement relevance-ranked
+- **Day 39 (implemented locally) - Retrieval, context, and measurement:** Implement relevance-ranked
   retrieval with subject/version filtering and labelled relevance cases.
   Introduce explicit validity/expiry metadata, with a migration plan for
   existing notes and unknown validity; creation time is not validity time.
@@ -194,7 +243,7 @@ its real traces; do not fabricate trace data to finish the earlier UI milestone.
   Capture real tokens, latency, retries, failures, retrieval hits/misses, and
   context size. Label estimated costs separately. Enforce suite, evidence,
   tool-call, timeout, and retry budgets. Exact-ID lookup is not relevance ranking.
-- **Day 40 - Bounded memory-using agent:** Connect retrieval/context to a bounded
+- **Day 40 (implemented locally) - Bounded memory-using agent:** Connect retrieval/context to a bounded
   tool loop. Implement save/skip choices, duplicate detection, conflict and
   unavailable-source handling, and reviewed proposals for add, update, merge,
   summarize, and forget. Promote useful working-memory facts to long-term
@@ -206,7 +255,7 @@ its real traces; do not fabricate trace data to finish the earlier UI milestone.
   from verified facts, validate malformed inputs, and surface ambiguous subject
   references instead of attaching them to a guessed person/order. Do not invent
   an external-source verification connector or claim unverified text is trusted.
-- **Day 41 - Durable lifecycle and CI:** Add schema migrations, including the
+- **Day 41 (implemented locally) - Durable lifecycle and CI:** Add schema migrations, including the
   new memory metadata, and backend CI. Test upgrades of existing databases,
   backup/restore, restart/new-session continuity, expiry boundaries, and
   index/cache recovery. Preserve review/audit invariants through failures.
@@ -227,6 +276,11 @@ its real traces; do not fabricate trace data to finish the earlier UI milestone.
   fact. A model must abstain when evidence is insufficient, not retrieve a
   loosely related note and guess. Freeze datasets, scoring rules, and acceptance
   thresholds before the final evaluation; report uncertainty and invalid runs.
+  Build and run the broader Laya advisory pilot described above: cover all six
+  operations, compare raw advice with the rule-based baseline and safety floor,
+  and record disagreement, harmful misses, false alarms, latency, and failures.
+  Add gate-invariance and unavailable-advisor regression tests. Freeze selected
+  settings for the Day 48 held-out evaluation; do not promise model improvement.
 
 ## Portfolio release: Days 43-50
 
@@ -279,6 +333,11 @@ its real traces; do not fabricate trace data to finish the earlier UI milestone.
   feedback trained a model. Separate fake-provider and live-model results;
   report sample counts, failed runs, and Laya's harmful misses and calibration
   limitations. Do not select new settings on the final held-out evaluation.
+  Run the frozen broader Laya setup on untouched held-out cases across all six
+  operations. Publish raw and safety-floor results alongside the rule-based
+  baseline, including disagreements, harmful misses, false alarms, latency,
+  failure counts, and operation/domain sample sizes. Preserve the gate even
+  when Laya disagrees; do not claim effectiveness from the safety floor alone.
 - **Day 49:** Write the final README and architecture explanation, take demo
   screenshots, record a short walkthrough, and prepare accurate resume bullets
   describing what was built and measured.
@@ -321,6 +380,9 @@ these conditions.
   backup/recovery, setup, and backend/frontend CI are verified.
 - Measured multi-domain quality and scale results are reproducible, with failed
   runs and model limitations reported. Laya remains advisory.
+- Laya evaluation covers all six operations and reports raw versus effective
+  priority, rule-based comparison, harmful misses, false alarms, disagreements,
+  latency, and failures. Tests prove advice cannot weaken gates or permit writes.
 - The showcase is synthetic/local or static unless interactive deployment
   security gates have passed. Resume claims match measured capabilities.
 - Ingestion preserves origin and uncertainty; ambiguous subjects are not

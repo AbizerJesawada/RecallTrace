@@ -61,4 +61,5 @@ def initialize_database() -> None:
         exist_ok=True,
     )
 
-    Base.metadata.create_all(bind=engine)
+    from recalltrace.migrations import migrate_database
+    migrate_database(engine)

@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from time import perf_counter
 
 from ollama import Client
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -53,7 +54,8 @@ class OllamaDecisionProvider:
             raise ValueError("model cannot be empty")
 
         self.model = model
-        self.client = client or Client()
+        self.client = client or Client(timeout=30)
+        self.last_usage = {}
         self.checks = (
             tuple(checks) if checks is not None
             else (ReturnDateCheck(),)
@@ -64,6 +66,9 @@ class OllamaDecisionProvider:
         request: DecisionRequest,
     ) -> DecisionResult:
         note_card = build_memory_decision_input(request)
+        started = perf_counter()
+        self.last_usage = {"prompt_tokens": 0, "completion_tokens": 0,
+                           "retries": 0, "elapsed_seconds": 0}
 
         messages = [
             {
@@ -97,6 +102,7 @@ class OllamaDecisionProvider:
         ]
 
         for attempt in range(2):
+            self.last_usage["retries"] = attempt
             try:
                 response = self.client.chat(
                     model=self.model,
@@ -105,6 +111,9 @@ class OllamaDecisionProvider:
                     format=ModelDecision.model_json_schema(),
                     options={"temperature": 0},
                 )
+                self.last_usage["prompt_tokens"] += getattr(response, "prompt_eval_count", 0) or 0
+                self.last_usage["completion_tokens"] += getattr(response, "eval_count", 0) or 0
+                self.last_usage["elapsed_seconds"] = perf_counter() - started
             except Exception as error:
                 raise OllamaDecisionError(
                     "Ollama could not make a decision."

@@ -2,6 +2,7 @@ from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
+from recalltrace.memory.metadata import MemoryMetadata, read_metadata
 
 
 class MemoryBranch(str, Enum):
@@ -25,6 +26,7 @@ class MemoryCreateRequest(BaseModel):
     memory_type: str = Field(min_length=1, max_length=50)
     source: str = Field(min_length=1, max_length=255)
     branch: MemoryBranch = MemoryBranch.ACTIVE
+    metadata: MemoryMetadata | None = None
 
 
 class MemoryUpdateRequest(BaseModel):
@@ -36,6 +38,7 @@ class MemoryUpdateRequest(BaseModel):
     source: str = Field(min_length=1, max_length=255)
     memory_type: str | None = Field(default=None, min_length=1, max_length=50)
     branch: MemoryBranch = MemoryBranch.ACTIVE
+    metadata: MemoryMetadata | None = None
 
 
 class MemoryDeleteRequest(BaseModel):
@@ -61,3 +64,12 @@ class MemoryResponse(BaseModel):
     is_deleted: bool
     parent_id: int | None
     created_at: datetime
+
+    # Exposed separately from raw storage; legacy facts remain unknown-scoped.
+    metadata: MemoryMetadata = Field(default_factory=MemoryMetadata)
+
+    @classmethod
+    def from_row(cls, row):
+        # SQLAlchemy's Base.metadata is schema metadata, not fact metadata.
+        return cls.model_validate({**{name: getattr(row, name) for name in cls.model_fields
+                                      if name != "metadata"}, "metadata": read_metadata(row)})

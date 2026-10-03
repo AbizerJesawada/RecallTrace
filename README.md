@@ -43,7 +43,9 @@ With suitable answer keys or checks, current preservation reports can show:
 - Missing information
 - Regressions introduced by a repair
 
-Token usage, tool calls, latency, and model cost are planned additions.
+New stored-proposal attempt metrics and agent traces record available model
+tokens, tool calls, and latency. Model cost is not measured; older reports do
+not gain these fields retroactively.
 
 ## Memory operations
 
@@ -57,8 +59,9 @@ Inspired by the AgeMem research paper, RecallTrace currently supports:
 - Filtering active context
 
 The stored-memory review workflow can retrieve a specified active version
-into a tested context snapshot or filter it out. Automatic retrieval ranking
-and the agent's own save/skip decisions remain planned.
+into a tested context snapshot or filter it out. A separate bounded agent now
+selects lexical retrieval, remember/propose, answer, or skip tools. Its saves
+still require human-reviewed proposals and caller-supplied test cases.
 
 Research paper:
 
@@ -94,9 +97,9 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Optional local Laya checkpoint for advisory review priority
 - Local GPU inference
 
-### Agent system (partly planned)
+### Agent system (local experimental workflow)
 
-- Custom tool-calling agent loop (planned)
+- Bounded Ollama tool-choice loop with validated server-side tools
 - Provider-independent model adapter
 - AgeMem-inspired memory operations
 
@@ -104,6 +107,7 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 - pytest
 - Vitest and Testing Library for frontend component tests
+- Playwright Chromium and axe-core for synthetic local browser checks
 
 ### Development
 
@@ -112,6 +116,25 @@ not reproduce AgeMem's reinforcement-learning training method.
 - Visual Studio Code
 
 ## Current status
+
+### Days 38-41 - Browser verification, retrieval, agent, migration and CI
+
+- Four browser tests passed against a disposable local API. Tested keyboard
+  navigation, mobile layout, human review/feedback/rollback, stale and harmful
+  gates, error recovery, and axe-core WCAG scans on review screens.
+- Added latest-version lexical retrieval with explicit subject and validity
+  filters, bounded context, conflict/missing-source warnings, and real traces.
+- Added a bounded memory-using agent. Saved facts remain pending proposals;
+  human review and fresh-version checks are required before active writes.
+- Added revisioned SQLite metadata migration, explicit backup/restore command,
+  and a weight-free backend CI workflow. Local verification: 346 backend tests,
+  18 frontend tests, four browser tests, and production build passed. Remote CI
+  has not been observed yet.
+
+See [memory agent and migration guide](docs/memory-agent.md) and
+[Day 38–41 progress](docs/progress/day-41-results.md). This remains a local,
+synthetic workflow; subject filters do not authenticate users. Day 42 broader
+multi-domain evaluation is still planned.
 
 ### Days 35-37 - Local review UI and feedback
 
@@ -125,10 +148,9 @@ not reproduce AgeMem's reinforcement-learning training method.
   production build passed. A temporary-database localhost proxy/API smoke
   check applied and rolled back a clean synthetic proposal.
 
-See [local review UI setup](docs/review-ui.md). Browser automation was unavailable
-in this session; visual and full browser/accessibility checks remain Day 38.
-The UI remains local/synthetic-only, with self-declared reviewer identities.
-Automatic memory selection/retrieval and agent traces remain later milestones.
+See [local review UI setup](docs/review-ui.md). That Day 35–37 status predates
+the Day 38 browser checks. The UI remains local and synthetic, with
+self-declared reviewer identities.
 
 ### Days 31-34 - Stored memory review and rollback
 
@@ -173,8 +195,7 @@ benchmark.
 
 Run `python -m scripts.run_research_demo` for the synthetic demonstration.
 See [research-prototype methods and limits](docs/research-prototype.md).
-The full product still needs full browser validation, automatic memory selection/retrieval,
-agent traces, broader evaluation, and release work in the roadmap.
+The full product still needs broader evaluation and release work in the roadmap.
 
 ### Day 26 - Local Laya smoke check
 
@@ -302,6 +323,10 @@ RecallTrace protects the memory system with:
 - Day 35: Local frontend foundation and API-connected saved review workspace
 - Day 36: Memory/version explorer, evidence comparisons, and visibility snapshots
 - Day 37: Confirmed human review, categorized feedback, and saved-report Laya advice
+- Day 38: Local browser, keyboard, mobile, approval/rollback and accessibility checks
+- Day 39: Bounded lexical retrieval, validity metadata, context traces and metrics
+- Day 40: Bounded memory tool loop and human-reviewed save proposals
+- Day 41: SQLite migration, backup/restore and backend CI workflow
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

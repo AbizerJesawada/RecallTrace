@@ -9,6 +9,15 @@ export interface Memory {
   operation: string;
   is_deleted: boolean;
   created_at: string;
+  metadata?: {
+    subject?: string | null;
+    fact_key?: string | null;
+    valid_from?: string | null;
+    valid_to?: string | null;
+    source_available?: boolean | null;
+    origin?: string;
+    message_ids?: string[];
+  };
 }
 export interface Evidence {
   evidence_id: string;
@@ -215,6 +224,9 @@ function memoryList(values: Memory[]): Memory[] {
   return values;
 }
 export const api = {
+  agentRun: (payload: Record<string, unknown>) => request<AgentRun>("/agent/run", {
+    method: "POST", body: JSON.stringify(payload),
+  }),
   proposals: async (status: string, offset: number, signal?: AbortSignal) => {
     const values = await request<Proposal[]>(
       `/memory-proposals?limit=20&offset=${offset}${status ? `&status=${encodeURIComponent(status)}` : ""}`,
@@ -276,3 +288,17 @@ export const api = {
     return value;
   },
 };
+
+export interface AgentRun {
+  result: { answer: string | null; reason: string; missing_information: string[] } | null;
+  error: string | null;
+  trace: { step: number; tool: string; status: string; elapsed_seconds: number;
+    retrieval?: { evidence: Evidence[]; trace: { memory_id: string; version: number; reason: string; score?: number }[];
+      warnings: unknown[]; context_characters: number; hits: number; ranking: string };
+    error?: string; proposal_id?: string;
+  }[];
+  active_memory_writes: number;
+  model_calls: number;
+  elapsed_seconds: number;
+  limitations: string;
+}

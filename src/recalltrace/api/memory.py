@@ -61,6 +61,7 @@ def create_memory(
             memory_type=request.memory_type,
             source=request.source,
             branch=request.branch.value,
+            metadata=request.metadata,
         )
     except MemoryAlreadyExistsError as error:
         raise HTTPException(
@@ -68,7 +69,7 @@ def create_memory(
             detail=str(error),
         ) from error
 
-    return MemoryResponse.model_validate(row)
+    return MemoryResponse.from_row(row)
 
 
 @router.get(
@@ -85,7 +86,7 @@ def read_memories(
     )
 
     return [
-        MemoryResponse.model_validate(row)
+        MemoryResponse.from_row(row)
         for row in rows
     ]
 
@@ -112,7 +113,7 @@ def read_memory_history(
         )
 
     return [
-        MemoryResponse.model_validate(row)
+        MemoryResponse.from_row(row)
         for row in rows
     ]
 
@@ -138,7 +139,7 @@ def read_memory(
             detail=f"Memory '{memory_id}' was not found.",
         )
 
-    return MemoryResponse.model_validate(row)
+    return MemoryResponse.from_row(row)
 
 
 @router.put(
@@ -160,6 +161,7 @@ def replace_memory(
             memory_type=request.memory_type,
             source=request.source,
             branch=request.branch.value,
+            metadata=request.metadata,
         )
     except MemoryNotFoundError as error:
         raise HTTPException(
@@ -167,7 +169,7 @@ def replace_memory(
             detail=str(error),
         ) from error
 
-    return MemoryResponse.model_validate(row)
+    return MemoryResponse.from_row(row)
 
 
 @router.delete(
@@ -194,4 +196,4 @@ def remove_memory(
             detail=str(error),
         ) from error
 
-    return MemoryResponse.model_validate(row)
+    return MemoryResponse.from_row(row)

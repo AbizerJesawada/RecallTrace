@@ -4,6 +4,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict
 import json
+from time import perf_counter
 from uuid import uuid4
 
 from sqlalchemy import select, text
@@ -26,6 +27,7 @@ from recalltrace.memory.proposal_schemas import (
 )
 from recalltrace.memory.proposal_tables import MemoryProposalAuditRow, MemoryProposalRow
 from recalltrace.memory.table import MemoryVersionRow
+from recalltrace.memory.metadata import metadata_json
 from recalltrace.reliability.storage import MemoryStorageUnavailableError
 
 
@@ -148,6 +150,7 @@ def create_proposal(
     _release_reads(session)  # Never hold a database transaction during inference.
     configuration = _configuration(provider)
     checks_by_task = checks_by_task or {}
+    inference_started = perf_counter()
     snapshot = {
         "schema_version": 1,
         "input": frozen_payload,
@@ -170,10 +173,24 @@ def create_proposal(
     }
     reports = []
     controls = []
+    attempt_metrics = []
     for case, (before, after) in zip(payload.cases, resolved.pairs):
-        baseline = _attempt(before, provider)
-        candidate = _attempt(after, provider)
-        control = _attempt(before, provider)
+        if perf_counter() - inference_started > 120:
+            raise ValueError("Proposal inference budget exceeded; no report was saved.")
+        case_metrics = {}
+        def timed_attempt(name, request):
+            started = perf_counter()
+            attempt = _attempt(request, provider)
+            case_metrics[name] = {
+                "elapsed_seconds": perf_counter() - started,
+                "usage": getattr(provider, "last_usage", None),
+                "succeeded": attempt.result is not None,
+            }
+            return attempt
+        baseline = timed_attempt("baseline", before)
+        candidate = timed_attempt("candidate", after)
+        control = timed_attempt("no_change_control", before)
+        attempt_metrics.append(case_metrics)
         checks = checks_by_task.get(case.task_id, ())
         reports.append(compare_task_attempts(
             request=before, candidate_request=after,
@@ -208,6 +225,9 @@ def create_proposal(
         "review": asdict(review),
         "provider_configuration_after": final_configuration,
         "active_memory_writes": 0,
+        "attempt_metrics": attempt_metrics,
+        "inference_elapsed_seconds": perf_counter() - inference_started,
+        "reported_model_cost": None,
         "laya_authorizes_application": False,
         "memory_signals": [
             {
@@ -289,6 +309,7 @@ def _verified_documents(row: MemoryProposalRow) -> tuple[dict, dict]:
 def _append_version(
     session: Session, *, memory_id: str, previous: dict | None,
     content: str, memory_type: str, source: str, deleted: bool,
+    metadata: dict | None = None,
 ) -> dict:
     row = MemoryVersionRow(
         memory_id=memory_id, branch="active",
@@ -297,6 +318,8 @@ def _append_version(
         content=content, memory_type=memory_type, source=source,
         operation="delete" if deleted else "add" if previous is None else "update",
         is_deleted=deleted,
+        metadata_json=metadata_json(metadata if metadata is not None else
+                                    {} if previous is None else previous.get("metadata", {})),
     )
     session.add(row)
     session.flush()
@@ -327,6 +350,7 @@ def approve_proposal(
                     content=before["content"] if change["operation"] == "delete" else change["content"],
                     memory_type=change["memory_type"] or before["memory_type"],
                     source=change["source"], deleted=change["operation"] == "delete",
+                    metadata=change.get("metadata"),
                 )
                 for ref in change["summary_sources"]:
                     memory_id = ref["memory_id"]
@@ -382,6 +406,7 @@ def rollback_proposal(
                     memory_type=current["memory_type"] if original is None else original["memory_type"],
                     source=current["source"] if original is None else original["source"],
                     deleted=original is None or original["is_deleted"],
+                    metadata={} if original is None else original.get("metadata", {}),
                 )
             row.rollback_json = canonical_json(restored)
             row.status = "rolled_back"
