@@ -7,6 +7,30 @@ AI agent's memory changes important decisions. The backend can test exact
 stored versions, save proposals and reports, record human decisions, and
 apply or roll back a passing proposal with version checks.
 
+**Portfolio status:** an isolated [synthetic static showcase](docs/showcase.md)
+and a localhost-only interactive review workflow are available. The
+[held-out evaluation](docs/evaluation-results.md) missed its predeclared
+retrieval and live-agent answer targets; local Laya advice missed every
+harmful-priority holdout case. This is a research prototype, not a public
+customer-data service. See the [release audit](docs/release-checklist.md).
+
+[Desktop screenshot](docs/screenshots/showcase-desktop.png) ·
+[Mobile screenshot](docs/screenshots/showcase-mobile.png) ·
+[Short recorded walkthrough](docs/videos/showcase-walkthrough.webm)
+
+To try only the public-safe local showcase:
+
+```powershell
+cd frontend
+npm ci
+npm run build:showcase
+npm run preview:showcase
+```
+
+Open `http://127.0.0.1:4173/`. For the interactive local API workflow, use
+the [setup guide](docs/setup-demo.md); keep it on localhost with synthetic
+data. The static page is prerecorded and makes no API or model calls.
+
 ## Core question
 
 Can an AI agent change its memory without losing the information
@@ -117,6 +141,27 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Days 46–50 - Showcase and final evaluation candidate
+
+- Built an isolated static walkthrough with synthetic harmful, clean, and
+  inconclusive memory-change examples, lifecycle explanations, screenshots,
+  and a short browser recording. The packaged build has no interactive API.
+- Verified the built page in Chromium for keyboard navigation, mobile layout,
+  same-origin assets, no API calls, and automated WCAG rules; the local review
+  browser workflow covers approvals, blocks, rollback, and API outage recovery.
+- Ran frozen synthetic holdouts without post-result tuning: retrieval found
+  **6/10** required notes versus an 8/10 target; the live Granite agent scored
+  **7/12** versus an 8/12 target and abstained on all four unanswerable cases.
+  Raw Laya missed **12/12** harmful-priority cases; the deterministic safety
+  gate stayed authoritative. See [results](docs/evaluation-results.md).
+- Final architecture, reproduction, walkthrough, resume wording, and release
+  audit are documented. No public deployment, remote CI result, independent
+  label review, or hands-on screen-reader result is claimed. The release is
+  **not tagged or published** while those gates remain open.
+
+See [architecture](docs/architecture.md), [showcase](docs/showcase.md),
+[evaluation](docs/evaluation-results.md), and [release audit](docs/release-checklist.md).
+
 ### Days 42-45 - Development evaluation and local release checks
 
 - Added an 11-task, two-domain synthetic lifecycle evaluation and a 36-case
@@ -140,8 +185,8 @@ not reproduce AgeMem's reinforcement-learning training method.
 See the [evaluation protocol](docs/evaluation-protocol.md),
 [local setup](docs/setup-demo.md), and [Day 42-45 progress](docs/progress/day-45-results.md).
 The API remains localhost-only and synthetic; there is no authentication or
-per-user access control. Held-out cases and independent label review remain
-for the final evaluation.
+per-user access control. The held-out cases were later run for Day 48;
+independent label review remains outstanding.
 
 ### Days 38-41 - Browser verification, retrieval, agent, migration and CI
 
@@ -357,14 +402,18 @@ RecallTrace protects the memory system with:
 - Day 43: Retrieval relevance and empty-search fixes, repeated-summary and scale checks
 - Day 44: Synthetic one-machine demo command, setup and license inventory
 - Day 45: Expanded CI workflow and local backend/frontend/browser checks
+- Day 46: Isolated synthetic static showcase
+- Day 47: Built-showcase and local review browser verification
+- Day 48: Frozen two-domain lifecycle and six-operation Laya holdouts
+- Day 49: Architecture, screenshots, walkthrough and accurate portfolio notes
+- Day 50: Release audit; publication gates remain open
 
 The recorded tool checks are feasibility results, not full agent
 performance results.
 
 ## Roadmap
 
-Day 30 is the research-prototype milestone, Day 42 targets a usable local
-workflow, and Day 50 targets a portfolio-ready release with a demo and
-reproducible results. These are targets; completion depends on the release
-checks. See the [remaining roadmap](docs/roadmap.md) for the audited gaps,
-day-by-day work, and definition of done.
+Day 30 was the research-prototype milestone and Day 42 the local-workflow
+milestone. Day 50 produced a packaged portfolio candidate, not an unconditional
+release: the frozen quality targets and several independent checks remain
+open. See the [roadmap](docs/roadmap.md) and [release audit](docs/release-checklist.md).

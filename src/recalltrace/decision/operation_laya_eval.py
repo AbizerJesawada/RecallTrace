@@ -50,10 +50,10 @@ class OperationFixture(BaseModel):
 
     @model_validator(mode="after")
     def complete(self):
-        if (self.schema_version != 1 or self.split != "dev"
+        if (self.schema_version != 1 or self.split not in {"dev", "holdout"}
                 or set(self.operations) != OPERATIONS or len(self.operations) != 6
                 or len(set(self.domains)) != len(self.domains)):
-            raise ValueError("Day 42 pilot must be version 1 dev, two domains and six unique operations")
+            raise ValueError("Operation fixture needs version 1, a recognized split, two domains and six unique operations")
         if {condition.gate for condition in self.conditions} != {
             "harmful", "inconclusive", "ready_for_review"
         }:
@@ -61,9 +61,12 @@ class OperationFixture(BaseModel):
         return self
 
 
-def evaluate_operations(path: Path, advisor: LayaReviewAdvisor | None) -> dict:
+def evaluate_operations(path: Path, advisor: LayaReviewAdvisor | None,
+                        *, allow_holdout: bool = False) -> dict:
     raw = path.read_bytes()
     fixture = OperationFixture.model_validate_json(raw)
+    if fixture.split == "holdout" and not allow_holdout:
+        raise ValueError("Holdout evaluation requires an explicit opt-in")
     rows = []
     for domain in fixture.domains:
         for operation in fixture.operations:
@@ -121,7 +124,7 @@ def evaluate_operations(path: Path, advisor: LayaReviewAdvisor | None) -> dict:
             "cases": rows,
             "limitations": "Synthetic heuristic labels; operation/domain metadata and aggregate flags only. "
                            "Rule baseline equals these labels by construction. Laya cannot authorize a write. "
-                           "Confidence is uncalibrated. Day 48 holdout must remain untouched."}
+                           "Confidence is uncalibrated. Do not tune using holdout results."}
 
 
 def _signal(priority: str):

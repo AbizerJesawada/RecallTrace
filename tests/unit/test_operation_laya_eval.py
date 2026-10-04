@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from recalltrace.decision.laya_review import LayaReviewAdvisor
 from recalltrace.decision.operation_laya_eval import evaluate_operations
 
@@ -32,3 +34,9 @@ def test_unavailable_advisor_reports_failures_without_lowering_gate():
     assert report["harmful_misses"] == 0  # Failure is separate, not a low vote.
     assert all(row["effective_priority"] == "high" for row in report["cases"]
                if row["gate"] == "harmful")
+
+
+def test_laya_holdout_requires_explicit_opt_in():
+    path = DATA.with_name("laya_operations_holdout.json")
+    with pytest.raises(ValueError, match="explicit opt-in"):
+        evaluate_operations(path, None)

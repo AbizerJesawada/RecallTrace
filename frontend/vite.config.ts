@@ -1,7 +1,17 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { resolve } from "node:path";
 export default defineConfig({
   plugins: [react()],
+  base: "./",
+  build: {
+    rolldownOptions: {
+      input: {
+        review: resolve(import.meta.dirname, "index.html"),
+        showcase: resolve(import.meta.dirname, "showcase.html"),
+      },
+    },
+  },
   server: {
     strictPort: true,
     proxy: {

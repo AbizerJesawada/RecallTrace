@@ -54,6 +54,14 @@ def test_subject_identifier_is_a_filter_not_a_relevance_score():
 def test_invalid_evaluation_labels_fail_closed(tmp_path):
     raw = DATA.read_text(encoding="utf-8")
     path = tmp_path / "bad.json"
-    path.write_text(raw.replace('"split": "dev"', '"split": "holdout"', 1), encoding="utf-8")
-    with pytest.raises(ValueError, match="development data"):
+    path.write_text(raw.replace('"split": "dev"', '"split": "unknown"', 1), encoding="utf-8")
+    with pytest.raises(ValueError, match="recognized split"):
         load_fixture(path)
+
+
+def test_holdout_requires_explicit_opt_in_without_model_call():
+    path = DATA.with_name("lifecycle_holdout.json")
+    fixture, digest = load_fixture(path)
+    assert fixture.split == "holdout" and len(digest) == 64
+    with pytest.raises(ValueError, match="explicit opt-in"):
+        evaluate_fixture(path)

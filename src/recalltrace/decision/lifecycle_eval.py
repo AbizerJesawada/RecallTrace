@@ -65,8 +65,8 @@ class EvaluationFixture(FixtureModel):
 
     @model_validator(mode="after")
     def check_labels(self):
-        if self.schema_version != 1 or self.split != "dev":
-            raise ValueError("Day 42 runner accepts only version 1 development data")
+        if self.schema_version != 1 or self.split not in {"dev", "holdout"}:
+            raise ValueError("Evaluation fixture needs version 1 and a recognized split")
         ids = set()
         domains = set()
         for domain in self.domains:
@@ -147,8 +147,11 @@ def _attempt(provider, case: CaseFixture, evidence: tuple[TaskEvidence, ...]) ->
 
 def evaluate_fixture(path: Path, *, live: bool = False, model: str = "granite4.2:8b",
                      case_limit: int | None = None, retrieval_limit: int = 5,
-                     case_ids: set[str] | None = None) -> dict:
+                     case_ids: set[str] | None = None,
+                     allow_holdout: bool = False) -> dict:
     fixture, digest = load_fixture(path)
+    if fixture.split == "holdout" and not allow_holdout:
+        raise ValueError("Holdout evaluation requires an explicit opt-in")
     if case_limit is not None and case_limit < 1:
         raise ValueError("case_limit must be positive")
     if not 1 <= retrieval_limit <= 20:

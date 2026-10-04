@@ -663,6 +663,7 @@ export default function App() {
           Review frozen memory tests, follow their sources, and make an explicit
           human decision.
         </p>
+        <p><a href="./showcase.html">Open the recorded static showcase</a></p>
       </div>
       <nav aria-label="Workspace">
         <button

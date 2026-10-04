@@ -1,5 +1,9 @@
 # Development evaluation protocol (Days 42-45)
 
+This records the **pre-Day-48 freeze**; references below to an unrun holdout
+describe its status at the time of writing. The subsequent measured outcome,
+including missed targets, is in [final evaluation results](evaluation-results.md).
+
 These synthetic fixtures measure a local prototype, not production accuracy.
 The memory facts and answer keys were authored before the live model runs and
 are independent of those outputs, but a separate person has not adjudicated
