@@ -38,7 +38,16 @@ Days 38-41 now have a local implementation and verification record in
 [Day 41 results](progress/day-41-results.md). Browser, frontend and backend
 checks passed locally. CI is configured but has not yet been observed on a
 remote runner. The lexical retriever and bounded agent have explicit limits;
-Day 42's multi-domain evaluation is not complete.
+At that point, Day 42's multi-domain evaluation had not started.
+
+Days 42-45 now have a synthetic development evaluation, local demo setup,
+retrieval repair, and expanded quality workflow. See
+[evaluation protocol](evaluation-protocol.md) and
+[Day 45 results](progress/day-45-results.md). The full lifecycle evaluation is
+**not complete**: labels lack independent adjudication, the final holdout is
+not prepared, and the live pilot is small. Remote CI, a clean-machine install,
+and hands-on screen-reader verification remain unobserved. These are tracked
+requirements, not scope removals.
 
 ## What exists now
 

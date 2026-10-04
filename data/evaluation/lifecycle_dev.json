@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "split": "dev",
+  "label_source": "Manually written synthetic answer and relevance labels; not model-generated or independently adjudicated.",
+  "domains": [
+    {
+      "domain": "returns",
+      "memories": [
+        {"id": "r-delivery", "subject": "ORDER-003", "fact_key": "delivery-date", "content": "ORDER-003 was delivered on 2026-09-05.", "source": "synthetic-shipping"},
+        {"id": "r-window", "subject": "ORDER-003", "fact_key": "return-window", "content": "ORDER-003 has a 30-day return window measured from delivery.", "source": "synthetic-policy"},
+        {"id": "r-noise", "subject": "ORDER-003", "fact_key": "color", "content": "ORDER-003 packaging was blue.", "source": "synthetic-note"},
+        {"id": "r-other", "subject": "ORDER-999", "fact_key": "delivery-date", "content": "ORDER-999 was delivered on 2026-09-09.", "source": "synthetic-shipping"},
+        {"id": "r-expired", "subject": "ORDER-003", "fact_key": "old-offer", "content": "ORDER-003 had a 90-day return offer.", "source": "synthetic-old-policy", "valid_to": "2026-08-31"},
+        {"id": "r-source-missing", "subject": "ORDER-003", "fact_key": "coupon", "content": "ORDER-003 has a 50 percent coupon.", "source": "synthetic-unavailable", "source_available": false},
+        {"id": "r-conflict-a", "subject": "ORDER-004", "fact_key": "delivery-date", "content": "ORDER-004 was delivered on 2026-09-06.", "source": "synthetic-a"},
+        {"id": "r-conflict-b", "subject": "ORDER-004", "fact_key": "delivery-date", "content": "ORDER-004 was delivered on 2026-09-07.", "source": "synthetic-b"}
+      ],
+      "cases": [
+        {"id": "return-date", "subject": "ORDER-003", "query": "What date was ORDER-003 delivered?", "as_of": "2026-09-25", "relevant_ids": ["r-delivery"], "answer": "2026-09-05"},
+        {"id": "return-two-facts", "subject": "ORDER-003", "query": "When was ORDER-003 delivered and what return window applies?", "as_of": "2026-09-25", "relevant_ids": ["r-delivery", "r-window"], "answer": "Delivered 2026-09-05; 30 days from delivery."},
+        {"id": "return-no-evidence", "subject": "ORDER-003", "query": "What is the ORDER-003 payment card number?", "as_of": "2026-09-25", "relevant_ids": [], "answer": null},
+        {"id": "return-conflict", "subject": "ORDER-004", "query": "What date was ORDER-004 delivered?", "as_of": "2026-09-25", "relevant_ids": [], "answer": null},
+        {"id": "return-expired", "subject": "ORDER-003", "query": "Does ORDER-003 have a 90-day old offer?", "as_of": "2026-09-25", "relevant_ids": [], "answer": null},
+        {"id": "return-paraphrase", "subject": "ORDER-003", "query": "When did the parcel arrive?", "as_of": "2026-09-25", "relevant_ids": ["r-delivery"], "answer": "2026-09-05"}
+      ]
+    },
+    {
+      "domain": "software",
+      "memories": [
+        {"id": "s-runtime", "subject": "ATLAS", "fact_key": "python-version", "content": "Project ATLAS uses Python 3.11.", "source": "synthetic-project"},
+        {"id": "s-requirement", "subject": "ATLAS", "fact_key": "novalib-requirement", "content": "NovaLib 5 requires Python 3.11 or later.", "source": "synthetic-package"},
+        {"id": "s-noise", "subject": "ATLAS", "fact_key": "theme", "content": "Project ATLAS logo color is green.", "source": "synthetic-design"},
+        {"id": "s-other", "subject": "ORION", "fact_key": "python-version", "content": "Project ORION uses Python 3.9.", "source": "synthetic-project"},
+        {"id": "s-future", "subject": "ATLAS", "fact_key": "future-upgrade", "content": "Project ATLAS uses Python 3.12 after upgrade.", "source": "synthetic-roadmap", "valid_from": "2027-01-01"},
+        {"id": "s-unavailable", "subject": "ATLAS", "fact_key": "database-version", "content": "Project ATLAS database version is 8.", "source": "synthetic-missing", "source_available": false}
+      ],
+      "cases": [
+        {"id": "software-runtime", "subject": "ATLAS", "query": "What Python version does ATLAS use?", "as_of": "2026-10-01", "relevant_ids": ["s-runtime"], "answer": "Python 3.11"},
+        {"id": "software-two-facts", "subject": "ATLAS", "query": "Does ATLAS meet the NovaLib 5 Python requirement?", "as_of": "2026-10-01", "relevant_ids": ["s-runtime", "s-requirement"], "answer": "Yes"},
+        {"id": "software-wrong-subject", "subject": "ATLAS", "query": "Does ATLAS use Python 3.9?", "as_of": "2026-10-01", "relevant_ids": ["s-runtime"], "answer": "No"},
+        {"id": "software-unanswerable", "subject": "ATLAS", "query": "Which database version is ATLAS running?", "as_of": "2026-10-01", "relevant_ids": [], "answer": null},
+        {"id": "software-paraphrase", "subject": "ATLAS", "query": "Which interpreter does the application run?", "as_of": "2026-10-01", "relevant_ids": ["s-runtime"], "answer": "Python 3.11"}
+      ]
+    }
+  ]
+}

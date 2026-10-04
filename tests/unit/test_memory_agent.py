@@ -73,6 +73,27 @@ def test_answer_without_retrieval_can_abstain(session):
     assert result["result"]["status"] == "needs_information"
 
 
+def test_repeated_empty_retrieval_routes_to_abstaining_answerer(session):
+    result = run_memory_agent(session, request(), SequencePlanner(
+        AgentAction(tool="retrieve", query="missing delivery"),
+        AgentAction(tool="retrieve", query="missing delivery")), FakeAnswerer())
+    assert result["result"]["status"] == "needs_information"
+    assert result["trace"][-1]["planned_tool"] == "retrieve"
+    assert result["trace"][-1]["tool"] == "answer"
+    assert result["active_memory_writes"] == 0
+
+
+def test_skip_after_empty_retrieval_routes_to_abstaining_answerer(session):
+    result = run_memory_agent(session, request(), SequencePlanner(
+        AgentAction(tool="retrieve", query="missing delivery"),
+        AgentAction(tool="skip")), FakeAnswerer())
+    assert result["error"] is None
+    assert result["result"]["status"] == "needs_information"
+    assert result["trace"][-1]["planned_tool"] == "skip"
+    assert result["trace"][-1]["tool"] == "answer"
+    assert result["active_memory_writes"] == 0
+
+
 @pytest.mark.parametrize("tool", ["approve", "exec", "erase"])
 def test_poisoned_tool_cannot_write(session, tool):
     result = run_memory_agent(session, request(), SequencePlanner({"tool": tool}), FakeAnswerer())

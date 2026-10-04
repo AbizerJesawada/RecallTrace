@@ -27,7 +27,8 @@ class RetrievalRequest(BaseModel):
 
 def tokens(value: str) -> set[str]:
     return {word for word in re.findall(r"[\w]+", value.casefold())
-            if word not in {"the", "a", "an", "is", "was", "on", "of", "and", "to", "for"}}
+            if word not in {"the", "a", "an", "is", "was", "on", "of", "and", "to", "for",
+                            "what", "when", "which", "does", "did", "who", "where", "how", "can"}}
 
 
 def current_rows(session: Session, limit: int) -> list[MemoryVersionRow]:
@@ -80,7 +81,9 @@ def retrieve_context(session: Session, request: RetrievalRequest) -> dict:
                  for row in group}
     docs = {row.memory_id: tokens(row.content + " " + (meta.fact_key or "")) for row, meta in eligible}
     frequencies = Counter(word for words in docs.values() for word in words)
-    query = tokens(request.query)
+    # A repeated subject ID is a scope filter, not evidence of topical relevance.
+    # Without removing it, every note for that subject appears to match.
+    query = tokens(request.query) - tokens(request.subject)
     ranked = []
     for row, metadata in eligible:
         matched = query & docs[row.memory_id]

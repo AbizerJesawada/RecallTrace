@@ -117,6 +117,32 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Days 42-45 - Development evaluation and local release checks
+
+- Added an 11-task, two-domain synthetic lifecycle evaluation and a 36-case
+  six-operation Laya advisory pilot. The key-aware fake control checks
+  evidence availability; a small live Ollama pilot exposed answer and
+  abstention failures. These are development results, not final accuracy.
+- Fixed subject-token retrieval noise (precision 0.438 to 0.636 at limit two;
+  recall remained 0.778) and stopped the agent repeating an empty search.
+  Two paraphrased queries still missed relevant notes.
+- Raw Laya priority missed all 12 labelled harmful cases in the operation
+  pilot. The deterministic harmful gate stayed urgent; Laya remains optional
+  advice and cannot approve memory writes.
+- Added a synthetic one-machine demo command, setup/migration and license
+  guidance, expanded local CI checks, and a manual screen-reader checklist.
+  Local checks passed: 361 backend in a fresh temporary Python environment,
+  18 frontend unit, four browser tests, and production build. A second-machine
+  setup, remote GitHub CI, and hands-on screen-reader run have **not** been
+  verified. A local Python dependency audit passed after upgrading bundled
+  `pip` and `setuptools`.
+
+See the [evaluation protocol](docs/evaluation-protocol.md),
+[local setup](docs/setup-demo.md), and [Day 42-45 progress](docs/progress/day-45-results.md).
+The API remains localhost-only and synthetic; there is no authentication or
+per-user access control. Held-out cases and independent label review remain
+for the final evaluation.
+
 ### Days 38-41 - Browser verification, retrieval, agent, migration and CI
 
 - Four browser tests passed against a disposable local API. Tested keyboard
@@ -327,6 +353,10 @@ RecallTrace protects the memory system with:
 - Day 39: Bounded lexical retrieval, validity metadata, context traces and metrics
 - Day 40: Bounded memory tool loop and human-reviewed save proposals
 - Day 41: SQLite migration, backup/restore and backend CI workflow
+- Day 42: Two-domain synthetic lifecycle and six-operation Laya development evaluation
+- Day 43: Retrieval relevance and empty-search fixes, repeated-summary and scale checks
+- Day 44: Synthetic one-machine demo command, setup and license inventory
+- Day 45: Expanded CI workflow and local backend/frontend/browser checks
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

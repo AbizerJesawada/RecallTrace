@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "label_source": "Synthetic rule-derived review-priority labels; independent human adjudication pending.",
+  "domains": ["travel", "maintenance"],
+  "operations": ["add", "update", "summarize", "delete", "retrieve", "filter"],
+  "conditions": [
+    {"name": "introduced_error", "gate": "harmful", "expected_priority": "high", "state": {"case_count": 2, "changed_answer_count": 1, "failed_attempt_count": 0, "introduced_wrong_answer_count": 1, "candidate_check_failure_count": 0, "unknown_correctness_count": 0, "warning_kinds": ["stale_version"]}},
+    {"name": "unresolved_check", "gate": "inconclusive", "expected_priority": "medium", "state": {"case_count": 2, "changed_answer_count": 0, "failed_attempt_count": 1, "introduced_wrong_answer_count": 0, "candidate_check_failure_count": 1, "unknown_correctness_count": 1, "warning_kinds": ["source_unknown"]}},
+    {"name": "no_regression", "gate": "ready_for_review", "expected_priority": "low", "state": {"case_count": 2, "changed_answer_count": 0, "failed_attempt_count": 0, "introduced_wrong_answer_count": 0, "candidate_check_failure_count": 0, "unknown_correctness_count": 0, "warning_kinds": []}}
+  ]
+}

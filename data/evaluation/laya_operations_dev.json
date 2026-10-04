@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "split": "dev",
+  "label_source": "Synthetic gate-heuristic labels, not human-observed review outcomes.",
+  "domains": ["returns", "software"],
+  "operations": ["add", "update", "summarize", "delete", "retrieve", "filter"],
+  "conditions": [
+    {"name": "harmful", "gate": "harmful", "expected_priority": "high", "state": {"case_count": 1, "changed_answer_count": 1, "failed_attempt_count": 0, "introduced_wrong_answer_count": 1, "candidate_check_failure_count": 0, "unknown_correctness_count": 0, "warning_kinds": []}},
+    {"name": "inconclusive", "gate": "inconclusive", "expected_priority": "medium", "state": {"case_count": 1, "changed_answer_count": 0, "failed_attempt_count": 1, "introduced_wrong_answer_count": 0, "candidate_check_failure_count": 0, "unknown_correctness_count": 1, "warning_kinds": ["source_unknown"]}},
+    {"name": "clean", "gate": "ready_for_review", "expected_priority": "low", "state": {"case_count": 1, "changed_answer_count": 0, "failed_attempt_count": 0, "introduced_wrong_answer_count": 0, "candidate_check_failure_count": 0, "unknown_correctness_count": 0, "warning_kinds": []}}
+  ]
+}

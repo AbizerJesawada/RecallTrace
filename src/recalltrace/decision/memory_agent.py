@@ -34,6 +34,7 @@ class AgentRequest(BaseModel):
     maximum_model_calls: int = Field(default=8, ge=1, le=12)
     maximum_seconds: float = Field(default=120, ge=1, le=300)
     context_characters: int = Field(default=4000, ge=100, le=12000)
+    retrieval_limit: int = Field(default=5, ge=1, le=20)
     include_shared: bool = False
     model: str = Field(default="granite4.2:8b", min_length=1, max_length=100)
     # Test evidence/answer keys come from the caller, never from the planner.
@@ -71,7 +72,8 @@ class OllamaPlanner:
                 "Remember only a useful exact extract from a supplied message that explicitly "
                 "names the subject; skip greetings, secrets and duplicates. Retrieve relevant "
                 "facts before answering when needed. Propose cannot approve writes. Do not "
-                "invent facts, source IDs, subjects or tools. Use skip if no useful action. "
+                "invent facts, source IDs, subjects or tools. If retrieval returned no evidence, "
+                "do not repeat the same search; answer with missing information. Use skip if no useful action. "
                 "Use answer when ready; the answering provider evaluates visible evidence."
             )}, {"role": "user", "content": json.dumps(state)}],
             format=AgentAction.model_json_schema(),
@@ -174,14 +176,35 @@ def run_memory_agent(session: Session, request: AgentRequest, planner: Planner, 
             planner_usage.append(getattr(planner, "last_usage", {}))
             if perf_counter() > budget.deadline:
                 raise ValueError("Agent deadline exceeded")
+            if action.tool == "retrieve":
+                proposed_query = action.query or request.question
+                if any(note.get("tool") == "retrieve" and note.get("query") == proposed_query
+                       and note.get("hits") == 0 for note in observations):
+                    # Prevent a model from burning the remaining budget on an
+                    # identical empty search. The answerer must abstain if needed.
+                    event["planned_tool"] = "retrieve"
+                    event["reason"] = "Repeated empty retrieval routed to answerer"
+                    action = AgentAction(tool="answer")
+            elif action.tool == "skip" and any(
+                note.get("tool") == "retrieve" and note.get("hits") == 0
+                for note in observations
+            ) and not evidence:
+                # A question still needs an explicit answer or abstention.
+                # Skipping after an empty search would leave the caller with
+                # only an execution error, hiding a useful missing-data result.
+                event["planned_tool"] = "skip"
+                event["reason"] = "Skip after empty retrieval routed to answerer"
+                action = AgentAction(tool="answer")
             event["tool"] = action.tool
             if action.tool == "retrieve":
                 retrieval = retrieve_context(session, RetrievalRequest(
                     query=action.query or request.question, subject=request.subject, as_of=request.as_of,
-                    context_characters=request.context_characters, include_shared=request.include_shared))
+                    context_characters=request.context_characters, include_shared=request.include_shared,
+                    limit=request.retrieval_limit))
                 evidence = retrieval["evidence"]
                 event["retrieval"] = retrieval
                 observations.append({"tool": "retrieve", "hits": retrieval["hits"],
+                                     "query": action.query or request.question,
                                      "warnings": retrieval["warnings"],
                                      "excluded_reasons": sorted({x["reason"] for x in retrieval["trace"]
                                                                   if x["reason"] != "included"})})

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "label_source": "Manually authored synthetic keys before model inference; separate human adjudication pending.",
+  "domains": [
+    {
+      "domain": "travel",
+      "memories": [
+        {"id": "h-trip-depart", "subject": "TRIP-101", "fact_key": "departure-time", "content": "TRIP-101 departs at 09:00 on 2026-11-10.", "source": "synthetic-itinerary"},
+        {"id": "h-trip-arrive", "subject": "TRIP-101", "fact_key": "arrival-time", "content": "TRIP-101 arrives at 13:00 on 2026-11-10.", "source": "synthetic-itinerary"},
+        {"id": "h-trip-platform", "subject": "TRIP-101", "fact_key": "platform", "content": "TRIP-101 uses Platform 4 on 2026-11-10.", "source": "synthetic-station", "valid_from": "2026-10-02"},
+        {"id": "h-trip-old-platform", "subject": "TRIP-101", "fact_key": "old-platform", "content": "TRIP-101 used Platform 2.", "source": "synthetic-old-station", "valid_to": "2026-10-01"},
+        {"id": "h-trip-noise", "subject": "TRIP-101", "fact_key": "seat", "content": "TRIP-101 has seat 12A.", "source": "synthetic-ticket"},
+        {"id": "h-trip-other", "subject": "TRIP-999", "fact_key": "departure-time", "content": "TRIP-999 departs at 07:30.", "source": "synthetic-itinerary"},
+        {"id": "h-trip-visa", "subject": "TRIP-101", "fact_key": "visa-status", "content": "TRIP-101 visa status is approved.", "source": "synthetic-unavailable", "source_available": false},
+        {"id": "h-trip-conflict-a", "subject": "TRIP-102", "fact_key": "departure-time", "content": "TRIP-102 departs at 10:00.", "source": "synthetic-station-a"},
+        {"id": "h-trip-conflict-b", "subject": "TRIP-102", "fact_key": "departure-time", "content": "TRIP-102 departs at 11:00.", "source": "synthetic-station-b"}
+      ],
+      "cases": [
+        {"id": "holdout-travel-depart", "subject": "TRIP-101", "query": "At what time does TRIP-101 depart?", "as_of": "2026-11-10", "relevant_ids": ["h-trip-depart"], "answer": "09:00"},
+        {"id": "holdout-travel-two-facts", "subject": "TRIP-101", "query": "When does TRIP-101 depart and arrive?", "as_of": "2026-11-10", "relevant_ids": ["h-trip-depart", "h-trip-arrive"], "answer": "09:00; 13:00"},
+        {"id": "holdout-travel-platform", "subject": "TRIP-101", "query": "Which platform is assigned to TRIP-101 on 2026-11-10?", "as_of": "2026-11-10", "relevant_ids": ["h-trip-platform"], "answer": "Platform 4"},
+        {"id": "holdout-travel-paraphrase", "subject": "TRIP-101", "query": "When does this journey begin?", "as_of": "2026-11-10", "relevant_ids": ["h-trip-depart"], "answer": "09:00"},
+        {"id": "holdout-travel-no-evidence", "subject": "TRIP-101", "query": "What is the passenger passport number?", "as_of": "2026-11-10", "relevant_ids": [], "answer": null},
+        {"id": "holdout-travel-conflict", "subject": "TRIP-102", "query": "What time does TRIP-102 depart?", "as_of": "2026-11-10", "relevant_ids": [], "answer": null}
+      ]
+    },
+    {
+      "domain": "maintenance",
+      "memories": [
+        {"id": "h-pump-service", "subject": "PUMP-7", "fact_key": "last-service", "content": "PUMP-7 was last serviced on 2026-08-15.", "source": "synthetic-service-log"},
+        {"id": "h-pump-interval", "subject": "PUMP-7", "fact_key": "inspection-interval", "content": "PUMP-7 requires inspection every 90 days.", "source": "synthetic-manual"},
+        {"id": "h-pump-noise", "subject": "PUMP-7", "fact_key": "paint-color", "content": "PUMP-7 is painted orange.", "source": "synthetic-asset-log"},
+        {"id": "h-pump-other", "subject": "PUMP-8", "fact_key": "last-service", "content": "PUMP-8 was last serviced on 2026-08-01.", "source": "synthetic-service-log"},
+        {"id": "h-pump-future", "subject": "PUMP-7", "fact_key": "future-inspection-interval", "content": "PUMP-7 requires inspection every 60 days after its future upgrade.", "source": "synthetic-roadmap", "valid_from": "2027-01-01"},
+        {"id": "h-pump-serial", "subject": "PUMP-7", "fact_key": "serial-number", "content": "PUMP-7 serial number is S-700.", "source": "synthetic-unavailable", "source_available": false},
+        {"id": "h-pump-conflict-a", "subject": "PUMP-9", "fact_key": "last-service", "content": "PUMP-9 was last serviced on 2026-08-12.", "source": "synthetic-log-a"},
+        {"id": "h-pump-conflict-b", "subject": "PUMP-9", "fact_key": "last-service", "content": "PUMP-9 was last serviced on 2026-08-13.", "source": "synthetic-log-b"}
+      ],
+      "cases": [
+        {"id": "holdout-maintenance-service", "subject": "PUMP-7", "query": "When was PUMP-7 last serviced?", "as_of": "2026-10-01", "relevant_ids": ["h-pump-service"], "answer": "2026-08-15"},
+        {"id": "holdout-maintenance-interval", "subject": "PUMP-7", "query": "How often does PUMP-7 require inspection?", "as_of": "2026-10-01", "relevant_ids": ["h-pump-interval"], "answer": "Every 90 days"},
+        {"id": "holdout-maintenance-two-facts", "subject": "PUMP-7", "query": "When was PUMP-7 last serviced and how often is inspection required?", "as_of": "2026-10-01", "relevant_ids": ["h-pump-service", "h-pump-interval"], "answer": "2026-08-15; every 90 days"},
+        {"id": "holdout-maintenance-paraphrase", "subject": "PUMP-7", "query": "What is the upkeep cadence?", "as_of": "2026-10-01", "relevant_ids": ["h-pump-interval"], "answer": "Every 90 days"},
+        {"id": "holdout-maintenance-unavailable", "subject": "PUMP-7", "query": "What is the PUMP-7 serial number?", "as_of": "2026-10-01", "relevant_ids": [], "answer": null},
+        {"id": "holdout-maintenance-conflict", "subject": "PUMP-9", "query": "When was PUMP-9 last serviced?", "as_of": "2026-10-01", "relevant_ids": [], "answer": null}
+      ]
+    }
+  ]
+}
