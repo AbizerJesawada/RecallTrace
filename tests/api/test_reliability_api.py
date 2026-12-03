@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 import recalltrace.main as main_module
@@ -10,7 +11,10 @@ from recalltrace.reliability.storage import (
 from recalltrace.reliability.audit import ReliabilityAuditLog
 
 
-client = TestClient(app)
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 def raise_storage_error(*args, **kwargs):
@@ -22,6 +26,7 @@ def raise_storage_error(*args, **kwargs):
 
 
 def test_database_failure_creates_audit_event(
+    client: TestClient,
     monkeypatch,
     tmp_path,
 ) -> None:
@@ -73,6 +78,7 @@ def test_database_failure_creates_audit_event(
 
 
 def test_api_still_responds_when_audit_file_cannot_be_written(
+    client: TestClient,
     monkeypatch,
     tmp_path,
 ) -> None:

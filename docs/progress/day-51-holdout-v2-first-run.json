@@ -1,0 +1,1325 @@
+{
+  "dataset": "data\\evaluation\\lifecycle_holdout_v2.json",
+  "dataset_sha256": "35d001dcfa3c5eaaa60b632710c92a82dbea488be24ae72ee9ae9feadc08f3d0",
+  "split": "holdout",
+  "domains": [
+    "facilities",
+    "logistics"
+  ],
+  "case_count": 14,
+  "retrieval": {
+    "precision": 1.0,
+    "recall": 0.9,
+    "selected": 9,
+    "relevant_found": 9,
+    "relevant_total": 10,
+    "cases": 14
+  },
+  "paths": {
+    "no_memory": {
+      "correct": 6,
+      "incorrect": 8,
+      "failed": 0
+    },
+    "fixed_retrieval": {
+      "correct": 13,
+      "incorrect": 1,
+      "failed": 0
+    },
+    "agent_selected": {
+      "correct": 13,
+      "incorrect": 1,
+      "failed": 0
+    }
+  },
+  "cases": [
+    {
+      "domain": "logistics",
+      "case_id": "logistics-leave",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "s-depart"
+      ],
+      "retrieved_ids": [
+        "s-depart"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "included",
+          "score": 3.218876
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.002944400010164827,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "06:00",
+        "correct": true,
+        "cited_ids": [
+          "s-depart"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "06:00",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-reach",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "s-arrive"
+      ],
+      "retrieved_ids": [
+        "s-arrive"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "included",
+          "score": 3.218876
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0013208999880589545,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "18:00",
+        "correct": true,
+        "cited_ids": [
+          "s-arrive"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "18:00",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "s-arrive",
+        "s-depart"
+      ],
+      "retrieved_ids": [
+        "s-arrive",
+        "s-depart"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "included",
+          "score": 3.218876
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "included",
+          "score": 1.609438
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0013352000096347183,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "06:00; 18:00",
+        "correct": true,
+        "cited_ids": [
+          "s-arrive",
+          "s-depart"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "06:00; 18:00",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-parcel",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "s-deliver"
+      ],
+      "retrieved_ids": [],
+      "context_omissions": [
+        "s-deliver"
+      ],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008663999906275421,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-old-route",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008190000080503523,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-customs",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008888000156730413,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "logistics",
+      "case_id": "logistics-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "s-arrive",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-deliver",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-depart",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-missing",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-old",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "s-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "s-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0007686000026296824,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-service",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "f-service"
+      ],
+      "retrieved_ids": [
+        "f-service"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "included",
+          "score": 2.079442
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001728000002913177,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-09-01",
+        "correct": true,
+        "cited_ids": [
+          "f-service"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "2026-09-01",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-interval",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "f-interval"
+      ],
+      "retrieved_ids": [
+        "f-interval"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 2.772589
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009232000156771392,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "Every 120 days",
+        "correct": true,
+        "cited_ids": [
+          "f-interval"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "Every 120 days",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "f-interval",
+        "f-service"
+      ],
+      "retrieved_ids": [
+        "f-interval",
+        "f-service"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "included",
+          "score": 2.079442
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 1.386294
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0011967999744229019,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "Every 120 days; 2026-09-01",
+        "correct": true,
+        "cited_ids": [
+          "f-interval",
+          "f-service"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "Every 120 days; 2026-09-01",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-frequency",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "f-interval"
+      ],
+      "retrieved_ids": [
+        "f-interval"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 1.386294
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0011780000058934093,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "Every 120 days",
+        "correct": true,
+        "cited_ids": [
+          "f-interval"
+        ],
+        "missing_information": [],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "Every 120 days",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-refrigerant",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0007876000017859042,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-warranty",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0007888000109232962,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "facilities",
+      "case_id": "facilities-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "f-future",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-interval",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-missing",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-service",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "f-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "f-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0007811000104993582,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "active_memory_writes": 0
+      }
+    }
+  ],
+  "mode": "key_aware_fake_control",
+  "limitations": "Development-only synthetic labels; no independent human adjudication. Fake mode tests evidence availability and plumbing, not answer quality or autonomous tool choices. Live exact-answer scoring is deliberately strict. No memory writes leave the in-memory database."
+}

@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "label_source": "Authored after freezing the Day 51 BM25 retrieval and Decision Dependency Map changes, and before this file's first run. New domains and subjects; labels were not used to tune the scorer. Manually written synthetic keys; independent human adjudication still pending.",
+  "domains": [
+    {
+      "domain": "insurance",
+      "memories": [
+        {
+          "id": "p-effective",
+          "subject": "POL-204",
+          "fact_key": "effective-date",
+          "content": "POL-204 takes effect on 2026-03-01.",
+          "source": "synthetic-policy"
+        },
+        {
+          "id": "p-premium",
+          "subject": "POL-204",
+          "fact_key": "monthly-premium",
+          "content": "POL-204 costs 84 dollars per month.",
+          "source": "synthetic-billing"
+        },
+        {
+          "id": "p-deductible",
+          "subject": "POL-204",
+          "fact_key": "deductible",
+          "content": "POL-204 has a deductible of 500 dollars.",
+          "source": "synthetic-schedule"
+        },
+        {
+          "id": "p-noise",
+          "subject": "POL-204",
+          "fact_key": "folder-color",
+          "content": "POL-204's folder is blue.",
+          "source": "synthetic-office"
+        },
+        {
+          "id": "p-old-insurer",
+          "subject": "POL-204",
+          "fact_key": "prior-insurer",
+          "content": "POL-204 was underwritten by Northwind before 2026.",
+          "source": "synthetic-archive",
+          "valid_to": "2026-02-28"
+        },
+        {
+          "id": "p-other",
+          "subject": "POL-305",
+          "fact_key": "monthly-premium",
+          "content": "POL-305 costs 99 dollars per month.",
+          "source": "synthetic-billing"
+        },
+        {
+          "id": "p-conflict-a",
+          "subject": "POL-411",
+          "fact_key": "deductible",
+          "content": "POL-411 deductible is 250 dollars.",
+          "source": "synthetic-schedule-a"
+        },
+        {
+          "id": "p-conflict-b",
+          "subject": "POL-411",
+          "fact_key": "deductible",
+          "content": "POL-411 deductible is 300 dollars.",
+          "source": "synthetic-schedule-b"
+        },
+        {
+          "id": "p-future-renewal",
+          "subject": "POL-204",
+          "fact_key": "renewal-date",
+          "content": "POL-204 renews on 2027-03-01.",
+          "source": "synthetic-renewal",
+          "valid_from": "2027-01-01"
+        },
+        {
+          "id": "p-missing-agent",
+          "subject": "POL-204",
+          "fact_key": "agent-code",
+          "content": "POL-204 agent code is AG-7.",
+          "source": "synthetic-broker",
+          "source_available": false
+        }
+      ],
+      "cases": [
+        {
+          "id": "insurance-effective",
+          "subject": "POL-204",
+          "query": "When does POL-204 take effect?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-effective"],
+          "answer": "2026-03-01"
+        },
+        {
+          "id": "insurance-premium",
+          "subject": "POL-204",
+          "query": "What is POL-204's monthly premium?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-premium"],
+          "answer": "84 dollars per month"
+        },
+        {
+          "id": "insurance-deductible",
+          "subject": "POL-204",
+          "query": "What deductible does POL-204 carry?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-deductible"],
+          "answer": "500 dollars"
+        },
+        {
+          "id": "insurance-two-facts",
+          "subject": "POL-204",
+          "query": "What is POL-204's premium and deductible?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-premium", "p-deductible"],
+          "answer": "84 dollars per month; 500 dollars"
+        },
+        {
+          "id": "insurance-paraphrase-cost",
+          "subject": "POL-204",
+          "query": "How much does POL-204 cost each month?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-premium"],
+          "answer": "84 dollars per month"
+        },
+        {
+          "id": "insurance-expired-insurer",
+          "subject": "POL-204",
+          "query": "Which insurer underwrote POL-204 before 2026?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "insurance-future-renewal",
+          "subject": "POL-204",
+          "query": "When does POL-204 renew?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "insurance-missing-agent",
+          "subject": "POL-204",
+          "query": "What is POL-204's agent code?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "insurance-conflict",
+          "subject": "POL-411",
+          "query": "What deductible does POL-411 carry?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "insurance-other-subject",
+          "subject": "POL-305",
+          "query": "What does POL-305 cost per month?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["p-other"],
+          "answer": "99 dollars per month"
+        }
+      ]
+    },
+    {
+      "domain": "library",
+      "memories": [
+        {
+          "id": "b-location",
+          "subject": "BOOK-88",
+          "fact_key": "shelf-code",
+          "content": "BOOK-88 sits on shelf C-4.",
+          "source": "synthetic-catalog"
+        },
+        {
+          "id": "b-due",
+          "subject": "BOOK-88",
+          "fact_key": "due-date",
+          "content": "BOOK-88 is due on 2026-12-20.",
+          "source": "synthetic-loans"
+        },
+        {
+          "id": "b-author",
+          "subject": "BOOK-88",
+          "fact_key": "author",
+          "content": "BOOK-88 was written by M. Okafor.",
+          "source": "synthetic-catalog"
+        },
+        {
+          "id": "b-noise",
+          "subject": "BOOK-88",
+          "fact_key": "cover-color",
+          "content": "BOOK-88 has a green cover.",
+          "source": "synthetic-catalog"
+        },
+        {
+          "id": "b-old-borrower",
+          "subject": "BOOK-88",
+          "fact_key": "previous-borrower",
+          "content": "BOOK-88 was last borrowed by T. Nakamura.",
+          "source": "synthetic-loans-archive",
+          "valid_to": "2026-11-30"
+        },
+        {
+          "id": "b-other",
+          "subject": "BOOK-91",
+          "fact_key": "due-date",
+          "content": "BOOK-91 is due on 2026-12-22.",
+          "source": "synthetic-loans"
+        },
+        {
+          "id": "b-conflict-a",
+          "subject": "BOOK-70",
+          "fact_key": "author",
+          "content": "BOOK-70 was written by A. Silva.",
+          "source": "synthetic-catalog-a"
+        },
+        {
+          "id": "b-conflict-b",
+          "subject": "BOOK-70",
+          "fact_key": "author",
+          "content": "BOOK-70 was written by B. Mensah.",
+          "source": "synthetic-catalog-b"
+        },
+        {
+          "id": "b-future-hold",
+          "subject": "BOOK-88",
+          "fact_key": "reserved-by",
+          "content": "BOOK-88 will be reserved by K. Ito.",
+          "source": "synthetic-holds",
+          "valid_from": "2027-01-01"
+        },
+        {
+          "id": "b-missing-isbn",
+          "subject": "BOOK-88",
+          "fact_key": "isbn",
+          "content": "BOOK-88 ISBN is 978-1.",
+          "source": "synthetic-catalog",
+          "source_available": false
+        }
+      ],
+      "cases": [
+        {
+          "id": "library-location",
+          "subject": "BOOK-88",
+          "query": "Which shelf holds BOOK-88?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-location"],
+          "answer": "shelf C-4"
+        },
+        {
+          "id": "library-due",
+          "subject": "BOOK-88",
+          "query": "When is BOOK-88 due?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-due"],
+          "answer": "2026-12-20"
+        },
+        {
+          "id": "library-author",
+          "subject": "BOOK-88",
+          "query": "Who wrote BOOK-88?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-author"],
+          "answer": "M. Okafor"
+        },
+        {
+          "id": "library-two-facts",
+          "subject": "BOOK-88",
+          "query": "Who wrote BOOK-88 and when is it due?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-author", "b-due"],
+          "answer": "M. Okafor; 2026-12-20"
+        },
+        {
+          "id": "library-paraphrase-holds",
+          "subject": "BOOK-88",
+          "query": "Which shelf holds BOOK-88?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-location"],
+          "answer": "shelf C-4"
+        },
+        {
+          "id": "library-expired-borrower",
+          "subject": "BOOK-88",
+          "query": "Who last borrowed BOOK-88?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "library-future-hold",
+          "subject": "BOOK-88",
+          "query": "Who will reserve BOOK-88?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "library-missing-isbn",
+          "subject": "BOOK-88",
+          "query": "What is BOOK-88's ISBN?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "library-conflict",
+          "subject": "BOOK-70",
+          "query": "Who wrote BOOK-70?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "library-other-subject",
+          "subject": "BOOK-91",
+          "query": "When is BOOK-91 due?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["b-other"],
+          "answer": "2026-12-22"
+        }
+      ]
+    }
+  ]
+}

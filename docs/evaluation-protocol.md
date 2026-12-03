@@ -91,5 +91,22 @@ release if it is clearly marked optional and unvalidated.
   assigned urgent review to harmful cases. This does not show that Laya adds
   value; its warnings included invalid checkpoint temperatures.
 
+- Day 51 superseded the raw-overlap scorer with a documented normalization
+  layer (light stemmer, small synonym lexicon, generic-term guard). Development
+  retrieval rose to P 0.643/R 1.000 and the inspected old holdout to
+  P 0.833/R 1.000. A fresh sealed v2 holdout first ran at P 1.000/R 0.900,
+  exposed a real synonym bug (`ship` in the `deliver` group), and scored
+  P 1.000/R 1.000 after the fix; that post-fix run is not blind. See
+  [Day 51 results](progress/day-51-results.md).
+
+- Day 53 replaced the ad-hoc IDF sum with BM25 and added match explanations
+  plus the Decision Dependency Map. It also authored two new holdouts. The v3
+  first run (P 0.733/R 0.786, 17/20) exposed a possessive-token defect and a
+  `wrote`/`written` gap; the post-fix run (P 0.933/R 1.000, 20/20) is not
+  blind. The fresh v4 first run scored **P 0.722/R 1.000, 19/19 correct**.
+  Both new sets are small and authored by the same person who knew the prior
+  failures, so they are blind on labels but not on the class of known mistakes.
+  See [Day 53 results](progress/day-53-results.md).
+
 The reported latency depends on this machine, local model warm state, and
 synthetic case sizes. No confidence interval or scalability SLO is claimed.

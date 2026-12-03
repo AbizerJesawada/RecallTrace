@@ -2,6 +2,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
+import os
 from pathlib import Path
 from threading import RLock
 from uuid import uuid4
@@ -104,7 +105,11 @@ class ReliabilityAuditLog:
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+AUDIT_PATH = Path(
+    os.getenv(
+        "RECALLTRACE_AUDIT_PATH",
+        str(PROJECT_ROOT / "data" / "reliability-audit.jsonl"),
+    )
+).expanduser()
 
-reliability_audit_log = ReliabilityAuditLog(
-    PROJECT_ROOT / "data" / "reliability-audit.jsonl"
-)
+reliability_audit_log = ReliabilityAuditLog(AUDIT_PATH)

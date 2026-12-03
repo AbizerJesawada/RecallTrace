@@ -85,3 +85,54 @@ jobs:
         run: |
           npm ci
           npm audit --omit=dev --audit-level=high
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production image
+        run: docker build --tag recalltrace:ci .
+      - name: Fail closed when production controls are missing
+        run: |
+          if timeout 60s docker run --rm recalltrace:ci recalltrace-preflight; then
+            echo "unconfigured production image passed preflight; expected failure" >&2
+            exit 1
+          fi
+      - name: Start a configured production container
+        run: |
+          DIGEST=$(python3 -c "from hashlib import sha256; print(sha256(b'ci-secret').hexdigest())")
+          KEYS="{\"sha256:$DIGEST\":{\"principal\":\"ci\",\"actions\":[\"admin\"]}}"
+          # Host networking keeps the client address deterministic (127.0.0.1),
+          # so the trusted-proxy path is exercised instead of the legacy
+          # trust-any fallback.
+          docker run -d --name recalltrace-ci --network host \
+            -e RECALLTRACE_API_KEYS="$KEYS" \
+            -e RECALLTRACE_REQUIRE_HTTPS=true \
+            -e RECALLTRACE_TRUST_PROXY=true \
+            -e RECALLTRACE_TRUSTED_PROXIES=127.0.0.1/32 \
+            -e RECALLTRACE_HSTS_SECONDS=31536000 \
+            -e RECALLTRACE_ALLOWED_HOSTS=127.0.0.1,localhost \
+            -e RECALLTRACE_RATE_LIMIT=600 \
+            -e RECALLTRACE_RATE_LIMIT_BACKEND=sqlite \
+            -e RECALLTRACE_BUILD_SHA="$GITHUB_SHA" \
+            recalltrace:ci
+      - name: Verify liveness, build metadata, and security gates
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health/live >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/health/version
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/scenarios)" = "426"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/scenarios)" = "401"
+          curl -fsS -H 'Authorization: Bearer ci-secret' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/scenarios >/dev/null
+          curl -fsS -H 'Authorization: Bearer ci-secret' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/memories >/dev/null
+      - name: Show container logs
+        if: always()
+        run: docker logs recalltrace-ci || true
+      - name: Remove the container
+        if: always()
+        run: docker rm -f recalltrace-ci || true

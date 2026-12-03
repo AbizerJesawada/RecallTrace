@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "label_source": "Authored after the Day 51 retrieval normalization and before this file's first run. Labels were not used to tune the scorer. Manually written synthetic keys; separate human adjudication pending.",
+  "domains": [
+    {
+      "domain": "logistics",
+      "memories": [
+        {"id": "s-depart", "subject": "SHIP-55", "fact_key": "departure-time", "content": "SHIP-55 departs the depot at 06:00.", "source": "synthetic-depot"},
+        {"id": "s-arrive", "subject": "SHIP-55", "fact_key": "arrival-time", "content": "SHIP-55 arrives at the port at 18:00.", "source": "synthetic-port"},
+        {"id": "s-deliver", "subject": "SHIP-55", "fact_key": "delivery-date", "content": "SHIP-55 delivers to Store 12 on 2026-12-02.", "source": "synthetic-store"},
+        {"id": "s-noise", "subject": "SHIP-55", "fact_key": "color", "content": "SHIP-55 is painted white.", "source": "synthetic-asset"},
+        {"id": "s-old", "subject": "SHIP-55", "fact_key": "old-route", "content": "SHIP-55 used Route 9.", "source": "synthetic-old-route", "valid_to": "2026-11-30"},
+        {"id": "s-other", "subject": "SHIP-99", "fact_key": "departure-time", "content": "SHIP-99 departs at 07:00.", "source": "synthetic-depot"},
+        {"id": "s-conflict-a", "subject": "SHIP-77", "fact_key": "delivery-date", "content": "SHIP-77 delivers on 2026-12-03.", "source": "synthetic-store-a"},
+        {"id": "s-conflict-b", "subject": "SHIP-77", "fact_key": "delivery-date", "content": "SHIP-77 delivers on 2026-12-04.", "source": "synthetic-store-b"},
+        {"id": "s-missing", "subject": "SHIP-55", "fact_key": "customs-code", "content": "SHIP-55 customs code is C-9.", "source": "synthetic-customs", "source_available": false}
+      ],
+      "cases": [
+        {"id": "logistics-leave", "subject": "SHIP-55", "query": "When does SHIP-55 leave the depot?", "as_of": "2026-12-15", "relevant_ids": ["s-depart"], "answer": "06:00"},
+        {"id": "logistics-reach", "subject": "SHIP-55", "query": "When does SHIP-55 reach the port?", "as_of": "2026-12-15", "relevant_ids": ["s-arrive"], "answer": "18:00"},
+        {"id": "logistics-two-facts", "subject": "SHIP-55", "query": "When does SHIP-55 begin its journey and arrive at the port?", "as_of": "2026-12-15", "relevant_ids": ["s-depart", "s-arrive"], "answer": "06:00; 18:00"},
+        {"id": "logistics-parcel", "subject": "SHIP-55", "query": "When is SHIP-55's parcel delivered?", "as_of": "2026-12-15", "relevant_ids": ["s-deliver"], "answer": "2026-12-02"},
+        {"id": "logistics-old-route", "subject": "SHIP-55", "query": "What was SHIP-55's old route?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null},
+        {"id": "logistics-customs", "subject": "SHIP-55", "query": "What is SHIP-55's customs code?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null},
+        {"id": "logistics-conflict", "subject": "SHIP-77", "query": "When does SHIP-77 deliver?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null}
+      ]
+    },
+    {
+      "domain": "facilities",
+      "memories": [
+        {"id": "f-service", "subject": "HVAC-3", "fact_key": "last-service", "content": "HVAC-3 was serviced on 2026-09-01.", "source": "synthetic-service-log"},
+        {"id": "f-interval", "subject": "HVAC-3", "fact_key": "inspection-interval", "content": "HVAC-3 requires inspection every 120 days.", "source": "synthetic-manual"},
+        {"id": "f-noise", "subject": "HVAC-3", "fact_key": "location", "content": "HVAC-3 is installed on the roof.", "source": "synthetic-asset-log"},
+        {"id": "f-other", "subject": "HVAC-8", "fact_key": "last-service", "content": "HVAC-8 was serviced on 2026-09-02.", "source": "synthetic-service-log"},
+        {"id": "f-future", "subject": "HVAC-3", "fact_key": "future-refrigerant", "content": "HVAC-3 will use refrigerant R-32 after its upgrade.", "source": "synthetic-roadmap", "valid_from": "2027-01-01"},
+        {"id": "f-conflict-a", "subject": "HVAC-9", "fact_key": "last-service", "content": "HVAC-9 was serviced on 2026-08-01.", "source": "synthetic-log-a"},
+        {"id": "f-conflict-b", "subject": "HVAC-9", "fact_key": "last-service", "content": "HVAC-9 was serviced on 2026-08-02.", "source": "synthetic-log-b"},
+        {"id": "f-missing", "subject": "HVAC-3", "fact_key": "warranty-id", "content": "HVAC-3 warranty ID is W-3.", "source": "synthetic-warranty", "source_available": false}
+      ],
+      "cases": [
+        {"id": "facilities-service", "subject": "HVAC-3", "query": "When was HVAC-3 last serviced?", "as_of": "2026-12-15", "relevant_ids": ["f-service"], "answer": "2026-09-01"},
+        {"id": "facilities-interval", "subject": "HVAC-3", "query": "How often does HVAC-3 need inspection?", "as_of": "2026-12-15", "relevant_ids": ["f-interval"], "answer": "Every 120 days"},
+        {"id": "facilities-two-facts", "subject": "HVAC-3", "query": "What is the upkeep cadence for HVAC-3 and when was it last serviced?", "as_of": "2026-12-15", "relevant_ids": ["f-interval", "f-service"], "answer": "Every 120 days; 2026-09-01"},
+        {"id": "facilities-frequency", "subject": "HVAC-3", "query": "What is HVAC-3's inspection frequency?", "as_of": "2026-12-15", "relevant_ids": ["f-interval"], "answer": "Every 120 days"},
+        {"id": "facilities-refrigerant", "subject": "HVAC-3", "query": "Which refrigerant will HVAC-3 use after the upgrade?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null},
+        {"id": "facilities-warranty", "subject": "HVAC-3", "query": "What is HVAC-3's warranty ID?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null},
+        {"id": "facilities-conflict", "subject": "HVAC-9", "query": "When was HVAC-9 serviced?", "as_of": "2026-12-15", "relevant_ids": [], "answer": null}
+      ]
+    }
+  ]
+}

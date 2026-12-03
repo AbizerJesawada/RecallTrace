@@ -3,7 +3,6 @@
 from collections import Counter, defaultdict
 from datetime import date
 from math import log
-import re
 from time import perf_counter
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -11,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from recalltrace.memory.metadata import read_metadata
+from recalltrace.memory.normalization import is_generic, normalize_terms
 from recalltrace.memory.table import MemoryVersionRow
 
 
@@ -26,9 +26,9 @@ class RetrievalRequest(BaseModel):
 
 
 def tokens(value: str) -> set[str]:
-    return {word for word in re.findall(r"[\w]+", value.casefold())
-            if word not in {"the", "a", "an", "is", "was", "on", "of", "and", "to", "for",
-                            "what", "when", "which", "does", "did", "who", "where", "how", "can"}}
+    """Backward-compatible alias for the deterministic normalizer."""
+
+    return normalize_terms(value)
 
 
 def current_rows(session: Session, limit: int) -> list[MemoryVersionRow]:
@@ -79,24 +79,54 @@ def retrieve_context(session: Session, request: RetrievalRequest) -> dict:
     conflicts = {row.memory_id for group in groups.values()
                  if len({" ".join(row.content.casefold().split()) for row in group}) > 1
                  for row in group}
-    docs = {row.memory_id: tokens(row.content + " " + (meta.fact_key or "")) for row, meta in eligible}
-    frequencies = Counter(word for words in docs.values() for word in words)
+    content_terms = {row.memory_id: normalize_terms(row.content) for row, _ in eligible}
+    key_terms = {row.memory_id: normalize_terms(meta.fact_key or "") for row, meta in eligible}
+    document_frequency = Counter(term for words in content_terms.values() for term in words)
+    corpus_size = len(content_terms)
+    average_length = (
+        sum(len(words) for words in content_terms.values()) / corpus_size
+        if corpus_size else 0.0
+    )
     # A repeated subject ID is a scope filter, not evidence of topical relevance.
     # Without removing it, every note for that subject appears to match.
-    query = tokens(request.query) - tokens(request.subject)
+    query = normalize_terms(request.query) - normalize_terms(request.subject)
+
+    def inverse_document_frequency(term: str) -> float:
+        df = document_frequency.get(term, 0)
+        return log(1 + (corpus_size - df + 0.5) / (df + 0.5))
+
+    def bm25(term: str, document_length: int) -> float:
+        # Normalized terms are a set, so term frequency is binary. On short notes
+        # length normalisation is the useful part. k1/b are the standard defaults.
+        if average_length <= 0:
+            return 0.0
+        k1, b = 1.5, 0.75
+        denominator = 1.0 + k1 * (1.0 - b + b * document_length / average_length)
+        return inverse_document_frequency(term) * (k1 + 1.0) / denominator
+
     ranked = []
     for row, metadata in eligible:
-        matched = query & docs[row.memory_id]
-        score = sum(log(1 + len(docs) / frequencies[word]) for word in matched)
+        content_matches = query & content_terms[row.memory_id]
+        key_matches = (query - content_matches) & key_terms[row.memory_id]
+        # A note must match at least one term that actually identifies the fact.
+        # Matching only "day" or "version" is too weak, but a structured fact
+        # key such as "delivery-date" is a legitimate signal.
+        specific_matches = {term for term in content_matches | key_matches if not is_generic(term)}
         if row.memory_id in conflicts:
             trace.append({"memory_id": row.memory_id, "version": row.version, "reason": "conflicting_fact"})
-        elif not matched:
-            trace.append({"memory_id": row.memory_id, "version": row.version, "reason": "no_lexical_match"})
+        elif not specific_matches:
+            trace.append({"memory_id": row.memory_id, "version": row.version,
+                          "reason": "no_lexical_match" if not content_matches and not key_matches
+                          else "generic_only_match"})
         else:
-            ranked.append((score, row, metadata))
+            length = len(content_terms[row.memory_id])
+            score = sum(bm25(term, length) for term in content_matches)
+            # A fact-key-only match is a weaker, structured signal.
+            score += 0.5 * sum(bm25(term, length) for term in key_matches)
+            ranked.append((score, row, metadata, sorted(content_matches), sorted(key_matches)))
     ranked.sort(key=lambda value: (-value[0], value[1].memory_id))
     evidence, used, seen = [], 0, set()
-    for score, row, metadata in ranked:
+    for score, row, metadata, content_matches, key_matches in ranked:
         signature = " ".join(row.content.casefold().split())
         line = f"- [{row.memory_id}] {row.content}\n"
         reason = "included"
@@ -111,13 +141,15 @@ def retrieve_context(session: Session, request: RetrievalRequest) -> dict:
             used += len(line)
             evidence.append({"evidence_id": row.memory_id, "content": row.content,
                              "kind": "memory", "subject": metadata.subject,
-                             "source_id": row.source, "version": row.version})
+                             "source_id": row.source, "version": row.version,
+                             "fact_key": metadata.fact_key})
         trace.append({"memory_id": row.memory_id, "version": row.version,
-                      "reason": reason, "score": round(score, 6)})
+                      "reason": reason, "score": round(score, 6),
+                      "content_terms": content_matches, "fact_key_terms": key_matches})
     return {"evidence": evidence, "trace": trace, "warnings": warnings,
             "context_characters": used, "scanned": len(rows), "hits": len(evidence),
             "elapsed_seconds": perf_counter() - started,
-            "ranking": "lexical_idf_overlap_v1", "source_authenticity_verified": False}
+            "ranking": "lexical_bm25_v3_normalized", "source_authenticity_verified": False}
 
 
 def labelled_retrieval_scores(runs: list[tuple[dict, set[str]]]) -> dict:

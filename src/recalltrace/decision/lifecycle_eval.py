@@ -11,6 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from recalltrace.database import Base
+from recalltrace.decision.dependency import DependencyMap, analyze_dependencies, summarize_dependencies
 from recalltrace.decision.memory_agent import AgentAction, AgentRequest, OllamaPlanner, run_memory_agent
 from recalltrace.decision.ollama_task_provider import OllamaTaskProvider
 from recalltrace.decision.task_models import TaskEvidence, TaskRequest, TaskResult, TaskStatus
@@ -131,6 +132,25 @@ def _score(result: TaskResult | None, case: CaseFixture) -> bool | None:
             result.answer.strip().casefold().rstrip(".") == case.answer.strip().casefold().rstrip("."))
 
 
+def _token_total(entries) -> int | None:
+    """Sum prompt/completion tokens when a provider reported them."""
+
+    values = []
+    for entry in entries if isinstance(entries, list) else [entries]:
+        if not isinstance(entry, dict):
+            continue
+        for key in ("prompt_tokens", "completion_tokens"):
+            value = entry.get(key)
+            if isinstance(value, int):
+                values.append(value)
+    return sum(values) if values else None
+
+
+def _sum_optional(values) -> float | int | None:
+    present = [value for value in values if isinstance(value, (int, float))]
+    return sum(present) if present else None
+
+
 def _attempt(provider, case: CaseFixture, evidence: tuple[TaskEvidence, ...]) -> dict:
     started = perf_counter()
     try:
@@ -138,10 +158,11 @@ def _attempt(provider, case: CaseFixture, evidence: tuple[TaskEvidence, ...]) ->
         return {"status": answer.status.value, "answer": answer.answer,
                 "correct": _score(answer, case), "cited_ids": list(answer.used_evidence_ids),
                 "missing_information": list(answer.missing_information), "error": None,
+                "tokens": _token_total(getattr(provider, "last_usage", {})),
                 "elapsed_seconds": round(perf_counter() - started, 4)}
     except Exception as error:
         return {"status": None, "answer": None, "correct": None, "cited_ids": [],
-                "missing_information": [], "error": type(error).__name__,
+                "missing_information": [], "error": type(error).__name__, "tokens": None,
                 "elapsed_seconds": round(perf_counter() - started, 4)}
 
 
@@ -160,6 +181,7 @@ def evaluate_fixture(path: Path, *, live: bool = False, model: str = "granite4.2
     if case_ids is not None and (not case_ids or not case_ids <= known_ids):
         raise ValueError("Unknown or empty case selection")
     records, labelled = [], []
+    dependency_maps: list[DependencyMap] = []
     for domain in fixture.domains:
         engine = create_engine("sqlite://")
         Base.metadata.create_all(engine)
@@ -184,6 +206,15 @@ def evaluate_fixture(path: Path, *, live: bool = False, model: str = "granite4.2
                     labelled.append((retrieval, relevant))
                     evidence = tuple(TaskEvidence(**item) for item in retrieval["evidence"])
                     provider = OllamaTaskProvider(model=model) if live else AvailabilityOracle(case)
+                    # Live ablations would spend unbudgeted model calls, so the
+                    # deterministic fake control is the only default analysis.
+                    dependency = None
+                    if not live:
+                        dependency = analyze_dependencies(
+                            case.id, evidence,
+                            lambda subset: provider.evaluate(TaskRequest(case.id, case.query, subset)),
+                        )
+                        dependency_maps.append(dependency)
                     no_memory = _attempt(provider, case, ())
                     fixed = _attempt(provider, case, evidence)
                     planner = OllamaPlanner(model) if live else RetrieveThenAnswer()
@@ -207,16 +238,33 @@ def evaluate_fixture(path: Path, *, live: bool = False, model: str = "granite4.2
                                     "irrelevant_ids": sorted(actual_ids - relevant),
                                     "retrieval_trace": retrieval["trace"],
                                     "retrieval_elapsed_seconds": retrieval["elapsed_seconds"],
+                                    "dependencies": dependency.as_dict() if dependency else None,
                                     "no_memory": no_memory, "fixed_retrieval": fixed,
                                     "agent_selected": {"status": agent_result["status"] if agent_result else None,
                                                        "answer": agent_result["answer"] if agent_result else None,
                                                        "correct": agent_correct, "error": agent["error"],
                                                        "tools": [event["tool"] for event in agent["trace"]],
                                                        "model_calls": agent["model_calls"],
+                                                       "planner_tokens": _token_total(agent["planner_usage"]),
+                                                       "answer_tokens": _token_total(agent["answer_usage"]),
+                                                       "elapsed_seconds": round(agent["elapsed_seconds"], 4),
                                                        "active_memory_writes": agent["active_memory_writes"]}})
         finally:
             engine.dispose()
     scores = labelled_retrieval_scores(labelled)
+    usage = {
+        "agent": {
+            "elapsed_seconds": round(sum(record["agent_selected"]["elapsed_seconds"] for record in records), 4),
+            "model_calls": sum(record["agent_selected"]["model_calls"] for record in records),
+            "planner_tokens": _sum_optional(record["agent_selected"]["planner_tokens"] for record in records),
+            "answer_tokens": _sum_optional(record["agent_selected"]["answer_tokens"] for record in records),
+        },
+        "fixed_retrieval": {
+            "elapsed_seconds": round(sum(record["fixed_retrieval"]["elapsed_seconds"] for record in records), 4),
+            "tokens": _sum_optional(record["fixed_retrieval"]["tokens"] for record in records),
+        },
+        "note": "Fake-control token counts are None because the availability oracle makes no model call.",
+    }
     return {"dataset": str(path), "dataset_sha256": digest, "split": fixture.split,
             "domains": sorted({record["domain"] for record in records}),
             "case_count": len(records), "retrieval": scores,
@@ -224,6 +272,8 @@ def evaluate_fixture(path: Path, *, live: bool = False, model: str = "granite4.2
                                   "incorrect": sum(record[path_name]["correct"] is False for record in records),
                                   "failed": sum(record[path_name]["correct"] is None for record in records)}
                       for path_name in ("no_memory", "fixed_retrieval", "agent_selected")},
+            "usage": usage,
+            "dependency": summarize_dependencies(dependency_maps) if dependency_maps else None,
             "cases": records, "mode": "live_ollama" if live else "key_aware_fake_control",
             "limitations": "Development-only synthetic labels; no independent human adjudication. "
                            "Fake mode tests evidence availability and plumbing, not answer quality or autonomous tool choices. "

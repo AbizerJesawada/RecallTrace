@@ -18,6 +18,7 @@ class TaskEvidence:
     subject: str | None = None
     source_id: str | None = None
     version: int | None = None
+    fact_key: str | None = None
     state: Literal["active", "stale"] = "active"
     proposed: bool = False
 
@@ -34,6 +35,8 @@ class TaskEvidence:
             raise ValueError("evidence source_id cannot be empty")
         if self.version is not None and self.version < 1:
             raise ValueError("evidence version must be positive")
+        if self.fact_key is not None and not self.fact_key.strip():
+            raise ValueError("evidence fact_key cannot be empty")
         if self.state not in {"active", "stale"}:
             raise ValueError("evidence state is invalid")
 

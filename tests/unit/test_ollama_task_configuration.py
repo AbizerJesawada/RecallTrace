@@ -41,3 +41,9 @@ def test_unresolvable_checkpoint_is_unknown_instead_of_invented():
     assert configuration["checkpoint_digest"] is None
     assert configuration["checkpoint_resolution"] == "unavailable"
     assert configuration["configuration_complete"] is False
+
+
+def test_prompt_contract_asks_for_value_only_answers():
+    instructions = OllamaTaskProvider(client=FakeClient()).system_instructions()
+    assert "Return only the requested value or values" in instructions
+    assert "join them with '; '" in instructions

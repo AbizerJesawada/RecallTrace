@@ -2,7 +2,7 @@ from collections.abc import Generator
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
@@ -17,10 +17,32 @@ class Base(DeclarativeBase):
     """Base class inherited by all database tables."""
 
 
-engine = create_engine(
+def configure_sqlite(target: Engine) -> Engine:
+    """Apply the durability and concurrency settings RecallTrace relies on.
+
+    WAL lets readers continue during a write, the busy timeout waits out a
+    short writer lock instead of failing immediately, and foreign keys are
+    enforced per connection (SQLite defaults them off).
+    """
+
+    @event.listens_for(target, "connect")
+    def _set_pragmas(dbapi_connection, _record) -> None:
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA busy_timeout=5000")
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+        finally:
+            cursor.close()
+
+    return target
+
+
+engine = configure_sqlite(create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False},
-)
+))
 
 SessionLocal = sessionmaker(
     bind=engine,

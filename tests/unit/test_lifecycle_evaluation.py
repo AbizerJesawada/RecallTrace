@@ -27,10 +27,19 @@ def test_two_domain_fake_run_reports_path_separation_and_misses():
     assert report["case_count"] == 11
     assert report["paths"]["no_memory"]["correct"] < report["paths"]["fixed_retrieval"]["correct"]
     assert report["paths"]["fixed_retrieval"] == report["paths"]["agent_selected"]
-    assert report["retrieval"]["recall"] < 1  # Honest lexical paraphrase miss.
+    assert report["usage"]["agent"]["model_calls"] >= 0
+    assert report["usage"]["agent"]["elapsed_seconds"] >= 0
+    assert report["usage"]["fixed_retrieval"]["elapsed_seconds"] >= 0
+    # The fake availability oracle makes no model call, so tokens stay unknown.
+    assert report["usage"]["agent"]["planner_tokens"] is None
+    # Normalized lexical retrieval now covers the morphology and paraphrase
+    # cases that the original overlap scorer missed. This is still lexical,
+    # not semantic: see test_retrieval_normalization for the documented limits.
+    assert report["retrieval"]["recall"] == 1.0
+    assert report["retrieval"]["precision"] >= 0.6
     cases = {case["case_id"]: case for case in report["cases"]}
     assert cases["return-two-facts"]["context_omissions"] == []
-    assert cases["return-paraphrase"]["context_omissions"] == ["r-delivery"]
+    assert cases["return-paraphrase"]["context_omissions"] == []
     assert cases["return-conflict"]["retrieved_ids"] == []
     assert all(case["agent_selected"]["active_memory_writes"] == 0 for case in report["cases"])
 

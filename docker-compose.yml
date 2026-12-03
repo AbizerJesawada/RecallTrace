@@ -1,0 +1,89 @@
+# RecallTrace production-shaped local stack.
+#
+#   cp .env.example .env      # fill in RECALLTRACE_API_KEYS and the hostname
+#   docker compose up --build
+#
+# The API refuses to start under RECALLTRACE_ENV=production unless
+# authentication, HTTPS enforcement, HSTS, a host allowlist, and a request
+# limit are configured. That is intentional: fail closed, not open.
+services:
+  api:
+    build:
+      context: .
+    image: recalltrace:local
+    env_file:
+      - .env
+    environment:
+      RECALLTRACE_ENV: production
+      RECALLTRACE_DATABASE_PATH: /data/recalltrace.db
+      RECALLTRACE_AUDIT_PATH: /data/reliability-audit.jsonl
+      RECALLTRACE_RATE_LIMIT_DB: /data/rate-limit.db
+      RECALLTRACE_SCENARIO_DIRECTORY: /app/data/scenarios
+      RECALLTRACE_RATE_LIMIT_BACKEND: sqlite
+      RECALLTRACE_TRUSTED_PROXIES: ${RECALLTRACE_TRUSTED_PROXIES:-172.16.0.0/12}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
+    ports:
+      # Bind to loopback; terminate TLS in front of it.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - recalltrace-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    stop_grace_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1g
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # Optional local model runtime. Start with:
+  #   docker compose --profile llm up --build
+  #   docker compose exec ollama ollama pull granite4.2:8b
+  ollama:
+    image: ollama/ollama:latest
+    profiles:
+      - llm
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    restart: unless-stopped
+
+  # Optional TLS termination for a real deployment. Replace the hostname in
+  # deploy/Caddyfile and point DNS at this host.
+  caddy:
+    image: caddy:2.10-alpine
+    profiles:
+      - tls
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  recalltrace-data:
+  ollama-models:
+  caddy-data:
+  caddy-config:

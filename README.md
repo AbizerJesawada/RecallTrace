@@ -8,11 +8,23 @@ stored versions, save proposals and reports, record human decisions, and
 apply or roll back a passing proposal with version checks.
 
 **Portfolio status:** an isolated [synthetic static showcase](docs/showcase.md)
-and a localhost-only interactive review workflow are available. The
+and a localhost-only interactive review workflow are available. The Day 48
 [held-out evaluation](docs/evaluation-results.md) missed its predeclared
-retrieval and live-agent answer targets; local Laya advice missed every
-harmful-priority holdout case. This is a research prototype, not a public
-customer-data service. See the [release audit](docs/release-checklist.md).
+retrieval and live-agent answer targets. Day 51 normalization and Day 53 BM25
+retrieval now find every labelled note on the fresh v4 holdout, but precision
+is still 0.722 because related notes share terms. Day 53 also adds the
+[Decision Dependency Map](docs/decision-dependency-map.md), which reports which
+notes a decision actually depends on, and subject-scoped API keys. Day 54 adds
+action-scoped principals, a shared SQLite rate limiter, auth-failure throttling,
+optional HTTPS/HSTS enforcement, host and payload limits, and a
+[security guide](docs/security.md). Day 55 adds a production-shaped
+[deployment path](docs/deployment.md): a non-root container image, compose stack,
+TLS proxy example, hardened systemd unit, fail-closed startup preflight, JSON
+logging, and verified online backup/restore tools. Local Laya advice missed every
+harmful-priority holdout case. There is still no identity provider, encryption
+at rest, cross-machine limiter, or observed public HTTPS deployment. This is a
+research prototype, not a public customer-data service. See the
+[release audit](docs/release-checklist.md).
 
 [Desktop screenshot](docs/screenshots/showcase-desktop.png) ·
 [Mobile screenshot](docs/screenshots/showcase-mobile.png) ·
@@ -30,6 +42,11 @@ npm run preview:showcase
 Open `http://127.0.0.1:4173/`. For the interactive local API workflow, use
 the [setup guide](docs/setup-demo.md); keep it on localhost with synthetic
 data. The static page is prerecorded and makes no API or model calls.
+
+For a production-shaped local stack, see the
+[deployment runbook](docs/deployment.md). The image refuses to start under
+`RECALLTRACE_ENV=production` until authentication, HTTPS enforcement, HSTS, a
+host allowlist, and a request limit are configured.
 
 ## Core question
 
@@ -141,6 +158,123 @@ not reproduce AgeMem's reinforcement-learning training method.
 
 ## Current status
 
+### Day 55 - Deployment path and operational preflight
+
+- Added a **non-root container image** (`Dockerfile`) that installs the packaged
+  app, runs as UID 10001, writes only to `/data`, and ships a liveness health
+  check. Added a **compose stack** with optional `llm` (Ollama) and `tls` (Caddy)
+  profiles, read-only root filesystem, dropped capabilities, and resource limits.
+- Added **fail-closed startup preflight**. Under `RECALLTRACE_ENV=production`,
+  the API refuses to start unless auth, HTTPS enforcement, HSTS, a host
+  allowlist, and a request limit are configured. `recalltrace-preflight` reports
+  the same findings in CI or before a deploy.
+- Added **online backup and verified restore** tools using SQLite's backup API,
+  with SHA-256 manifests, `integrity_check`, digest-mismatch rejection, and a
+  timestamped pre-restore safety copy.
+- Added installable **ops entry points** (`recalltrace-preflight`,
+  `recalltrace-backup`, `recalltrace-restore`) so container images do not need
+  the repository `scripts/` directory.
+- Added **JSON logging** (`RECALLTRACE_LOG_FORMAT=json`), `/health/live`, and
+  `/health/version` (environment, build SHA, build time).
+- Restricted `X-Forwarded-*` trust to `RECALLTRACE_TRUSTED_PROXIES` (IPs/CIDRs)
+  and disabled Uvicorn's own proxy-header rewrite, so a direct client cannot
+  spoof HTTPS or its rate-limit identity. An untrusted forwarded request now
+  gets `426`; a trusted one gets `200`.
+- Added env overrides for the scenario directory and audit path so an installed
+  wheel or container image does not depend on the source tree layout.
+- Added a `container` CI job that builds the image, proves the unconfigured
+  image fails preflight, then verifies `426` for plaintext, `401` for a bad key,
+  and `200` for an authenticated HTTPS-forwarded request.
+- **441 backend tests pass** locally (up from 417). Container image build was
+  **not** run on this machine because the Docker daemon was unavailable; that
+  job runs in CI. See the [deployment runbook](docs/deployment.md) and
+  [Day 55 results](docs/progress/day-55-results.md).
+
+### Day 54 - Security hardening and deployment controls
+
+- Added **action-scoped principals**: keys can be `read`, `write`, or `admin`.
+  Direct legacy CRUD and proposal approve/reject/rollback require `admin`;
+  proposal creation and working-memory mutations require `write`; retrieval and
+  advisory reads require `read`. Keys without `actions` keep full scope.
+- Added a **shared SQLite rate limiter** (`RECALLTRACE_RATE_LIMIT_BACKEND=sqlite`)
+  so multiple worker processes on one host share a window, plus **auth-failure
+  throttling** (`RECALLTRACE_AUTH_FAILURE_LIMIT`) against key guessing.
+- Added **transport controls**: optional HTTPS enforcement (`426`), HSTS on
+  HTTPS responses, a host allowlist, and a payload-size cap (`413`).
+- Hardened request handling: caller request IDs are validated and regenerated if
+  unsafe, and security rejections are logged as structured events.
+- Added CSP, CORP, and cross-domain-policy headers alongside the existing
+  `nosniff`/`DENY`/`no-referrer`/`no-store` set.
+- New [security and deployment guide](docs/security.md) with a threat model,
+  configuration table, reverse-proxy checklist, and disclosed residual risks.
+- **417 backend tests pass** locally (up from 401). Still absent: a real identity
+  provider, encryption at rest, a cross-machine limiter, and an observed HTTPS
+  deployment.
+
+### Day 53 - Decision Dependency Map, BM25, scoped keys
+
+- Added the project's differentiating feature: a causal **Decision Dependency
+  Map**. It ablates retrieved notes, then reports load-bearing notes, redundant
+  notes, notes sufficient alone, minimal supporting sets, a fragility ratio, and
+  an aggregate blast radius ("if I forget this, which decisions break?"). It
+  ships as `scripts/analyze_dependencies.py` and `POST /decision/dependencies`.
+  It is exact and free with the deterministic oracle; live-model ablation is
+  stochastic and combination-bounded. See
+  [the feature doc](docs/decision-dependency-map.md).
+- Replaced the ad-hoc IDF sum with **BM25** (`lexical_bm25_v3_normalized`) and
+  exposed per-note `content_terms` and `fact_key_terms` so every match can be
+  explained. Dev and old-holdout precision/recall were unchanged by the switch.
+- Fixed a real tokenizer defect: possessions such as `POL-204's` leaked a bare
+  `s` token that matched unrelated notes. Single-character tokens are now
+  dropped, and `wrote`/`written`/`author` unify.
+- Authored two further holdouts. **v3 first run** (blind) scored P 0.733/R 0.786
+  and 17/20 correct; it exposed the possessive and `wrote` defects. The post-fix
+  run scored P 0.933/R 1.000/20 correct but is **not blind**. **v4 first run**
+  (fresh, blind) scored **P 0.722/R 1.000, 19/19 correct** with the deterministic
+  oracle. Extras are honest shared-term matches (`inspect`, the year `2026`),
+  not missed answers.
+- Ran v4 once against local **granite4.2:8b**. On the unchanged exact-match
+  rubric the original prompt scored **12/19 fixed** and **11/19 agent-selected**,
+  with one hard failure. Most misses were correct prose that did not equal the
+  terse key; one was a genuine temporal miss (current plan instead of the
+  pre-2026 plan). An explicit value-only output contract then raised both paths
+  to **16/19** without changing the rubric; one format-only miss, one genuine
+  temporal miss, and one unstable invocation failure remain. The live agent is
+  **not** shown to be reliable, and the 19/19 oracle result is not live accuracy.
+- Added **subject-scoped API keys** (`RECALLTRACE_API_KEYS`): each key maps to a
+  principal and optional subject globs; scoped keys cannot read, retrieve, or
+  write outside their subjects, and malformed config fails closed with `503`.
+- **401 backend tests pass** locally (up from 381). Raw results are in
+  [Day 53 results](docs/progress/day-53-results.md). Independent label
+  adjudication, a live-model v4 run, HTTPS, and a second-machine run remain open.
+
+### Day 51 - Retrieval normalization, deployment controls, storage, instrumentation
+
+- Replaced raw word overlap with a documented normalization layer: a light
+  stemmer, a small general-English synonym lexicon, and a generic-term guard.
+  Development retrieval rose from P 0.636/R 0.778 to **P 0.643/R 1.000**; the
+  already-inspected old holdout rose from P 0.750/R 0.600 to **P 0.833/R
+  1.000**. Retrieval remains lexical, not semantic.
+- Authored a fresh sealed holdout (`lifecycle_holdout_v2.json`). Its **first
+  run** scored P 1.000/R 0.900 and exposed a real defect: the subject ID
+  `SHIP-55` was canonicalized through the verb `ship` into the `deliver` group.
+  After removing the ambiguous variants and adding a regression test, the
+  post-fix run scored P 1.000/R 1.000, but it is **no longer blind** because
+  the file was used to find the bug. Both runs are stored.
+- Added **opt-in** deployment controls: shared-key auth
+  (`RECALLTRACE_API_KEY`), per-process request limiting
+  (`RECALLTRACE_RATE_LIMIT`), request IDs, and hardening headers. These are a
+  single-tenant gate, not multi-user identity or per-tenant isolation.
+- Enabled SQLite **WAL**, `busy_timeout=5000`, `foreign_keys=ON`, and
+  `synchronous=NORMAL` on every connection.
+- Exported agent/evaluation usage: elapsed time, model calls, and planner and
+  answer tokens where the provider reports them; unavailable values stay
+  `None` instead of being invented.
+- **381 backend tests pass** locally (up from 363). Frontend/browser checks,
+  remote CI, independent label adjudication, and a second-machine run were not
+  part of this pass and remain open. See
+  [Day 51 results](docs/progress/day-51-results.md).
+
 ### Days 46–50 - Showcase and final evaluation candidate
 
 - Built an isolated static walkthrough with synthetic harmful, clean, and
@@ -184,9 +318,9 @@ See [architecture](docs/architecture.md), [showcase](docs/showcase.md),
 
 See the [evaluation protocol](docs/evaluation-protocol.md),
 [local setup](docs/setup-demo.md), and [Day 42-45 progress](docs/progress/day-45-results.md).
-The API remains localhost-only and synthetic; there is no authentication or
-per-user access control. The held-out cases were later run for Day 48;
-independent label review remains outstanding.
+The API remained localhost-only and synthetic; at that point there was no
+authentication or per-user access control. The held-out cases were later run
+for Day 48; independent label review remains outstanding.
 
 ### Days 38-41 - Browser verification, retrieval, agent, migration and CI
 
@@ -354,6 +488,8 @@ RecallTrace protects the memory system with:
 - No automatic retries that could duplicate memory writes
 - Audit records without private memory content
 - Continued API operation when the audit log is unavailable
+- SQLite WAL, busy timeout, and foreign-key enforcement on every connection
+- Opt-in shared-key auth, per-process request limits, request IDs, and hardening headers
 
 ## Development progress
 
@@ -407,6 +543,9 @@ RecallTrace protects the memory system with:
 - Day 48: Frozen two-domain lifecycle and six-operation Laya holdouts
 - Day 49: Architecture, screenshots, walkthrough and accurate portfolio notes
 - Day 50: Release audit; publication gates remain open
+- Day 51: Normalized retrieval, fresh v2 holdout, opt-in security gate, SQLite WAL, usage export
+- Day 53: Decision Dependency Map, BM25 retrieval, subject-scoped keys, blind v3/v4 holdouts
+- Day 54: Action scopes, shared SQLite limiter, auth throttling, HTTPS/HSTS/host/payload controls
 
 The recorded tool checks are feasibility results, not full agent
 performance results.

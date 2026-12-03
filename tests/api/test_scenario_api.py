@@ -2,15 +2,19 @@
 
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from recalltrace.main import app
 
 
-client = TestClient(app)
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
 
 
-def test_scenario_list_returns_three_summaries() -> None:
+def test_scenario_list_returns_three_summaries(client: TestClient) -> None:
     """The API should list all available scenarios."""
 
     response = client.get("/scenarios")
@@ -27,7 +31,7 @@ def test_scenario_list_returns_three_summaries() -> None:
     }
 
 
-def test_scenario_detail_hides_evaluator_data() -> None:
+def test_scenario_detail_hides_evaluator_data(client: TestClient) -> None:
     """The detail endpoint must not expose the answer key."""
 
     response = client.get("/scenarios/lost-exception")
@@ -42,7 +46,7 @@ def test_scenario_detail_hides_evaluator_data() -> None:
     assert "failure_hypothesis" not in encoded
 
 
-def test_unknown_scenario_returns_404() -> None:
+def test_unknown_scenario_returns_404(client: TestClient) -> None:
     """A missing scenario should produce a clear HTTP response."""
 
     response = client.get("/scenarios/does-not-exist")

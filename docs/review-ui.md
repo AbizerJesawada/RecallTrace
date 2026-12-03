@@ -89,8 +89,10 @@ accuracy claim is made.
 
 ## Local-only boundaries
 
-- Reviewer identity is self-declared. There is no authentication or user access
-  control in this UI; do not expose the API publicly or use real customer data.
+- Reviewer identity is self-declared. There is no per-reviewer authentication or
+  user access control in this UI; an optional shared API key can gate the
+  backend, but it does not identify individual reviewers. Do not expose the API
+  publicly or use real customer data.
 - Memory text is rendered as text, not HTML. Raw snapshot inspection includes
   demo answer keys and retained historical content; it is not a redacted export.
 - Delete means reversible forgetting. Summaries, history, and proposal reports

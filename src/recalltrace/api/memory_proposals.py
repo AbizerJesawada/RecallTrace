@@ -1,6 +1,6 @@
 from typing import Annotated, Callable, Literal, TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from recalltrace.api.decision import get_task_provider, get_laya_review_advisor
@@ -14,6 +14,7 @@ from recalltrace.memory.proposals import (
     ProposalConflictError, ProposalNotFoundError, approve_proposal, create_proposal,
     get_proposal, list_proposals, reject_proposal, rollback_proposal,
 )
+from recalltrace.reliability.security import require_action
 
 
 router = APIRouter(prefix="/memory-proposals", tags=["memory review"])
@@ -36,10 +37,12 @@ def _run(function: Callable[..., Result], *args, **kwargs) -> Result:
 
 @router.post("", response_model=ProposalResponse, status_code=201)
 def preview_and_save(
-    payload: ProposalCreate, session: DatabaseSession, provider: ProviderDependency,
+    payload: ProposalCreate, request: Request, session: DatabaseSession,
+    provider: ProviderDependency,
 ) -> ProposalResponse:
     """Test exact stored versions and save a pending proposal; active memory is unchanged."""
 
+    require_action(request, "write")
     return _run(create_proposal, session, payload=payload, provider=provider)
 
 
@@ -59,8 +62,9 @@ def read_proposal(proposal_id: str, session: DatabaseSession) -> ProposalRespons
 
 
 @router.post("/{proposal_id}/advisory")
-def advisory(proposal_id: str, session: DatabaseSession, advisor: AdvisorDependency) -> dict:
+def advisory(proposal_id: str, request: Request, session: DatabaseSession, advisor: AdvisorDependency) -> dict:
     """Opt-in Laya advice on aggregate saved flags; no memory writes or task inference."""
+    require_action(request, "read")
     proposal = _run(get_proposal, session, proposal_id)
     # Do not hold a database transaction while loading or running a local model.
     session.rollback()
@@ -69,24 +73,27 @@ def advisory(proposal_id: str, session: DatabaseSession, advisor: AdvisorDepende
 
 @router.post("/{proposal_id}/approve", response_model=ProposalResponse)
 def approve(
-    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+    proposal_id: str, decision: ProposalDecision, request: Request, session: DatabaseSession,
 ) -> ProposalResponse:
     """Record a human decision and atomically apply a passing, current proposal."""
 
+    require_action(request, "admin")
     return _run(approve_proposal, session, proposal_id, decision)
 
 
 @router.post("/{proposal_id}/reject", response_model=ProposalResponse)
 def reject(
-    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+    proposal_id: str, decision: ProposalDecision, request: Request, session: DatabaseSession,
 ) -> ProposalResponse:
+    require_action(request, "admin")
     return _run(reject_proposal, session, proposal_id, decision)
 
 
 @router.post("/{proposal_id}/rollback", response_model=ProposalResponse)
 def rollback(
-    proposal_id: str, decision: ProposalDecision, session: DatabaseSession,
+    proposal_id: str, decision: ProposalDecision, request: Request, session: DatabaseSession,
 ) -> ProposalResponse:
     """Append restoring versions; refuse to overwrite subsequent memory edits."""
 
+    require_action(request, "admin")
     return _run(rollback_proposal, session, proposal_id, decision)

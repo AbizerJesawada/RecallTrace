@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from recalltrace.context.compaction import (
     StaleSummaryProposalError,
@@ -52,6 +52,7 @@ from recalltrace.context.working_memory import (
     WorkingMemoryConflictError,
 )
 from recalltrace.database import SessionLocal
+from recalltrace.reliability.security import require_action
 
 
 router = APIRouter(
@@ -94,9 +95,11 @@ RollingSummaryGeneratorDependency = Annotated[
 def add_working_memory_item(
     session_id: str,
     request: WorkingMemoryAddRequest,
+    http_request: Request,
     store: WorkingMemoryStoreDependency,
     summary_generator: RollingSummaryGeneratorDependency,
 ) -> WorkingMemoryItemResponse:
+    require_action(http_request, "write")
     try:
         item = store.add_item(
             session_id=session_id,
@@ -219,10 +222,12 @@ def read_summary_archived_messages(
 def rollback_working_memory_summary(
     session_id: str,
     version: int,
+    http_request: Request,
     store: WorkingMemoryStoreDependency,
 ) -> SummaryRollbackResponse:
     """Restore the original messages from a summary."""
 
+    require_action(http_request, "write")
     try:
         result = store.rollback_summary(
             session_id=session_id,
@@ -297,8 +302,10 @@ def read_working_memory(
 )
 def clear_working_memory(
     session_id: str,
+    http_request: Request,
     store: WorkingMemoryStoreDependency,
 ) -> WorkingMemoryClearResponse:
+    require_action(http_request, "write")
     try:
         removed_count = store.clear_session(session_id)
     except InvalidWorkingMemoryError as error:
@@ -320,8 +327,10 @@ def clear_working_memory(
 def compact_working_memory(
     session_id: str,
     request: ContextCompactionRequest,
+    http_request: Request,
     store: WorkingMemoryStoreDependency,
 ) -> ContextCompactionResponse:
+    require_action(http_request, "write")
     try:
         context = store.get_context(session_id)
     except InvalidWorkingMemoryError as error:

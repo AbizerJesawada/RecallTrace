@@ -1,0 +1,31 @@
+# Version control and local environments
+.git
+.gitignore
+.github
+.venv
+venv
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Large or irrelevant trees
+frontend
+local_models
+tests
+docs
+scripts
+data/evaluation
+
+# Runtime state and secrets must never enter an image
+.env
+.env.*
+!.env.example
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+data/*.jsonl
+data/*.log
+backups

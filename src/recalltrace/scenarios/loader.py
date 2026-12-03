@@ -1,5 +1,6 @@
 """Load validated RecallTrace scenarios from JSON fixtures."""
 
+import os
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -11,9 +12,12 @@ from recalltrace.scenarios.models import (
 )
 
 
-SCENARIO_DIRECTORY = (
-    Path(__file__).resolve().parents[3] / "data" / "scenarios"
-)
+SCENARIO_DIRECTORY = Path(
+    os.getenv(
+        "RECALLTRACE_SCENARIO_DIRECTORY",
+        str(Path(__file__).resolve().parents[3] / "data" / "scenarios"),
+    )
+).expanduser()
 
 
 class ScenarioLoadError(ValueError):

@@ -1,10 +1,11 @@
 import os
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from recalltrace.database import get_database_session
+from recalltrace.memory.metadata import read_metadata
 from recalltrace.memory.schemas import (
     MemoryBranch,
     MemoryCreateRequest,
@@ -21,6 +22,11 @@ from recalltrace.memory.store import (
     get_memory_history,
     list_current_memories,
     update_memory,
+)
+from recalltrace.reliability.security import (
+    require_action,
+    require_subject_access,
+    subject_allowed,
 )
 
 
@@ -42,6 +48,14 @@ def require_local_admin_writes() -> None:
         raise HTTPException(403, "Direct admin writes are disabled; use memory proposals.")
 
 
+def _principal(request: Request):
+    return getattr(request.state, "principal", None)
+
+
+def _require_row_access(request: Request, row) -> None:
+    require_subject_access(request, read_metadata(row).subject)
+
+
 @router.post(
     "",
     response_model=MemoryResponse,
@@ -51,8 +65,11 @@ def require_local_admin_writes() -> None:
 )
 def create_memory(
     request: MemoryCreateRequest,
+    http_request: Request,
     session: DatabaseSession,
 ) -> MemoryResponse:
+    require_action(http_request, "admin")
+    require_subject_access(http_request, request.metadata.subject if request.metadata else None)
     try:
         row = add_memory(
             session,
@@ -77,6 +94,7 @@ def create_memory(
     response_model=list[MemoryResponse],
 )
 def read_memories(
+    request: Request,
     session: DatabaseSession,
     branch: MemoryBranch = MemoryBranch.ACTIVE,
 ) -> list[MemoryResponse]:
@@ -84,10 +102,11 @@ def read_memories(
         session,
         branch=branch.value,
     )
-
+    principal = _principal(request)
     return [
         MemoryResponse.from_row(row)
         for row in rows
+        if subject_allowed(principal, read_metadata(row).subject)
     ]
 
 
@@ -97,6 +116,7 @@ def read_memories(
 )
 def read_memory_history(
     memory_id: str,
+    request: Request,
     session: DatabaseSession,
     branch: MemoryBranch = MemoryBranch.ACTIVE,
 ) -> list[MemoryResponse]:
@@ -112,6 +132,9 @@ def read_memory_history(
             detail=f"Memory '{memory_id}' was not found.",
         )
 
+    for row in rows:
+        _require_row_access(request, row)
+
     return [
         MemoryResponse.from_row(row)
         for row in rows
@@ -124,6 +147,7 @@ def read_memory_history(
 )
 def read_memory(
     memory_id: str,
+    request: Request,
     session: DatabaseSession,
     branch: MemoryBranch = MemoryBranch.ACTIVE,
 ) -> MemoryResponse:
@@ -139,6 +163,7 @@ def read_memory(
             detail=f"Memory '{memory_id}' was not found.",
         )
 
+    _require_row_access(request, row)
     return MemoryResponse.from_row(row)
 
 
@@ -151,8 +176,23 @@ def read_memory(
 def replace_memory(
     memory_id: str,
     request: MemoryUpdateRequest,
+    http_request: Request,
     session: DatabaseSession,
 ) -> MemoryResponse:
+    current = get_current_memory(
+        session,
+        memory_id=memory_id,
+        branch=request.branch.value,
+    )
+    if current is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Memory '{memory_id}' was not found.",
+        )
+    require_action(http_request, "admin")
+    _require_row_access(http_request, current)
+    if request.metadata is not None:
+        require_subject_access(http_request, request.metadata.subject)
     try:
         row = update_memory(
             session,
@@ -181,8 +221,21 @@ def replace_memory(
 def remove_memory(
     memory_id: str,
     request: MemoryDeleteRequest,
+    http_request: Request,
     session: DatabaseSession,
 ) -> MemoryResponse:
+    current = get_current_memory(
+        session,
+        memory_id=memory_id,
+        branch=request.branch.value,
+    )
+    if current is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Memory '{memory_id}' was not found.",
+        )
+    require_action(http_request, "admin")
+    _require_row_access(http_request, current)
     try:
         row = delete_memory(
             session,

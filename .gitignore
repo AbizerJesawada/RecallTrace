@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 venv/
 local_models/
+build/
+dist/
 
 # Environment variables and secrets
 .env

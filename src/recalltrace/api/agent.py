@@ -2,13 +2,14 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from recalltrace.database import get_database_session
 from recalltrace.memory.retrieval import RetrievalRequest, retrieve_context
 from recalltrace.decision.memory_agent import AgentRequest, OllamaPlanner, run_memory_agent
 from recalltrace.decision.ollama_task_provider import OllamaTaskProvider
+from recalltrace.reliability.security import require_action, require_subject_access
 
 
 router = APIRouter(prefix="/agent", tags=["local memory agent"])
@@ -16,7 +17,9 @@ DatabaseSession = Annotated[Session, Depends(get_database_session)]
 
 
 @router.post("/retrieve")
-def retrieve(payload: RetrievalRequest, session: DatabaseSession) -> dict:
+def retrieve(payload: RetrievalRequest, request: Request, session: DatabaseSession) -> dict:
+    require_action(request, "read")
+    require_subject_access(request, payload.subject)
     try:
         return retrieve_context(session, payload)
     except ValueError as error:
@@ -32,6 +35,8 @@ def get_agent_answerer(payload: AgentRequest):
 
 
 @router.post("/run")
-def run(payload: AgentRequest, session: DatabaseSession,
+def run(payload: AgentRequest, request: Request, session: DatabaseSession,
         planner=Depends(get_agent_planner), answerer=Depends(get_agent_answerer)) -> dict:
+    require_action(request, "write")
+    require_subject_access(request, payload.subject)
     return run_memory_agent(session, payload, planner, answerer)

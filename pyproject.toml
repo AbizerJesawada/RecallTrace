@@ -17,6 +17,11 @@ laya = [
     "laya>=0.3.21,<0.4",
 ]
 
+[project.scripts]
+recalltrace-preflight = "recalltrace.ops.cli:preflight_main"
+recalltrace-backup = "recalltrace.ops.cli:backup_main"
+recalltrace-restore = "recalltrace.ops.cli:restore_main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

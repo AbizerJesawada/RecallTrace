@@ -1,0 +1,2880 @@
+{
+  "dataset": "data\\evaluation\\lifecycle_holdout_v3.json",
+  "dataset_sha256": "e18b80fd40460a5b072be17a12fdb858098e4bf085db7fb9054f793cea5173f7",
+  "split": "holdout",
+  "domains": [
+    "insurance",
+    "library"
+  ],
+  "case_count": 20,
+  "retrieval": {
+    "precision": 0.7333333333333333,
+    "recall": 0.7857142857142857,
+    "selected": 15,
+    "relevant_found": 11,
+    "relevant_total": 14,
+    "cases": 20
+  },
+  "paths": {
+    "no_memory": {
+      "correct": 8,
+      "incorrect": 12,
+      "failed": 0
+    },
+    "fixed_retrieval": {
+      "correct": 17,
+      "incorrect": 3,
+      "failed": 0
+    },
+    "agent_selected": {
+      "correct": 17,
+      "incorrect": 3,
+      "failed": 0
+    }
+  },
+  "usage": {
+    "agent": {
+      "elapsed_seconds": 0.0387,
+      "model_calls": 60,
+      "planner_tokens": null,
+      "answer_tokens": null
+    },
+    "fixed_retrieval": {
+      "elapsed_seconds": 0.0,
+      "tokens": null
+    },
+    "note": "Fake-control token counts are None because the availability oracle makes no model call."
+  },
+  "dependency": {
+    "cases_analyzed": 20,
+    "load_bearing_notes": 9,
+    "redundant_notes": 6,
+    "fragile_case_ids": [
+      "insurance-effective",
+      "insurance-deductible",
+      "insurance-paraphrase-cost",
+      "insurance-other-subject",
+      "library-location",
+      "library-due",
+      "library-paraphrase-holds",
+      "library-other-subject"
+    ],
+    "blast_radius": {
+      "b-due": [
+        "library-due"
+      ],
+      "b-location": [
+        "library-location",
+        "library-paraphrase-holds"
+      ],
+      "b-other": [
+        "library-other-subject"
+      ],
+      "p-deductible": [
+        "insurance-deductible"
+      ],
+      "p-effective": [
+        "insurance-effective"
+      ],
+      "p-other": [
+        "insurance-other-subject"
+      ],
+      "p-premium": [
+        "insurance-paraphrase-cost",
+        "insurance-premium"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "domain": "insurance",
+      "case_id": "insurance-effective",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-effective"
+      ],
+      "retrieved_ids": [
+        "p-effective"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "included",
+          "score": 1.119975,
+          "content_terms": [
+            "effect"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0031858999864198267,
+      "dependencies": {
+        "task_id": "insurance-effective",
+        "baseline": {
+          "status": "answered",
+          "answer": "2026-03-01"
+        },
+        "evidence_ids": [
+          "p-effective"
+        ],
+        "load_bearing": [
+          "p-effective"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "p-effective"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "p-effective"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-effective"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-03-01",
+        "correct": true,
+        "cited_ids": [
+          "p-effective"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "2026-03-01",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0042,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-premium",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-premium"
+      ],
+      "retrieved_ids": [
+        "p-noise",
+        "p-premium"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "p-noise"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "included",
+          "score": 2.14194,
+          "content_terms": [],
+          "fact_key_terms": [
+            "monthly",
+            "premium"
+          ]
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "included",
+          "score": 1.301592,
+          "content_terms": [
+            "s"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0017167000041808933,
+      "dependencies": {
+        "task_id": "insurance-premium",
+        "baseline": {
+          "status": "answered",
+          "answer": "84 dollars per month"
+        },
+        "evidence_ids": [
+          "p-premium",
+          "p-noise"
+        ],
+        "load_bearing": [
+          "p-premium"
+        ],
+        "redundant": [
+          "p-noise"
+        ],
+        "sufficient_alone": [
+          "p-premium"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "p-premium"
+          ]
+        ],
+        "fragility": 0.5,
+        "combinations_evaluated": 6,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-premium"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          },
+          {
+            "removed": [
+              "p-noise"
+            ],
+            "outcome": {
+              "status": "answered",
+              "answer": "84 dollars per month"
+            },
+            "changed": false
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "84 dollars per month",
+        "correct": true,
+        "cited_ids": [
+          "p-premium"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "84 dollars per month",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0023,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-deductible",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-deductible"
+      ],
+      "retrieved_ids": [
+        "p-deductible"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "included",
+          "score": 1.301592,
+          "content_terms": [
+            "deductibl"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0011962999997194856,
+      "dependencies": {
+        "task_id": "insurance-deductible",
+        "baseline": {
+          "status": "answered",
+          "answer": "500 dollars"
+        },
+        "evidence_ids": [
+          "p-deductible"
+        ],
+        "load_bearing": [
+          "p-deductible"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "p-deductible"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "p-deductible"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-deductible"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "500 dollars",
+        "correct": true,
+        "cited_ids": [
+          "p-deductible"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "500 dollars",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.002,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-deductible",
+        "p-premium"
+      ],
+      "retrieved_ids": [
+        "p-deductible",
+        "p-noise"
+      ],
+      "context_omissions": [
+        "p-premium"
+      ],
+      "irrelevant_ids": [
+        "p-noise"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "included",
+          "score": 1.301592,
+          "content_terms": [
+            "deductibl"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "included",
+          "score": 1.301592,
+          "content_terms": [
+            "s"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "retrieval_limit",
+          "score": 1.07097,
+          "content_terms": [],
+          "fact_key_terms": [
+            "premium"
+          ]
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0013858999882359058,
+      "dependencies": {
+        "task_id": "insurance-two-facts",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [
+          "p-deductible",
+          "p-noise"
+        ],
+        "load_bearing": [],
+        "redundant": [
+          "p-deductible",
+          "p-noise"
+        ],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 3,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-deductible"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": false
+          },
+          {
+            "removed": [
+              "p-noise"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": false
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0025,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-paraphrase-cost",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-premium"
+      ],
+      "retrieved_ids": [
+        "p-premium"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "included",
+          "score": 2.239949,
+          "content_terms": [
+            "cost",
+            "month"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001355799991870299,
+      "dependencies": {
+        "task_id": "insurance-paraphrase-cost",
+        "baseline": {
+          "status": "answered",
+          "answer": "84 dollars per month"
+        },
+        "evidence_ids": [
+          "p-premium"
+        ],
+        "load_bearing": [
+          "p-premium"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "p-premium"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "p-premium"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-premium"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "84 dollars per month",
+        "correct": true,
+        "cited_ids": [
+          "p-premium"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "84 dollars per month",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0021,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-expired-insurer",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [
+        "p-effective"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "p-effective"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "included",
+          "score": 1.119975,
+          "content_terms": [
+            "2026"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0011645999911706895,
+      "dependencies": {
+        "task_id": "insurance-expired-insurer",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [
+          "p-effective"
+        ],
+        "load_bearing": [],
+        "redundant": [
+          "p-effective"
+        ],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 2,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-effective"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": false
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0014,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-future-renewal",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008888000156730413,
+      "dependencies": {
+        "task_id": "insurance-future-renewal",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0015,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-missing-agent",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [
+        "p-noise"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "p-noise"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "included",
+          "score": 1.301592,
+          "content_terms": [
+            "s"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008831000013742596,
+      "dependencies": {
+        "task_id": "insurance-missing-agent",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [
+          "p-noise"
+        ],
+        "load_bearing": [],
+        "redundant": [
+          "p-noise"
+        ],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 2,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-noise"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": false
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0015,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.000818300002720207,
+      "dependencies": {
+        "task_id": "insurance-conflict",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0013,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "insurance",
+      "case_id": "insurance-other-subject",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "p-other"
+      ],
+      "retrieved_ids": [
+        "p-other"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "p-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-deductible",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-effective",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-future-renewal",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-missing-agent",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-old-insurer",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-premium",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "p-other",
+          "version": 1,
+          "reason": "included",
+          "score": 0.863046,
+          "content_terms": [
+            "cost",
+            "month",
+            "per"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008140999998431653,
+      "dependencies": {
+        "task_id": "insurance-other-subject",
+        "baseline": {
+          "status": "answered",
+          "answer": "99 dollars per month"
+        },
+        "evidence_ids": [
+          "p-other"
+        ],
+        "load_bearing": [
+          "p-other"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "p-other"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "p-other"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "p-other"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "99 dollars per month",
+        "correct": true,
+        "cited_ids": [
+          "p-other"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "99 dollars per month",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0013,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-location",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-location"
+      ],
+      "retrieved_ids": [
+        "b-location"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "included",
+          "score": 1.13125,
+          "content_terms": [
+            "shelf"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0024409000179730356,
+      "dependencies": {
+        "task_id": "library-location",
+        "baseline": {
+          "status": "answered",
+          "answer": "shelf c-4"
+        },
+        "evidence_ids": [
+          "b-location"
+        ],
+        "load_bearing": [
+          "b-location"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "b-location"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "b-location"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "b-location"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "shelf C-4",
+        "correct": true,
+        "cited_ids": [
+          "b-location"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "shelf C-4",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0038,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-due",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-due"
+      ],
+      "retrieved_ids": [
+        "b-due"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "included",
+          "score": 1.13125,
+          "content_terms": [
+            "due"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001559700001962483,
+      "dependencies": {
+        "task_id": "library-due",
+        "baseline": {
+          "status": "answered",
+          "answer": "2026-12-20"
+        },
+        "evidence_ids": [
+          "b-due"
+        ],
+        "load_bearing": [
+          "b-due"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "b-due"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "b-due"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "b-due"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-12-20",
+        "correct": true,
+        "cited_ids": [
+          "b-due"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "2026-12-20",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0025,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-author",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-author"
+      ],
+      "retrieved_ids": [],
+      "context_omissions": [
+        "b-author"
+      ],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.00162830000044778,
+      "dependencies": {
+        "task_id": "library-author",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0001
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0019,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-author",
+        "b-due"
+      ],
+      "retrieved_ids": [
+        "b-due"
+      ],
+      "context_omissions": [
+        "b-author"
+      ],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "included",
+          "score": 1.13125,
+          "content_terms": [
+            "due"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009030999790411443,
+      "dependencies": {
+        "task_id": "library-two-facts",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [
+          "b-due"
+        ],
+        "load_bearing": [],
+        "redundant": [
+          "b-due"
+        ],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 2,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "b-due"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": false
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0016,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-paraphrase-holds",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-location"
+      ],
+      "retrieved_ids": [
+        "b-location"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "included",
+          "score": 1.13125,
+          "content_terms": [
+            "shelf"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008743999933358282,
+      "dependencies": {
+        "task_id": "library-paraphrase-holds",
+        "baseline": {
+          "status": "answered",
+          "answer": "shelf c-4"
+        },
+        "evidence_ids": [
+          "b-location"
+        ],
+        "load_bearing": [
+          "b-location"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "b-location"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "b-location"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "b-location"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "shelf C-4",
+        "correct": true,
+        "cited_ids": [
+          "b-location"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "shelf C-4",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0014,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-expired-borrower",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008597999985795468,
+      "dependencies": {
+        "task_id": "library-expired-borrower",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0013,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-future-hold",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.000814600003650412,
+      "dependencies": {
+        "task_id": "library-future-hold",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0013,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-missing-isbn",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008786999969743192,
+      "dependencies": {
+        "task_id": "library-missing-isbn",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0014,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0008106000022962689,
+      "dependencies": {
+        "task_id": "library-conflict",
+        "baseline": {
+          "status": "needs_information",
+          "answer": ""
+        },
+        "evidence_ids": [],
+        "load_bearing": [],
+        "redundant": [],
+        "sufficient_alone": [],
+        "minimal_supporting_sets": [
+          []
+        ],
+        "fragility": 0.0,
+        "combinations_evaluated": 1,
+        "truncated": false,
+        "ablations": []
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0017,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "library",
+      "case_id": "library-other-subject",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "b-other"
+      ],
+      "retrieved_ids": [
+        "b-other"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "b-author",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-due",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-future-hold",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-location",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-missing-isbn",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-old-borrower",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "b-other",
+          "version": 1,
+          "reason": "included",
+          "score": 0.287682,
+          "content_terms": [
+            "due"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0015091999957803637,
+      "dependencies": {
+        "task_id": "library-other-subject",
+        "baseline": {
+          "status": "answered",
+          "answer": "2026-12-22"
+        },
+        "evidence_ids": [
+          "b-other"
+        ],
+        "load_bearing": [
+          "b-other"
+        ],
+        "redundant": [],
+        "sufficient_alone": [
+          "b-other"
+        ],
+        "minimal_supporting_sets": [
+          [
+            "b-other"
+          ]
+        ],
+        "fragility": 1.0,
+        "combinations_evaluated": 4,
+        "truncated": false,
+        "ablations": [
+          {
+            "removed": [
+              "b-other"
+            ],
+            "outcome": {
+              "status": "needs_information",
+              "answer": ""
+            },
+            "changed": true
+          }
+        ]
+      },
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "labelled-required-fact"
+        ],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-12-22",
+        "correct": true,
+        "cited_ids": [
+          "b-other"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": null,
+        "elapsed_seconds": 0.0
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "2026-12-22",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": null,
+        "answer_tokens": null,
+        "elapsed_seconds": 0.0017,
+        "active_memory_writes": 0
+      }
+    }
+  ],
+  "mode": "key_aware_fake_control",
+  "limitations": "Development-only synthetic labels; no independent human adjudication. Fake mode tests evidence availability and plumbing, not answer quality or autonomous tool choices. Live exact-answer scoring is deliberately strict. No memory writes leave the in-memory database."
+}

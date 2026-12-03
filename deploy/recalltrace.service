@@ -1,0 +1,52 @@
+# Non-container deployment for a Linux host. Adjust paths for your layout.
+# 1. Install the project:  python -m venv /opt/recalltrace/.venv && /opt/recalltrace/.venv/bin/pip install /opt/recalltrace
+# 2. Put secrets in /etc/recalltrace/recalltrace.env (mode 0600, owned by root).
+# 3. Place this file at /etc/systemd/system/recalltrace.service.
+# 4. systemctl daemon-reload && systemctl enable --now recalltrace
+
+[Unit]
+Description=RecallTrace API
+Documentation=file:///opt/recalltrace/docs/deployment.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=recalltrace
+Group=recalltrace
+WorkingDirectory=/opt/recalltrace
+EnvironmentFile=/etc/recalltrace/recalltrace.env
+ExecStart=/opt/recalltrace/.venv/bin/uvicorn recalltrace.main:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --no-access-log \
+    --no-proxy-headers
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+KillSignal=SIGTERM
+
+# Process hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadWritePaths=/var/lib/recalltrace
+StateDirectory=recalltrace
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

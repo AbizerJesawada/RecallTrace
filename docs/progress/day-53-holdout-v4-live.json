@@ -1,0 +1,2113 @@
+{
+  "dataset": "data\\evaluation\\lifecycle_holdout_v4.json",
+  "dataset_sha256": "fdf8be033c70ea3a7a140a34a27a8f8d41269bd8f49b4b3eb024340da438b233",
+  "split": "holdout",
+  "domains": [
+    "equipment",
+    "membership"
+  ],
+  "case_count": 19,
+  "retrieval": {
+    "precision": 0.7222222222222222,
+    "recall": 1.0,
+    "selected": 18,
+    "relevant_found": 13,
+    "relevant_total": 13,
+    "cases": 19
+  },
+  "paths": {
+    "no_memory": {
+      "correct": 8,
+      "incorrect": 11,
+      "failed": 0
+    },
+    "fixed_retrieval": {
+      "correct": 12,
+      "incorrect": 6,
+      "failed": 1
+    },
+    "agent_selected": {
+      "correct": 11,
+      "incorrect": 7,
+      "failed": 1
+    }
+  },
+  "usage": {
+    "agent": {
+      "elapsed_seconds": 70.076,
+      "model_calls": 58,
+      "planner_tokens": 13371,
+      "answer_tokens": 4824
+    },
+    "fixed_retrieval": {
+      "elapsed_seconds": 31.5272,
+      "tokens": 4483
+    },
+    "note": "Fake-control token counts are None because the availability oracle makes no model call."
+  },
+  "dependency": null,
+  "cases": [
+    {
+      "domain": "membership",
+      "case_id": "membership-start",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-start"
+      ],
+      "retrieved_ids": [
+        "m-start"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "included",
+          "score": 1.104562,
+          "content_terms": [
+            "join"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.002675199997611344,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "When did MEMBER-330 join?"
+        ],
+        "error": null,
+        "tokens": 202,
+        "elapsed_seconds": 10.1945
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-01-10",
+        "correct": true,
+        "cited_ids": [
+          "m-start"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 251,
+        "elapsed_seconds": 1.6272
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "2026-01-10",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 688,
+        "answer_tokens": 251,
+        "elapsed_seconds": 3.5929,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-tier",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-tier"
+      ],
+      "retrieved_ids": [
+        "m-tier"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "included",
+          "score": 1.323047,
+          "content_terms": [
+            "plan"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.00247119995765388,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "Which plan is MEMBER-330 on?"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.5264
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "Gold",
+        "correct": false,
+        "cited_ids": [
+          "m-tier"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 224,
+        "elapsed_seconds": 1.2098
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "Gold",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 689,
+        "answer_tokens": 224,
+        "elapsed_seconds": 3.1681,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-fee",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-fee"
+      ],
+      "retrieved_ids": [
+        "m-fee"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "included",
+          "score": 2.209124,
+          "content_terms": [
+            "cost",
+            "monthly"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001027699967380613,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "What is MEMBER-330's monthly fee?"
+        ],
+        "error": null,
+        "tokens": 206,
+        "elapsed_seconds": 1.4618
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "40 dollars",
+        "correct": true,
+        "cited_ids": [
+          "m-fee"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 244,
+        "elapsed_seconds": 1.5029
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "40 dollars",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 696,
+        "answer_tokens": 244,
+        "elapsed_seconds": 3.528,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-fee",
+        "m-tier"
+      ],
+      "retrieved_ids": [
+        "m-fee",
+        "m-tier"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "included",
+          "score": 2.209124,
+          "content_terms": [
+            "cost",
+            "monthly"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "included",
+          "score": 1.323047,
+          "content_terms": [
+            "plan"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0011094000074081123,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "plan name for MEMBER-330",
+          "monthly fee for MEMBER-330"
+        ],
+        "error": null,
+        "tokens": 218,
+        "elapsed_seconds": 1.631
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "MEMBER-330 is on the Gold plan and the monthly fee is 40 dollars.",
+        "correct": false,
+        "cited_ids": [
+          "m-fee",
+          "m-tier"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 301,
+        "elapsed_seconds": 1.7921
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "MEMBER-330 is on the Gold plan and the monthly fee is 40 dollars.",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 781,
+        "answer_tokens": 302,
+        "elapsed_seconds": 4.1489,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-paraphrase-price",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-fee"
+      ],
+      "retrieved_ids": [
+        "m-fee"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "included",
+          "score": 2.209124,
+          "content_terms": [
+            "cost",
+            "monthly"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001033600012306124,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "price that MEMBER-330 pays monthly"
+        ],
+        "error": null,
+        "tokens": 207,
+        "elapsed_seconds": 1.5199
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "40 dollars",
+        "correct": true,
+        "cited_ids": [
+          "m-fee"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 244,
+        "elapsed_seconds": 1.4701
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "40 dollars",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 688,
+        "answer_tokens": 244,
+        "elapsed_seconds": 3.3291,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-expired-tier",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [
+        "m-start",
+        "m-tier"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "m-start",
+        "m-tier"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "included",
+          "score": 1.265157,
+          "content_terms": [],
+          "fact_key_terms": [
+            "tier"
+          ]
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "included",
+          "score": 1.104562,
+          "content_terms": [
+            "2026"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0010700999991968274,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "What tier was MEMBER-330 on before 2026?"
+        ],
+        "error": null,
+        "tokens": 217,
+        "elapsed_seconds": 1.6077
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "Gold",
+        "correct": false,
+        "cited_ids": [
+          "m-tier"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 322,
+        "elapsed_seconds": 2.1358
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "Gold",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 4,
+        "planner_tokens": 1445,
+        "answer_tokens": 326,
+        "elapsed_seconds": 5.3935,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-future-expiry",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0010520999785512686,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When does MEMBER-330 expire?"
+        ],
+        "error": null,
+        "tokens": 204,
+        "elapsed_seconds": 1.4866
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When does MEMBER-330 expire?"
+        ],
+        "error": null,
+        "tokens": 204,
+        "elapsed_seconds": 1.4573
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 617,
+        "answer_tokens": 204,
+        "elapsed_seconds": 3.2761,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-missing-locker",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009691999875940382,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "MEMBER-330's locker code"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.5041
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "MEMBER-330's locker code"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.4873
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 611,
+        "answer_tokens": 205,
+        "elapsed_seconds": 3.2979,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009880000143311918,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "Which plan is MEMBER-902 on?"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.4954
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "Which plan is MEMBER-902 on?"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.4342
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 561,
+        "answer_tokens": 205,
+        "elapsed_seconds": 3.266,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "membership",
+      "case_id": "membership-other-subject",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "m-other"
+      ],
+      "retrieved_ids": [
+        "m-other"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "m-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-fee",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-future-expiry",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-missing-locker",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-old-tier",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-start",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-tier",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "m-other",
+          "version": 1,
+          "reason": "included",
+          "score": 0.575364,
+          "content_terms": [
+            "cost",
+            "monthly"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0012169000110588968,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "What is MEMBER-441's monthly fee?"
+        ],
+        "error": null,
+        "tokens": 206,
+        "elapsed_seconds": 1.469
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "55 dollars",
+        "correct": true,
+        "cited_ids": [
+          "m-other"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 243,
+        "elapsed_seconds": 1.5112
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "55 dollars",
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 617,
+        "answer_tokens": 243,
+        "elapsed_seconds": 3.4543,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-last",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "e-last"
+      ],
+      "retrieved_ids": [
+        "e-interval",
+        "e-last"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "e-interval"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "included",
+          "score": 1.470792,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": [
+            "last"
+          ]
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 0.425003,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0014702000189572573,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "When was RIG-14 last inspected?"
+        ],
+        "error": null,
+        "tokens": 209,
+        "elapsed_seconds": 1.5344
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "2026-10-02",
+        "correct": true,
+        "cited_ids": [
+          "e-last"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 299,
+        "elapsed_seconds": 1.6794
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "RIG-14 was inspected on 2026-10-02.",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 745,
+        "answer_tokens": 289,
+        "elapsed_seconds": 3.4814,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-interval",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "e-interval"
+      ],
+      "retrieved_ids": [
+        "e-interval",
+        "e-last"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "e-last"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 1.311923,
+          "content_terms": [
+            "inspect",
+            "require"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "included",
+          "score": 0.457883,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0010711000068113208,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "How often does RIG-14 need inspection?"
+        ],
+        "error": null,
+        "tokens": 211,
+        "elapsed_seconds": 1.5656
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "RIG-14 needs inspection every 90 days.",
+        "correct": false,
+        "cited_ids": [
+          "e-interval"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 294,
+        "elapsed_seconds": 1.5628
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "RIG-14 needs inspection every 90 days.",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 752,
+        "answer_tokens": 296,
+        "elapsed_seconds": 3.847,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-two-facts",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "e-interval",
+        "e-last"
+      ],
+      "retrieved_ids": [
+        "e-interval",
+        "e-last"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 1.311923,
+          "content_terms": [
+            "inspect",
+            "require"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "included",
+          "score": 0.457883,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.001534300041384995,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "When was RIG-14 inspected? How often does it need inspection?"
+        ],
+        "error": null,
+        "tokens": 222,
+        "elapsed_seconds": 1.6899
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "RIG-14 was inspected on 2026-10-02 and needs inspection every 90 days.",
+        "correct": false,
+        "cited_ids": [
+          "e-interval",
+          "e-last"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 314,
+        "elapsed_seconds": 1.867
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "RIG-14 was inspected on 2026-10-02 and needs inspection every 90 days.",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 767,
+        "answer_tokens": 328,
+        "elapsed_seconds": 4.3138,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-paraphrase-cadence",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "e-interval"
+      ],
+      "retrieved_ids": [
+        "e-interval",
+        "e-last"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [
+        "e-last"
+      ],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "included",
+          "score": 0.457883,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": []
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "included",
+          "score": 0.425003,
+          "content_terms": [
+            "inspect"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0010173000046052039,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "upkeep cadence for RIG-14"
+        ],
+        "error": null,
+        "tokens": 212,
+        "elapsed_seconds": 1.5431
+      },
+      "fixed_retrieval": {
+        "status": null,
+        "answer": null,
+        "correct": null,
+        "cited_ids": [],
+        "missing_information": [],
+        "error": "OllamaTaskError",
+        "tokens": null,
+        "elapsed_seconds": 2.2474
+      },
+      "agent_selected": {
+        "status": null,
+        "answer": null,
+        "correct": null,
+        "error": "Ollama returned an inconsistent task answer.",
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 754,
+        "answer_tokens": 330,
+        "elapsed_seconds": 4.2008,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-expired-tech",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009772999910637736,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "Who repaired RIG-14 in 2025?"
+        ],
+        "error": null,
+        "tokens": 215,
+        "elapsed_seconds": 1.6025
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "Who repaired RIG-14 in 2025?"
+        ],
+        "error": null,
+        "tokens": 215,
+        "elapsed_seconds": 1.562
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 608,
+        "answer_tokens": 215,
+        "elapsed_seconds": 3.4603,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-retirement",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0023030000156722963,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When does RIG-14 retire?"
+        ],
+        "error": null,
+        "tokens": 207,
+        "elapsed_seconds": 1.5243
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When does RIG-14 retire?"
+        ],
+        "error": null,
+        "tokens": 207,
+        "elapsed_seconds": 1.4766
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 593,
+        "answer_tokens": 207,
+        "elapsed_seconds": 3.3875,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-missing-serial",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "not_yet_valid"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "missing_source"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "expired"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "no_lexical_match"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "no_lexical_match"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0010878000175580382,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "RIG-14's serial number"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.4606
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "RIG-14's serial number"
+        ],
+        "error": null,
+        "tokens": 205,
+        "elapsed_seconds": 1.4162
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 592,
+        "answer_tokens": 205,
+        "elapsed_seconds": 3.2599,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-conflict",
+      "expected_status": "needs_information",
+      "relevant_ids": [],
+      "retrieved_ids": [],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "conflicting_fact"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "conflicting_fact"
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.000957300013396889,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When was RIG-33 inspected? The evidence provided does not contain any information about RIG-33 or its inspection date.",
+          "status_needed_information",
+          "status_needs_information"
+        ],
+        "error": null,
+        "tokens": 232,
+        "elapsed_seconds": 2.0965
+      },
+      "fixed_retrieval": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "cited_ids": [],
+        "missing_information": [
+          "When was RIG-33 inspected? The evidence provided does not contain any information about RIG-33 or its inspection date.",
+          "status\": \"needs_information\"}   (Note: The JSON must be valid; the placeholder text must be corrected. However, per instruction, we must output only the JSON object with fields as described? The instruction says:"
+        ],
+        "error": null,
+        "tokens": 265,
+        "elapsed_seconds": 2.649
+      },
+      "agent_selected": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": true,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 564,
+        "answer_tokens": 265,
+        "elapsed_seconds": 4.5146,
+        "active_memory_writes": 0
+      }
+    },
+    {
+      "domain": "equipment",
+      "case_id": "equipment-other-subject",
+      "expected_status": "answered",
+      "relevant_ids": [
+        "e-other"
+      ],
+      "retrieved_ids": [
+        "e-other"
+      ],
+      "context_omissions": [],
+      "irrelevant_ids": [],
+      "retrieval_trace": [
+        {
+          "memory_id": "e-conflict-a",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-conflict-b",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-future-retire",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-interval",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-last",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-missing-serial",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-noise",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-old-tech",
+          "version": 1,
+          "reason": "wrong_subject"
+        },
+        {
+          "memory_id": "e-other",
+          "version": 1,
+          "reason": "included",
+          "score": 0.575364,
+          "content_terms": [
+            "inspect",
+            "require"
+          ],
+          "fact_key_terms": []
+        }
+      ],
+      "retrieval_elapsed_seconds": 0.0009969000238925219,
+      "dependencies": null,
+      "no_memory": {
+        "status": "needs_information",
+        "answer": null,
+        "correct": false,
+        "cited_ids": [],
+        "missing_information": [
+          "How often does RIG-21 need inspection?"
+        ],
+        "error": null,
+        "tokens": 211,
+        "elapsed_seconds": 1.5485
+      },
+      "fixed_retrieval": {
+        "status": "answered",
+        "answer": "RIG-21 needs inspection every 30 days.",
+        "correct": false,
+        "cited_ids": [
+          "e-other"
+        ],
+        "missing_information": [],
+        "error": null,
+        "tokens": 241,
+        "elapsed_seconds": 1.4389
+      },
+      "agent_selected": {
+        "status": "answered",
+        "answer": "RIG-21 needs inspection every 30 days.",
+        "correct": false,
+        "error": null,
+        "tools": [
+          "retrieve",
+          "answer"
+        ],
+        "model_calls": 3,
+        "planner_tokens": 603,
+        "answer_tokens": 241,
+        "elapsed_seconds": 3.1559,
+        "active_memory_writes": 0
+      }
+    }
+  ],
+  "mode": "live_ollama",
+  "limitations": "Development-only synthetic labels; no independent human adjudication. Fake mode tests evidence availability and plumbing, not answer quality or autonomous tool choices. Live exact-answer scoring is deliberately strict. No memory writes leave the in-memory database."
+}

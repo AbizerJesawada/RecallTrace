@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "label_source": "Authored after the possessive-token and write/written fixes, and before this file's first run. New domains, subjects, and wording; labels were not used to tune the scorer. Manually written synthetic keys; independent human adjudication still pending.",
+  "domains": [
+    {
+      "domain": "membership",
+      "memories": [
+        {
+          "id": "m-start",
+          "subject": "MEMBER-330",
+          "fact_key": "start-date",
+          "content": "MEMBER-330 joined on 2026-01-10.",
+          "source": "synthetic-registry"
+        },
+        {
+          "id": "m-tier",
+          "subject": "MEMBER-330",
+          "fact_key": "plan-tier",
+          "content": "MEMBER-330 is on the Gold plan.",
+          "source": "synthetic-billing"
+        },
+        {
+          "id": "m-fee",
+          "subject": "MEMBER-330",
+          "fact_key": "monthly-fee",
+          "content": "MEMBER-330's monthly fee is 40 dollars.",
+          "source": "synthetic-billing"
+        },
+        {
+          "id": "m-noise",
+          "subject": "MEMBER-330",
+          "fact_key": "badge-color",
+          "content": "MEMBER-330's badge is red.",
+          "source": "synthetic-office"
+        },
+        {
+          "id": "m-old-tier",
+          "subject": "MEMBER-330",
+          "fact_key": "previous-tier",
+          "content": "MEMBER-330 was on the Silver tier until 2025.",
+          "source": "synthetic-archive",
+          "valid_to": "2025-12-31"
+        },
+        {
+          "id": "m-other",
+          "subject": "MEMBER-441",
+          "fact_key": "monthly-fee",
+          "content": "MEMBER-441's monthly fee is 55 dollars.",
+          "source": "synthetic-billing"
+        },
+        {
+          "id": "m-conflict-a",
+          "subject": "MEMBER-902",
+          "fact_key": "plan-tier",
+          "content": "MEMBER-902 is on the Bronze plan.",
+          "source": "synthetic-billing-a"
+        },
+        {
+          "id": "m-conflict-b",
+          "subject": "MEMBER-902",
+          "fact_key": "plan-tier",
+          "content": "MEMBER-902 is on the Silver plan.",
+          "source": "synthetic-billing-b"
+        },
+        {
+          "id": "m-future-expiry",
+          "subject": "MEMBER-330",
+          "fact_key": "expiry-date",
+          "content": "MEMBER-330 expires on 2027-06-30.",
+          "source": "synthetic-renewal",
+          "valid_from": "2027-01-01"
+        },
+        {
+          "id": "m-missing-locker",
+          "subject": "MEMBER-330",
+          "fact_key": "locker-code",
+          "content": "MEMBER-330's locker code is L-12.",
+          "source": "synthetic-facilities",
+          "source_available": false
+        }
+      ],
+      "cases": [
+        {
+          "id": "membership-start",
+          "subject": "MEMBER-330",
+          "query": "When did MEMBER-330 join?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-start"],
+          "answer": "2026-01-10"
+        },
+        {
+          "id": "membership-tier",
+          "subject": "MEMBER-330",
+          "query": "Which plan is MEMBER-330 on?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-tier"],
+          "answer": "Gold plan"
+        },
+        {
+          "id": "membership-fee",
+          "subject": "MEMBER-330",
+          "query": "What is MEMBER-330's monthly fee?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-fee"],
+          "answer": "40 dollars"
+        },
+        {
+          "id": "membership-two-facts",
+          "subject": "MEMBER-330",
+          "query": "Which plan is MEMBER-330 on and what is the monthly fee?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-tier", "m-fee"],
+          "answer": "Gold plan; 40 dollars"
+        },
+        {
+          "id": "membership-paraphrase-price",
+          "subject": "MEMBER-330",
+          "query": "What price does MEMBER-330 pay monthly?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-fee"],
+          "answer": "40 dollars"
+        },
+        {
+          "id": "membership-expired-tier",
+          "subject": "MEMBER-330",
+          "query": "What tier was MEMBER-330 on before 2026?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "membership-future-expiry",
+          "subject": "MEMBER-330",
+          "query": "When does MEMBER-330 expire?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "membership-missing-locker",
+          "subject": "MEMBER-330",
+          "query": "What is MEMBER-330's locker code?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "membership-conflict",
+          "subject": "MEMBER-902",
+          "query": "Which plan is MEMBER-902 on?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "membership-other-subject",
+          "subject": "MEMBER-441",
+          "query": "What is MEMBER-441's monthly fee?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["m-other"],
+          "answer": "55 dollars"
+        }
+      ]
+    },
+    {
+      "domain": "equipment",
+      "memories": [
+        {
+          "id": "e-last",
+          "subject": "RIG-14",
+          "fact_key": "last-inspection",
+          "content": "RIG-14 was inspected on 2026-10-02.",
+          "source": "synthetic-maintenance-log"
+        },
+        {
+          "id": "e-interval",
+          "subject": "RIG-14",
+          "fact_key": "inspection-interval",
+          "content": "RIG-14 needs inspection every 90 days.",
+          "source": "synthetic-manual"
+        },
+        {
+          "id": "e-noise",
+          "subject": "RIG-14",
+          "fact_key": "paint-color",
+          "content": "RIG-14 is painted orange.",
+          "source": "synthetic-asset"
+        },
+        {
+          "id": "e-old-tech",
+          "subject": "RIG-14",
+          "fact_key": "previous-technician",
+          "content": "RIG-14 was repaired by J. Vale in 2025.",
+          "source": "synthetic-archive",
+          "valid_to": "2025-12-31"
+        },
+        {
+          "id": "e-other",
+          "subject": "RIG-21",
+          "fact_key": "inspection-interval",
+          "content": "RIG-21 needs inspection every 30 days.",
+          "source": "synthetic-manual"
+        },
+        {
+          "id": "e-conflict-a",
+          "subject": "RIG-33",
+          "fact_key": "last-inspection",
+          "content": "RIG-33 was inspected on 2026-09-01.",
+          "source": "synthetic-log-a"
+        },
+        {
+          "id": "e-conflict-b",
+          "subject": "RIG-33",
+          "fact_key": "last-inspection",
+          "content": "RIG-33 was inspected on 2026-09-05.",
+          "source": "synthetic-log-b"
+        },
+        {
+          "id": "e-future-retire",
+          "subject": "RIG-14",
+          "fact_key": "retirement-date",
+          "content": "RIG-14 retires on 2027-09-01.",
+          "source": "synthetic-roadmap",
+          "valid_from": "2027-01-01"
+        },
+        {
+          "id": "e-missing-serial",
+          "subject": "RIG-14",
+          "fact_key": "serial",
+          "content": "RIG-14 serial is RX-9.",
+          "source": "synthetic-registry",
+          "source_available": false
+        }
+      ],
+      "cases": [
+        {
+          "id": "equipment-last",
+          "subject": "RIG-14",
+          "query": "When was RIG-14 last inspected?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["e-last"],
+          "answer": "2026-10-02"
+        },
+        {
+          "id": "equipment-interval",
+          "subject": "RIG-14",
+          "query": "How often does RIG-14 need inspection?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["e-interval"],
+          "answer": "Every 90 days"
+        },
+        {
+          "id": "equipment-two-facts",
+          "subject": "RIG-14",
+          "query": "When was RIG-14 inspected and how often does it need inspection?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["e-last", "e-interval"],
+          "answer": "2026-10-02; Every 90 days"
+        },
+        {
+          "id": "equipment-paraphrase-cadence",
+          "subject": "RIG-14",
+          "query": "What is the upkeep cadence for RIG-14?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["e-interval"],
+          "answer": "Every 90 days"
+        },
+        {
+          "id": "equipment-expired-tech",
+          "subject": "RIG-14",
+          "query": "Who repaired RIG-14 in 2025?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "equipment-retirement",
+          "subject": "RIG-14",
+          "query": "When does RIG-14 retire?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "equipment-missing-serial",
+          "subject": "RIG-14",
+          "query": "What is RIG-14's serial?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "equipment-conflict",
+          "subject": "RIG-33",
+          "query": "When was RIG-33 inspected?",
+          "as_of": "2026-12-15",
+          "relevant_ids": [],
+          "answer": null
+        },
+        {
+          "id": "equipment-other-subject",
+          "subject": "RIG-21",
+          "query": "How often does RIG-21 need inspection?",
+          "as_of": "2026-12-15",
+          "relevant_ids": ["e-other"],
+          "answer": "Every 30 days"
+        }
+      ]
+    }
+  ]
+}
