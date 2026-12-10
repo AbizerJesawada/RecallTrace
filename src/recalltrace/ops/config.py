@@ -16,6 +16,7 @@ import os
 import platform
 from pathlib import Path
 from typing import Literal, Mapping
+from urllib.parse import urlparse
 
 from recalltrace import __version__
 from recalltrace.reliability.security import parse_api_keys, parse_trusted_proxies
@@ -207,16 +208,36 @@ def validate_deployment(
             )
         )
 
-    backend = source.get("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower()
-    if backend != "sqlite":
+    backend = source.get("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower() or "memory"
+    if backend not in {"memory", "sqlite", "redis"}:
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "invalid_rate_limit_backend",
+                "RECALLTRACE_RATE_LIMIT_BACKEND must be memory, sqlite, or redis.",
+            )
+        )
+    elif backend == "memory":
         issues.append(
             Issue(
                 "warning",
                 "limiter_not_shared",
                 "RECALLTRACE_RATE_LIMIT_BACKEND=sqlite shares one window across "
-                "worker processes on this host. The default is per process.",
+                "worker processes on one host; redis shares it across machines. "
+                "The default is per process.",
             )
         )
+    elif backend == "redis":
+        redis_url = source.get("RECALLTRACE_REDIS_URL", "redis://127.0.0.1:6379/0").strip()
+        parsed = urlparse(redis_url)
+        if parsed.scheme not in {"redis", "rediss"} or not parsed.hostname:
+            issues.append(
+                Issue(
+                    "error" if production else "warning",
+                    "invalid_redis_url",
+                    "RECALLTRACE_REDIS_URL must be a redis:// or rediss:// URL with a host.",
+                )
+            )
 
     if _truthy(source.get("RECALLTRACE_TRUST_PROXY")) and not _truthy(source.get("RECALLTRACE_REQUIRE_HTTPS")):
         issues.append(

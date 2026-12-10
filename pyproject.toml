@@ -11,10 +11,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "fakeredis[lua]==2.41.0",
     "mypy==2.4.1",
     "pip-audit==2.10.1",
     "pytest==9.1.1",
     "ruff==0.17.6",
+]
+redis = [
+    "redis==8.2.0",
 ]
 laya = [
     "laya>=0.3.21,<0.4",

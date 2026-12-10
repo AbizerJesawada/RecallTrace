@@ -41,12 +41,12 @@ it is still lexical; the fresh v4 holdout found every labelled note at precision
 The static [showcase](showcase.md) is a separate, prerecorded React bundle.
 It never calls the API or writes memory. The local interactive React workspace
 uses the FastAPI backend and SQLite. It offers optional shared/per-principal
-keys with subject and `read`/`write`/`admin` scopes, a per-process or shared
-SQLite rate limiter, auth-failure throttling, payload caps, optional HTTPS/HSTS
-enforcement, and a host allowlist. Under `RECALLTRACE_ENV=production` the API
-refuses to start without auth, HTTPS, HSTS, a host allowlist, and a rate limit.
-It still has **no identity provider, encryption at rest, cross-machine limiter,
-or per-tenant isolation**. Do not expose that workspace to the public internet
+keys with subject and `read`/`write`/`admin` scopes, a per-process, host-shared
+SQLite, or cluster-wide Redis rate limiter, auth-failure throttling, payload
+caps, optional HTTPS/HSTS enforcement, and a host allowlist. Under
+`RECALLTRACE_ENV=production` the API refuses to start without auth, HTTPS, HSTS,
+a host allowlist, and a rate limit. It still has **no identity provider,
+encryption at rest, or per-tenant isolation**, and Redis failover is external. Do not expose that workspace to the public internet
 or ingest real customer data. See the [security guide](security.md) and
 [deployment runbook](deployment.md).
 

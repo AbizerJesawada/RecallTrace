@@ -19,7 +19,7 @@ Out of scope (not claimed):
 
 - a real identity provider, per-user accounts, or OAuth/OIDC;
 - encryption at rest, key management, or secret rotation automation;
-- multi-machine rate limiting;
+- automatic Redis failover or a managed rate-limit service;
 - a public internet deployment with real customer data;
 - malicious insiders with host access;
 - content-level prompt-injection defence beyond treating evidence as data.
@@ -35,6 +35,7 @@ Out of scope (not claimed):
 | Action scope | `actions` | `read`, `write`, `admin`; admin implies write implies read. |
 | Rate limit | `RECALLTRACE_RATE_LIMIT` | Per-client requests per minute. |
 | Shared limiter | `RECALLTRACE_RATE_LIMIT_BACKEND=sqlite` | SQLite-backed window shared across processes on one host. |
+| Cluster limiter | `RECALLTRACE_RATE_LIMIT_BACKEND=redis` | Optional Redis sorted-set window shared across machines. Requires `recalltrace[redis]` and `RECALLTRACE_REDIS_URL`. |
 | Auth throttle | `RECALLTRACE_AUTH_FAILURE_LIMIT` | Failed attempts per minute per client before `429`. |
 | Payload cap | `RECALLTRACE_MAX_REQUEST_BYTES` | `413` above the limit (Content-Length based). |
 | Transport | `RECALLTRACE_REQUIRE_HTTPS`, `RECALLTRACE_TRUST_PROXY` | Rejects non-HTTPS non-probe requests with `426`. |
@@ -57,6 +58,10 @@ $env:RECALLTRACE_API_KEYS = '{
 $env:RECALLTRACE_RATE_LIMIT = "120"
 $env:RECALLTRACE_RATE_LIMIT_BACKEND = "sqlite"
 $env:RECALLTRACE_RATE_LIMIT_DB = "data/rate-limit.db"
+# For a multi-machine deployment instead:
+# $env:RECALLTRACE_RATE_LIMIT_BACKEND = "redis"
+# $env:RECALLTRACE_REDIS_URL = "rediss://cache.example.test:6379/0"
+# $env:RECALLTRACE_REDIS_PREFIX = "recalltrace:rate:"
 $env:RECALLTRACE_AUTH_FAILURE_LIMIT = "10"
 $env:RECALLTRACE_MAX_REQUEST_BYTES = "1000000"
 $env:RECALLTRACE_REQUIRE_HTTPS = "true"
@@ -120,8 +125,11 @@ procedure, backup/restore commands, and the container and systemd examples.
    cannot spoof `X-Forwarded-*`.
 3. Set `RECALLTRACE_ALLOWED_HOSTS` to the public hostname.
 4. Use per-principal keys with the narrowest `subjects` and `actions` that work.
-5. Enable a request limit. Use the SQLite backend when running multiple workers
-   on one host; it is not a cross-machine limiter.
+5. Enable a request limit. Use `RECALLTRACE_RATE_LIMIT_BACKEND=sqlite` for
+   multiple workers on one host. For multiple machines, install
+   `recalltrace[redis]` and set `RECALLTRACE_RATE_LIMIT_BACKEND=redis` plus
+   `RECALLTRACE_REDIS_URL`. The Redis limiter uses server time and a sorted-set
+   sliding window, so clients do not need synchronized clocks.
 6. Keep the SQLite database and rate-limit file on a private volume, and restrict
    filesystem permissions to the service account.
 7. Run as a non-root user and keep the service on a private network.
@@ -153,8 +161,10 @@ recalltrace.example.test {
 - **Content-Length only.** A chunked request without `Content-Length` is not
   counted by the application layer; the reverse proxy or ASGI server must cap
   body size.
-- **In-process default limiter.** With the default backend, each worker has its
-  own window. The SQLite backend shares one host, not a cluster.
+- **Rate-limit scope depends on the backend.** The default is per process;
+  SQLite shares one host; Redis is optional and requires an available external
+  Redis service. A Redis outage or misconfiguration is not retried silently, so
+  monitor the limiter dependency. Unknown backend names fail startup/preflight.
 - **No encryption at rest.** SQLite files and audit logs are plaintext on disk.
 - **Append-only retention.** Memory versions, proposal snapshots, audit rows, and
   regression revisions intentionally retain historical content. There is no
@@ -176,3 +186,5 @@ recalltrace.example.test {
   and fail-closed configuration.
 - `tests/unit/test_sqlite_rate_limiter.py` — shared window, key separation,
   persistence across instances.
+- `tests/unit/test_redis_rate_limiter.py` — shared Redis window, key separation,
+  reset, backend selection, and unknown-backend rejection.

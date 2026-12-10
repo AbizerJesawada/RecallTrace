@@ -2,6 +2,8 @@
 
 import json
 from hashlib import sha256
+from pathlib import Path
+import tempfile
 
 import pytest
 
@@ -31,7 +33,9 @@ PRODUCTION = {
     "RECALLTRACE_ALLOWED_HOSTS": "recalltrace.example.test",
     "RECALLTRACE_RATE_LIMIT": "120",
     "RECALLTRACE_RATE_LIMIT_BACKEND": "sqlite",
-    "RECALLTRACE_DATABASE_PATH": "/var/lib/recalltrace/recalltrace.db",
+    # The test runs as an unprivileged CI user; use a writable path rather than
+    # relying on a privileged /var/lib installation.
+    "RECALLTRACE_DATABASE_PATH": str(Path(tempfile.gettempdir()) / "recalltrace-preflight.db"),
     "RECALLTRACE_BUILD_SHA": "abc1234",
 }
 
@@ -108,6 +112,27 @@ def test_malformed_api_keys_fail_preflight():
     issues = validate_deployment(env)
     errors = {issue.code for issue in issues if issue.severity == "error"}
     assert "invalid_api_key_config" in errors
+
+
+def test_redis_rate_limit_backend_validates_url_and_is_shared():
+    redis = {
+        **PRODUCTION,
+        "RECALLTRACE_RATE_LIMIT_BACKEND": "redis",
+        "RECALLTRACE_REDIS_URL": "rediss://cache.example.test:6379/0",
+    }
+    issues = validate_deployment(redis)
+    assert [issue for issue in issues if issue.severity == "error"] == []
+    assert not any(issue.code == "limiter_not_shared" for issue in issues)
+
+    invalid = {**redis, "RECALLTRACE_REDIS_URL": "https://cache.example.test"}
+    errors = {issue.code for issue in validate_deployment(invalid) if issue.severity == "error"}
+    assert "invalid_redis_url" in errors
+
+
+def test_unknown_rate_limit_backend_is_rejected():
+    issues = validate_deployment({**PRODUCTION, "RECALLTRACE_RATE_LIMIT_BACKEND": "redsi"})
+    errors = {issue.code for issue in issues if issue.severity == "error"}
+    assert "invalid_rate_limit_backend" in errors
 
 
 def test_unrestricted_and_invalid_proxy_lists_are_reported():

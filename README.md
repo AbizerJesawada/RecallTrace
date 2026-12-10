@@ -22,7 +22,8 @@ optional HTTPS/HSTS enforcement, host and payload limits, and a
 TLS proxy example, hardened systemd unit, fail-closed startup preflight, JSON
 logging, and verified online backup/restore tools. Local Laya advice missed every
 harmful-priority holdout case. There is still no identity provider, encryption
-at rest, cross-machine limiter, or observed public HTTPS deployment. This is a
+at rest, managed Redis failover, or observed public HTTPS deployment; an optional
+Redis backend now provides cross-machine rate limiting. This is a
 research prototype, not a public customer-data service. See the
 [release audit](docs/release-checklist.md).
 

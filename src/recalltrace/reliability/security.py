@@ -21,9 +21,12 @@ the default localhost workflow and the test suite are unchanged.
 * ``RECALLTRACE_API_KEY`` -- a single shared key with full scope, used when
   ``RECALLTRACE_API_KEYS`` is not set.
 * ``RECALLTRACE_RATE_LIMIT`` -- requests per minute per client; ``0`` disables.
-* ``RECALLTRACE_RATE_LIMIT_BACKEND`` -- ``memory`` (default, per process) or
-  ``sqlite`` (shared across processes on one host).
+* ``RECALLTRACE_RATE_LIMIT_BACKEND`` -- ``memory`` (default, per process),
+  ``sqlite`` (shared across processes on one host), or ``redis`` (shared across
+  machines).
 * ``RECALLTRACE_RATE_LIMIT_DB`` -- SQLite path for the shared limiter.
+* ``RECALLTRACE_REDIS_URL`` -- Redis URL for the cluster-wide limiter.
+* ``RECALLTRACE_REDIS_PREFIX`` -- key prefix for the Redis limiter.
 * ``RECALLTRACE_AUTH_FAILURE_LIMIT`` -- failed auth attempts per minute per
   client before returning ``429``; ``0`` disables (default ``10``).
 * ``RECALLTRACE_MAX_REQUEST_BYTES`` -- reject larger bodies with ``413``;
@@ -42,8 +45,8 @@ the default localhost workflow and the test suite are unchanged.
 
 Keys are compared in constant time. Subject scoping is coarse (glob on the
 subject string) and does **not** replace HTTPS, per-request identity, or a real
-identity provider. The SQLite limiter is shared across processes on one host,
-not across machines.
+identity provider. The SQLite limiter is shared across processes on one host.
+The optional Redis limiter coordinates across machines.
 """
 
 from __future__ import annotations
@@ -62,18 +65,21 @@ import string
 import threading
 from collections import defaultdict, deque
 from time import monotonic
+from uuid import uuid4
 
 from fastapi import HTTPException, Request
 
-PROBE_PATHS = frozenset({
-    "/health",
-    "/health/live",
-    "/health/version",
-    "/health/ready",
-    "/docs",
-    "/openapi.json",
-    "/redoc",
-})
+PROBE_PATHS = frozenset(
+    {
+        "/health",
+        "/health/live",
+        "/health/version",
+        "/health/ready",
+        "/docs",
+        "/openapi.json",
+        "/redoc",
+    }
+)
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -145,28 +151,30 @@ def parse_api_keys(raw: str) -> dict[str, Principal]:
         if not key:
             raise ValueError("API keys cannot be empty")
         if key.startswith("sha256:"):
-            digest = key[len("sha256:"):].lower()
+            digest = key[len("sha256:") :].lower()
             if len(digest) != 64 or any(char not in string.hexdigits for char in digest):
                 raise ValueError("sha256 key entries need 64 hex characters")
         if not isinstance(value, dict):
             raise ValueError("Each API key entry must be an object")
         subjects = value.get("subjects")
         if subjects is not None:
-            if not isinstance(subjects, list) or not subjects or not all(
-                isinstance(item, str) and item.strip() for item in subjects
+            if (
+                not isinstance(subjects, list)
+                or not subjects
+                or not all(isinstance(item, str) and item.strip() for item in subjects)
             ):
                 raise ValueError("subjects must be a non-empty list of patterns")
             subjects = tuple(item.strip() for item in subjects)
         actions = value.get("actions")
         if actions is not None:
-            if not isinstance(actions, list) or not actions or not all(
-                isinstance(item, str) and item in VALID_ACTIONS for item in actions
+            if (
+                not isinstance(actions, list)
+                or not actions
+                or not all(isinstance(item, str) and item in VALID_ACTIONS for item in actions)
             ):
                 raise ValueError("actions must be a non-empty list of read/write/admin")
             actions = _expand_actions(actions)
-        keys[key] = Principal(
-            str(value.get("principal") or f"key-{index}"), subjects, actions
-        )
+        keys[key] = Principal(str(value.get("principal") or f"key-{index}"), subjects, actions)
     return keys
 
 
@@ -205,7 +213,7 @@ def authenticate(request: Request) -> Principal | None:
         # Iterate every key so a wrong key does not short-circuit on position.
         for candidate, principal in keys.items():
             if candidate.startswith("sha256:"):
-                if hmac.compare_digest(presented_digest, candidate[len("sha256:"):].lower()):
+                if hmac.compare_digest(presented_digest, candidate[len("sha256:") :].lower()):
                     match = principal
             elif hmac.compare_digest(presented, candidate):
                 match = principal
@@ -282,9 +290,7 @@ def parse_trusted_proxies(raw: str) -> tuple:
         try:
             networks.append(ip_network(item, strict=False))
         except ValueError as error:
-            raise ValueError(
-                f"Invalid RECALLTRACE_TRUSTED_PROXIES entry: {item}"
-            ) from error
+            raise ValueError(f"Invalid RECALLTRACE_TRUSTED_PROXIES entry: {item}") from error
     return tuple(networks)
 
 
@@ -363,14 +369,8 @@ class SqliteRateLimiter:
         if parent and not parent.exists():
             parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as connection:
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS rate_limit_events ("
-                "key TEXT NOT NULL, at REAL NOT NULL)"
-            )
-            connection.execute(
-                "CREATE INDEX IF NOT EXISTS ix_rate_limit_key_at "
-                "ON rate_limit_events (key, at)"
-            )
+            connection.execute("CREATE TABLE IF NOT EXISTS rate_limit_events (key TEXT NOT NULL, at REAL NOT NULL)")
+            connection.execute("CREATE INDEX IF NOT EXISTS ix_rate_limit_key_at ON rate_limit_events (key, at)")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
@@ -392,14 +392,10 @@ class SqliteRateLimiter:
             count = int(row[0] or 0)
             oldest = row[1]
             if count >= limit:
-                retry_after = (
-                    max(1, int(window_seconds - (now - oldest))) if oldest else 1
-                )
+                retry_after = max(1, int(window_seconds - (now - oldest))) if oldest else 1
                 connection.execute("COMMIT")
                 return False, retry_after
-            connection.execute(
-                "INSERT INTO rate_limit_events (key, at) VALUES (?, ?)", (key, now)
-            )
+            connection.execute("INSERT INTO rate_limit_events (key, at) VALUES (?, ?)", (key, now))
             connection.execute("COMMIT")
             return True, 0
         except Exception:
@@ -416,23 +412,110 @@ class SqliteRateLimiter:
             connection.execute("DELETE FROM rate_limit_events")
 
 
+_REDIS_ALLOW_SCRIPT = """
+local key = KEYS[1]
+local limit = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local member = ARGV[3]
+local t = redis.call('TIME')
+local now = tonumber(t[1]) + tonumber(t[2]) / 1000000
+local cutoff = now - window
+redis.call('ZREMRANGEBYSCORE', key, '-inf', cutoff)
+local count = redis.call('ZCARD', key)
+if count >= limit then
+  local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+  local retry = 1
+  if oldest[2] then
+    retry = math.max(1, math.ceil((tonumber(oldest[2]) + window) - now))
+  end
+  redis.call('PEXPIRE', key, math.ceil(window * 1000))
+  return {0, retry}
+end
+redis.call('ZADD', key, now, member)
+redis.call('PEXPIRE', key, math.ceil(window * 1000))
+return {1, 0}
+"""
+
+
+class RedisRateLimiter:
+    """A cluster-wide sliding-window limiter backed by Redis.
+
+    Redis server time is used for the window so clients on different machines do
+    not need synchronized clocks. Redis is optional; install ``recalltrace[redis]``
+    and set ``RECALLTRACE_RATE_LIMIT_BACKEND=redis``.
+    """
+
+    def __init__(
+        self,
+        url: str,
+        *,
+        prefix: str = "recalltrace:rate:",
+        client=None,
+    ) -> None:
+        if client is None:
+            try:
+                import redis
+            except ImportError as error:  # pragma: no cover - dependency-specific
+                raise RuntimeError(
+                    "Redis rate limiting requires the optional redis package: pip install 'recalltrace[redis]'."
+                ) from error
+            client = redis.Redis.from_url(
+                url,
+                decode_responses=True,
+                socket_connect_timeout=2.0,
+                socket_timeout=2.0,
+            )
+        self._client = client
+        self._prefix = prefix
+        self._script = client.register_script(_REDIS_ALLOW_SCRIPT)
+
+    def allow(self, key: str, limit: int, window_seconds: float = 60.0) -> tuple[bool, int]:
+        allowed, retry_after = self._script(
+            keys=[self._prefix + key],
+            args=[limit, window_seconds, uuid4().hex],
+        )
+        return bool(int(allowed)), int(retry_after)
+
+    def reset(self) -> None:
+        batch: list[str] = []
+        for key in self._client.scan_iter(match=self._prefix + "*"):
+            batch.append(key)
+            if len(batch) >= 100:
+                self._client.delete(*batch)
+                batch.clear()
+        if batch:
+            self._client.delete(*batch)
+
+
 _PROCESS_LIMITER = RateLimiter()
 _AUTH_FAILURE_LIMITER = RateLimiter()
 _SHARED_LIMITERS: dict[str, SqliteRateLimiter] = {}
+_REDIS_LIMITERS: dict[tuple[str, str], RedisRateLimiter] = {}
 _SHARED_LOCK = threading.Lock()
 
 
-def active_rate_limiter() -> RateLimiter | SqliteRateLimiter:
+def active_rate_limiter() -> RateLimiter | SqliteRateLimiter | RedisRateLimiter:
     backend = os.getenv("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower()
-    if backend != "sqlite":
+    if backend == "memory":
         return _PROCESS_LIMITER
-    path = os.getenv("RECALLTRACE_RATE_LIMIT_DB", "data/rate-limit.db").strip()
-    with _SHARED_LOCK:
-        limiter = _SHARED_LIMITERS.get(path)
-        if limiter is None:
-            limiter = SqliteRateLimiter(path)
-            _SHARED_LIMITERS[path] = limiter
-        return limiter
+    if backend == "sqlite":
+        path = os.getenv("RECALLTRACE_RATE_LIMIT_DB", "data/rate-limit.db").strip()
+        with _SHARED_LOCK:
+            sqlite_limiter = _SHARED_LIMITERS.get(path)
+            if sqlite_limiter is None:
+                sqlite_limiter = SqliteRateLimiter(path)
+                _SHARED_LIMITERS[path] = sqlite_limiter
+            return sqlite_limiter
+    if backend == "redis":
+        url = os.getenv("RECALLTRACE_REDIS_URL", "redis://127.0.0.1:6379/0").strip()
+        prefix = os.getenv("RECALLTRACE_REDIS_PREFIX", "recalltrace:rate:").strip() or "recalltrace:rate:"
+        with _SHARED_LOCK:
+            redis_limiter = _REDIS_LIMITERS.get((url, prefix))
+            if redis_limiter is None:
+                redis_limiter = RedisRateLimiter(url, prefix=prefix)
+                _REDIS_LIMITERS[(url, prefix)] = redis_limiter
+            return redis_limiter
+    raise ValueError(f"Unsupported RECALLTRACE_RATE_LIMIT_BACKEND: {backend!r}")
 
 
 def auth_failure_limiter() -> RateLimiter:

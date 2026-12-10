@@ -7,7 +7,7 @@ before/after preservation tests, human-confirmed reusable regression tests with
 audited retirement/reconfirmation, safety gates, rollback, a localhost review
 workspace, and an isolated synthetic static showcase.
 
-Local checks passed: 532 backend tests, 94 frontend unit tests, seven normal
+Local checks passed: 542 backend tests, 96 frontend unit tests, seven normal
 Chromium end-to-end tests, one isolated static-showcase browser test, `ruff`,
 targeted `mypy`, `prettier --check`, `pip-audit`, and both frontend builds. The [held-out evaluation](evaluation-results.md) did **not**
 meet its predeclared demo criteria: retrieval found 6/10 required notes and
@@ -31,9 +31,10 @@ The [static showcase](showcase.md) and [recorded walkthrough](walkthrough.md)
 contain synthetic, precomputed data only. The interactive API must stay on
 localhost with synthetic data. Day 54 added action-scoped keys (`read`/`write`/
 `admin`), a shared SQLite rate limiter, auth-failure throttling, payload caps,
-optional HTTPS/HSTS enforcement, and a host allowlist. It still has **no real
-identity provider, encryption at rest, cross-machine limiter, or observed public
-HTTPS deployment**. Day 55 added a non-root container image, a compose stack with
+optional HTTPS/HSTS enforcement, a host allowlist, and an optional Redis backend
+for cross-machine rate limiting. It still has **no real identity provider,
+encryption at rest, managed Redis failover, or observed public HTTPS
+deployment**. Day 55 added a non-root container image, a compose stack with
 optional Ollama and TLS profiles, a hardened systemd unit, fail-closed startup
 preflight under `RECALLTRACE_ENV=production`, JSON logging, `/health/live` and
 `/health/version`, and digest-verified online backup/restore tools. Forwarded

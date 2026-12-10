@@ -19,7 +19,9 @@ services:
       RECALLTRACE_AUDIT_PATH: /data/reliability-audit.jsonl
       RECALLTRACE_RATE_LIMIT_DB: /data/rate-limit.db
       RECALLTRACE_SCENARIO_DIRECTORY: /app/data/scenarios
-      RECALLTRACE_RATE_LIMIT_BACKEND: sqlite
+      RECALLTRACE_RATE_LIMIT_BACKEND: ${RECALLTRACE_RATE_LIMIT_BACKEND:-sqlite}
+      RECALLTRACE_REDIS_URL: ${RECALLTRACE_REDIS_URL:-redis://redis:6379/0}
+      RECALLTRACE_REDIS_PREFIX: ${RECALLTRACE_REDIS_PREFIX:-recalltrace:rate:}
       RECALLTRACE_ENABLE_ADMIN_WRITES: "false"
       RECALLTRACE_TRUSTED_PROXIES: ${RECALLTRACE_TRUSTED_PROXIES:-172.16.0.0/12}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
@@ -66,6 +68,20 @@ services:
       - "127.0.0.1:11434:11434"
     restart: unless-stopped
 
+  # Optional Redis backend for cross-machine rate limiting. Start with:
+  #   docker compose --profile redis up --build
+  # Set RECALLTRACE_RATE_LIMIT_BACKEND=redis to use it. For a real cluster,
+  # point RECALLTRACE_REDIS_URL at a managed/external Redis instead.
+  redis:
+    image: redis:8-alpine
+    profiles:
+      - redis
+    volumes:
+      - redis-data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
+
   # Optional TLS termination for a real deployment. Replace the hostname in
   # deploy/Caddyfile and point DNS at this host.
   caddy:
@@ -88,3 +104,4 @@ volumes:
   ollama-models:
   caddy-data:
   caddy-config:
+  redis-data:

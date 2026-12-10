@@ -72,8 +72,11 @@ a broken start.
 | `RECALLTRACE_RATE_LIMIT>0` | Bounds request volume per client. |
 
 Warnings (not fatal) cover a per-process limiter, plaintext key material, the
-default database path, an unrestricted proxy list, and a missing build SHA. Run
-the preflight in CI before promoting an image.
+default database path, an unrestricted proxy list, and a missing build SHA.
+Unknown rate-limit backend names and malformed Redis URLs are errors. Run the
+preflight in CI before promoting an image. For the Redis backend, install the
+optional dependency with `pip install 'recalltrace[redis]'` and set
+`RECALLTRACE_REDIS_URL` (default `redis://127.0.0.1:6379/0`).
 
 Both the shipped image and the systemd unit pass `--no-proxy-headers`. Leave
 Uvicorn's own proxy-header rewriting off: the application applies
@@ -153,7 +156,11 @@ no destructive downgrade.
   continue during a write.
 - Multiple workers on one host must share the limiter:
   `RECALLTRACE_RATE_LIMIT_BACKEND=sqlite`.
-- The limiter is per host. It is not a cluster-wide limiter.
+- For multiple machines, use an external Redis and
+  `RECALLTRACE_RATE_LIMIT_BACKEND=redis` with `RECALLTRACE_REDIS_URL`. The
+  optional compose profile starts a local Redis only for development.
+- The default limiter is per process; SQLite is per host; Redis is cluster-wide
+  only when every instance points at the same Redis service.
 - A small deployment fits in 1 CPU / 512 MB. Live Ollama inference needs its own
   memory budget; the compose file reserves 1 GB for the API and does not cap the
   model runtime.
@@ -178,13 +185,14 @@ your collector and treat them as best-effort evidence.
   environment and zero for a fully configured one (covered by tests).
 - Backup, verification, digest mismatch, corrupt file, and restore round-trip
   are covered by tests.
+- The image builds locally; an unconfigured container fails preflight, and a
+  configured container passes `/health/live`, `/health/version`, strict
+  preflight, HTTPS/key rejection, and the direct-admin-write `403` check.
+- Redis and SQLite limiter tests both pass locally.
 
-**Not verified on the development machine:** the Docker image was not built
-because the Docker daemon was not running, and the Caddyfile/systemd unit were
-not executed on Linux. The `container` CI job builds the image and runs a
-production-mode smoke test, so the first real build happens in CI. Do not
-describe the image or the operational examples as "tested" until those runs
-pass.
+**Not verified on the development machine:** the Caddyfile/systemd unit were not
+executed on Linux, and no public HTTPS deployment or multi-machine Redis run has
+been observed. The `container` CI job repeats the image and security smoke test.
 
 ## Non-container host
 
@@ -197,6 +205,7 @@ in front of `127.0.0.1:8000`.
 
 - No identity provider, MFA, session revocation, or per-tenant isolation.
 - No encryption at rest; the SQLite file and logs are plaintext on the volume.
-- No cross-machine rate limiter or shared cache.
+- Cross-machine rate limiting requires an external Redis service; there is no
+  shared cache and no automatic Redis failover.
 - No observed HTTPS deployment on a public hostname or a second-machine run.
 - No independent security review or penetration test.

@@ -26,6 +26,7 @@ jobs:
           src/recalltrace/memory/regression_lifecycle.py
           src/recalltrace/memory/regression_schemas.py
           src/recalltrace/ops/config.py
+          src/recalltrace/reliability/security.py
       - name: Type-check reviewed regression modules
         run: >-
           python -m mypy
@@ -35,6 +36,7 @@ jobs:
           src/recalltrace/memory/regression_lifecycle.py
           src/recalltrace/memory/regression_schemas.py
           src/recalltrace/ops/config.py
+          src/recalltrace/reliability/security.py
       - name: Run weight-free unit and API tests
         env:
           RECALLTRACE_DATABASE_PATH: ${{ runner.temp }}/recalltrace-ci.db
