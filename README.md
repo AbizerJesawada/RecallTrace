@@ -8,12 +8,17 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Live static showcase](https://abizerjesawada.github.io/RecallTrace/) |
+[Case study](docs/case-study.md) |
 [Architecture](docs/architecture.md) |
 [Security](docs/security.md) |
 [Evaluation results](docs/evaluation-results.md) |
 [Release audit](docs/release-checklist.md)
 
-![RecallTrace synthetic showcase](docs/screenshots/showcase-desktop.png)
+![RecallTrace synthetic showcase walkthrough](docs/videos/showcase-walkthrough.gif)
+
+[Desktop screenshot](docs/screenshots/showcase-desktop.png) |
+[Mobile screenshot](docs/screenshots/showcase-mobile.png) |
+[Recorded walkthrough](docs/videos/showcase-walkthrough.webm)
 
 ## What it does
 
@@ -98,6 +103,7 @@ Evaluation results are synthetic and development-only. The fresh v4 retrieval ho
 
 | Area | Where |
 | --- | --- |
+| Case study | [docs/case-study.md](docs/case-study.md) |
 | Regression workflow | [docs/regression-tests.md](docs/regression-tests.md) |
 | Decision Dependency Map | [docs/decision-dependency-map.md](docs/decision-dependency-map.md) |
 | Security model | [docs/security.md](docs/security.md) |
