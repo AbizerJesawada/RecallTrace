@@ -58,7 +58,7 @@ npm run preview:showcase
 
 Open `http://127.0.0.1:4173/`. The isolated build is in `frontend/dist-showcase/`; it makes no API or model calls and is the artifact deployed to GitHub Pages.
 
-> **One-time repository setup:** open **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions**, then rerun the **Deploy static showcase** workflow. The workflow also uploads a downloadable `static-showcase` artifact.
+> **One-time repository setup:** open **Settings -> Pages -> Build and deployment**, set **Source** to **Deploy from a branch**, choose **Branch: `gh-pages` / `(root)`**, and save. The **Deploy static showcase** workflow updates that branch on every frontend change and also uploads a downloadable `static-showcase` artifact.
 
 ### Interactive local review
 
