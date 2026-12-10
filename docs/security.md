@@ -156,6 +156,11 @@ recalltrace.example.test {
 - **In-process default limiter.** With the default backend, each worker has its
   own window. The SQLite backend shares one host, not a cluster.
 - **No encryption at rest.** SQLite files and audit logs are plaintext on disk.
+- **Append-only retention.** Memory versions, proposal snapshots, audit rows, and
+  regression revisions intentionally retain historical content. There is no
+  purge/erasure endpoint; deletion is a tombstone and backups keep prior copies.
+  A real deployment handling personal data needs an external retention and
+  key-management policy before use.
 - **No persistent security audit.** Security events are structured log lines;
   they are not tamper-evident and depend on log collection.
 - **Live model output is untrusted.** Model answers and proposed writes are
