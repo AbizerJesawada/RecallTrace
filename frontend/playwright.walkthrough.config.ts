@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "walkthrough.spec.ts",
+  outputDir: "test-results/walkthrough",
   timeout: 60_000,
   workers: 1,
   reporter: "list",

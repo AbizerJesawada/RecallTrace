@@ -4,6 +4,7 @@ import { delimiter, resolve } from "node:path";
 export default defineConfig({
   testDir: "./e2e",
   testIgnore: "walkthrough.spec.ts",
+  outputDir: "test-results/review",
   timeout: 30_000,
   expect: { timeout: 10_000 },
   retries: 0,
