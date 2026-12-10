@@ -4,6 +4,7 @@
 
 [![Quality checks](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml)
 [![Static showcase](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/AbizerJesawada/RecallTrace)](https://github.com/AbizerJesawada/RecallTrace/releases/tag/v0.1.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Live static showcase](https://abizerjesawada.github.io/RecallTrace/) |
