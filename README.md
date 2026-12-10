@@ -4,7 +4,7 @@
 
 [![Quality checks](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml)
 [![Static showcase](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml)
-[![Release](https://img.shields.io/github/v/release/AbizerJesawada/RecallTrace)](https://github.com/AbizerJesawada/RecallTrace/releases/tag/v0.1.0)
+[![Release](https://img.shields.io/github/v/release/AbizerJesawada/RecallTrace)](https://github.com/AbizerJesawada/RecallTrace/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Live static showcase](https://abizerjesawada.github.io/RecallTrace/) |
@@ -48,7 +48,7 @@ flowchart LR
 
 ## Project status
 
-RecallTrace is a **portfolio and research prototype**, not a production service. The static showcase is public-safe and synthetic; the interactive review API is designed for localhost and synthetic data. Remaining production gaps are a real identity provider/OIDC, live-database encryption at rest, a retention/purge policy, managed Redis failover, hands-on screen-reader testing, independent evaluation-label adjudication, and an observed public API deployment. See the [release audit](docs/release-checklist.md) and [security guide](docs/security.md).
+RecallTrace is a **portfolio and research prototype**, not a production service. The static showcase is public-safe and synthetic; the interactive review API is designed for localhost and synthetic data. Accepted production gaps are tracked in the [production roadmap](docs/production-roadmap.md): real identity/OIDC, live-database encryption at rest, a retention/purge policy, managed Redis failover, hands-on screen-reader testing, independent evaluation-label adjudication, and an observed public API deployment. See the [release audit](docs/release-checklist.md) and [security guide](docs/security.md).
 
 ## Quickstart
 
@@ -104,6 +104,7 @@ Evaluation results are synthetic and development-only. The fresh v4 retrieval ho
 | Area | Where |
 | --- | --- |
 | Case study | [docs/case-study.md](docs/case-study.md) |
+| Production roadmap | [docs/production-roadmap.md](docs/production-roadmap.md) |
 | Regression workflow | [docs/regression-tests.md](docs/regression-tests.md) |
 | Decision Dependency Map | [docs/decision-dependency-map.md](docs/decision-dependency-map.md) |
 | Security model | [docs/security.md](docs/security.md) |
