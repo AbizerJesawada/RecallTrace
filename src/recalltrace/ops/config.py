@@ -114,16 +114,12 @@ def deployment_summary(environ: Mapping[str, str] | None = None) -> dict[str, ob
         "trust_proxy": _truthy(source.get("RECALLTRACE_TRUST_PROXY")),
         "hsts_seconds": _int(source.get("RECALLTRACE_HSTS_SECONDS")),
         "rate_limit": _int(source.get("RECALLTRACE_RATE_LIMIT")),
-        "rate_limit_backend": source.get(
-            "RECALLTRACE_RATE_LIMIT_BACKEND", "memory"
-        ).strip().lower()
-        or "memory",
+        "rate_limit_backend": source.get("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower() or "memory",
         "auth_failure_limit": _int(source.get("RECALLTRACE_AUTH_FAILURE_LIMIT"), 10),
         "max_request_bytes": _int(source.get("RECALLTRACE_MAX_REQUEST_BYTES"), 1_000_000),
         "allowed_hosts": source.get("RECALLTRACE_ALLOWED_HOSTS", "").strip(),
         "database_path": source.get("RECALLTRACE_DATABASE_PATH", "data/recalltrace.db"),
-        "log_format": source.get("RECALLTRACE_LOG_FORMAT", "plain").strip().lower()
-        or "plain",
+        "log_format": source.get("RECALLTRACE_LOG_FORMAT", "plain").strip().lower() or "plain",
     }
 
 
@@ -143,123 +139,149 @@ def validate_deployment(
 
     auth_mode = _auth_mode(source)
     if auth_mode == "disabled":
-        issues.append(Issue(
-            "error" if production else "warning",
-            "auth_missing",
-            "Set RECALLTRACE_API_KEYS or RECALLTRACE_API_KEY before exposing the API.",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "auth_missing",
+                "Set RECALLTRACE_API_KEYS or RECALLTRACE_API_KEY before exposing the API.",
+            )
+        )
 
     raw_keys = source.get("RECALLTRACE_API_KEYS", "").strip()
     if raw_keys:
         try:
             parse_api_keys(raw_keys)
         except ValueError as error:
-            issues.append(Issue(
-                "error",
-                "invalid_api_key_config",
-                f"RECALLTRACE_API_KEYS is malformed: {error}",
-            ))
+            issues.append(
+                Issue(
+                    "error",
+                    "invalid_api_key_config",
+                    f"RECALLTRACE_API_KEYS is malformed: {error}",
+                )
+            )
 
     if not _truthy(source.get("RECALLTRACE_REQUIRE_HTTPS")):
-        issues.append(Issue(
-            "error" if production else "warning",
-            "https_not_required",
-            "Set RECALLTRACE_REQUIRE_HTTPS=true and terminate TLS at a trusted proxy.",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "https_not_required",
+                "Set RECALLTRACE_REQUIRE_HTTPS=true and terminate TLS at a trusted proxy.",
+            )
+        )
 
     if _int(source.get("RECALLTRACE_HSTS_SECONDS")) <= 0:
-        issues.append(Issue(
-            "error" if production else "warning",
-            "hsts_disabled",
-            "Set RECALLTRACE_HSTS_SECONDS to a positive value (for example 31536000).",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "hsts_disabled",
+                "Set RECALLTRACE_HSTS_SECONDS to a positive value (for example 31536000).",
+            )
+        )
 
     if not source.get("RECALLTRACE_ALLOWED_HOSTS", "").strip():
-        issues.append(Issue(
-            "error" if production else "warning",
-            "host_allowlist_missing",
-            "Set RECALLTRACE_ALLOWED_HOSTS to the public hostname(s).",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "host_allowlist_missing",
+                "Set RECALLTRACE_ALLOWED_HOSTS to the public hostname(s).",
+            )
+        )
 
     if _int(source.get("RECALLTRACE_RATE_LIMIT")) <= 0:
-        issues.append(Issue(
-            "error" if production else "warning",
-            "rate_limit_disabled",
-            "Set RECALLTRACE_RATE_LIMIT to a positive requests-per-minute value.",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "rate_limit_disabled",
+                "Set RECALLTRACE_RATE_LIMIT to a positive requests-per-minute value.",
+            )
+        )
 
     if _truthy(source.get("RECALLTRACE_ENABLE_ADMIN_WRITES")):
-        issues.append(Issue(
-            "error" if production else "warning",
-            "legacy_admin_writes_enabled",
-            "RECALLTRACE_ENABLE_ADMIN_WRITES exposes direct memory CRUD that "
-            "bypasses proposal and regression review. Set it to false and use "
-            "/memory-proposals for reviewed writes.",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "legacy_admin_writes_enabled",
+                "RECALLTRACE_ENABLE_ADMIN_WRITES exposes direct memory CRUD that "
+                "bypasses proposal and regression review. Set it to false and use "
+                "/memory-proposals for reviewed writes.",
+            )
+        )
 
     backend = source.get("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower()
     if backend != "sqlite":
-        issues.append(Issue(
-            "warning",
-            "limiter_not_shared",
-            "RECALLTRACE_RATE_LIMIT_BACKEND=sqlite shares one window across "
-            "worker processes on this host. The default is per process.",
-        ))
+        issues.append(
+            Issue(
+                "warning",
+                "limiter_not_shared",
+                "RECALLTRACE_RATE_LIMIT_BACKEND=sqlite shares one window across "
+                "worker processes on this host. The default is per process.",
+            )
+        )
 
-    if _truthy(source.get("RECALLTRACE_TRUST_PROXY")) and not _truthy(
-        source.get("RECALLTRACE_REQUIRE_HTTPS")
-    ):
-        issues.append(Issue(
-            "warning",
-            "proxy_headers_without_https",
-            "RECALLTRACE_TRUST_PROXY is on but HTTPS is not required; forwarded "
-            "headers are only meaningful behind a trusted proxy.",
-        ))
+    if _truthy(source.get("RECALLTRACE_TRUST_PROXY")) and not _truthy(source.get("RECALLTRACE_REQUIRE_HTTPS")):
+        issues.append(
+            Issue(
+                "warning",
+                "proxy_headers_without_https",
+                "RECALLTRACE_TRUST_PROXY is on but HTTPS is not required; forwarded "
+                "headers are only meaningful behind a trusted proxy.",
+            )
+        )
 
     trusted_raw = source.get("RECALLTRACE_TRUSTED_PROXIES", "").strip()
     if _truthy(source.get("RECALLTRACE_TRUST_PROXY")) and not trusted_raw:
-        issues.append(Issue(
-            "warning",
-            "proxy_headers_unrestricted",
-            "RECALLTRACE_TRUST_PROXY trusts X-Forwarded-* from any caller. Set "
-            "RECALLTRACE_TRUSTED_PROXIES to the proxy IPs/CIDRs so a direct "
-            "client cannot spoof HTTPS or its rate-limit identity.",
-        ))
+        issues.append(
+            Issue(
+                "warning",
+                "proxy_headers_unrestricted",
+                "RECALLTRACE_TRUST_PROXY trusts X-Forwarded-* from any caller. Set "
+                "RECALLTRACE_TRUSTED_PROXIES to the proxy IPs/CIDRs so a direct "
+                "client cannot spoof HTTPS or its rate-limit identity.",
+            )
+        )
     if trusted_raw:
         try:
             parse_trusted_proxies(trusted_raw)
         except ValueError as error:
-            issues.append(Issue(
-                "error",
-                "invalid_trusted_proxies",
-                str(error),
-            ))
+            issues.append(
+                Issue(
+                    "error",
+                    "invalid_trusted_proxies",
+                    str(error),
+                )
+            )
 
     if api_keys_has_plaintext(source):
-        issues.append(Issue(
-            "warning",
-            "plaintext_api_keys",
-            "RECALLTRACE_API_KEYS contains plaintext secrets. Use sha256:<hex> "
-            "entries so the environment file holds only digests.",
-        ))
+        issues.append(
+            Issue(
+                "warning",
+                "plaintext_api_keys",
+                "RECALLTRACE_API_KEYS contains plaintext secrets. Use sha256:<hex> "
+                "entries so the environment file holds only digests.",
+            )
+        )
 
     database = source.get("RECALLTRACE_DATABASE_PATH", "").strip()
     if not database:
-        issues.append(Issue(
-            "warning",
-            "database_path_default",
-            "Set RECALLTRACE_DATABASE_PATH to a private, backed-up volume.",
-        ))
+        issues.append(
+            Issue(
+                "warning",
+                "database_path_default",
+                "Set RECALLTRACE_DATABASE_PATH to a private, backed-up volume.",
+            )
+        )
     else:
         parent = Path(database).expanduser().resolve().parent
         while not parent.exists() and parent != parent.parent:
             parent = parent.parent
         if not os.access(parent, os.W_OK):
-            issues.append(Issue(
-                "error" if production else "warning",
-                "database_directory_unwritable",
-                f"Database directory is not writable: {parent}",
-            ))
+            issues.append(
+                Issue(
+                    "error" if production else "warning",
+                    "database_directory_unwritable",
+                    f"Database directory is not writable: {parent}",
+                )
+            )
 
     scenario_raw = source.get("RECALLTRACE_SCENARIO_DIRECTORY", "").strip()
     if scenario_raw:
@@ -269,25 +291,31 @@ def validate_deployment(
 
         scenario_directory = SCENARIO_DIRECTORY
     if not scenario_directory.is_dir():
-        issues.append(Issue(
-            "error" if production else "warning",
-            "scenario_directory_missing",
-            f"Scenario directory does not exist: {scenario_directory}. Set "
-            "RECALLTRACE_SCENARIO_DIRECTORY when running an installed package.",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "scenario_directory_missing",
+                f"Scenario directory does not exist: {scenario_directory}. Set "
+                "RECALLTRACE_SCENARIO_DIRECTORY when running an installed package.",
+            )
+        )
     elif not any(scenario_directory.glob("*.json")):
-        issues.append(Issue(
-            "error" if production else "warning",
-            "scenario_directory_empty",
-            f"Scenario directory has no JSON fixtures: {scenario_directory}",
-        ))
+        issues.append(
+            Issue(
+                "error" if production else "warning",
+                "scenario_directory_empty",
+                f"Scenario directory has no JSON fixtures: {scenario_directory}",
+            )
+        )
 
     if not source.get("RECALLTRACE_BUILD_SHA", "").strip():
-        issues.append(Issue(
-            "warning",
-            "build_sha_missing",
-            "Set RECALLTRACE_BUILD_SHA so logs and /health/version identify the build.",
-        ))
+        issues.append(
+            Issue(
+                "warning",
+                "build_sha_missing",
+                "Set RECALLTRACE_BUILD_SHA so logs and /health/version identify the build.",
+            )
+        )
 
     return issues
 

@@ -110,11 +110,7 @@ def read_memories(
         branch=branch.value,
     )
     principal = _principal(request)
-    return [
-        MemoryResponse.from_row(row)
-        for row in rows
-        if subject_allowed(principal, read_metadata(row).subject)
-    ]
+    return [MemoryResponse.from_row(row) for row in rows if subject_allowed(principal, read_metadata(row).subject)]
 
 
 @router.get(
@@ -142,10 +138,7 @@ def read_memory_history(
     for row in rows:
         _require_row_access(request, row)
 
-    return [
-        MemoryResponse.from_row(row)
-        for row in rows
-    ]
+    return [MemoryResponse.from_row(row) for row in rows]
 
 
 @router.get(

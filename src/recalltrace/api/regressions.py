@@ -6,17 +6,23 @@ from sqlalchemy.orm import Session
 from recalltrace.api.memory_proposals import _run
 from recalltrace.database import get_database_session
 from recalltrace.memory.regression_lifecycle import (
-    get_regression_detail, reconfirm_regression, retire_regression,
+    get_regression_detail,
+    reconfirm_regression,
+    retire_regression,
 )
 from recalltrace.memory.regression_schemas import (
-    RegressionDetail, RegressionReconfirm, RegressionResponse, RegressionRetire,
+    RegressionDetail,
+    RegressionReconfirm,
+    RegressionResponse,
+    RegressionRetire,
 )
 from recalltrace.memory.regressions import list_regressions
 from recalltrace.reliability.security import require_action, require_review_workspace
 
 
 router = APIRouter(
-    prefix="/regression-tests", tags=["memory review"],
+    prefix="/regression-tests",
+    tags=["memory review"],
     dependencies=[Depends(require_review_workspace)],
 )
 DatabaseSession = Annotated[Session, Depends(get_database_session)]
@@ -41,17 +47,21 @@ def read_regression_detail(regression_id: str, session: DatabaseSession) -> Regr
 
 @router.post("/{regression_id}/retire", response_model=RegressionDetail)
 def retire(
-    regression_id: str, payload: RegressionRetire, request: Request, session: DatabaseSession,
+    regression_id: str,
+    payload: RegressionRetire,
+    request: Request,
+    session: DatabaseSession,
 ) -> RegressionDetail:
     require_action(request, "admin")
-    return _run(retire_regression, session, regression_id, payload,
-                principal=request.state.principal.name)
+    return _run(retire_regression, session, regression_id, payload, principal=request.state.principal.name)
 
 
 @router.post("/{regression_id}/reconfirm", response_model=RegressionDetail)
 def reconfirm(
-    regression_id: str, payload: RegressionReconfirm, request: Request, session: DatabaseSession,
+    regression_id: str,
+    payload: RegressionReconfirm,
+    request: Request,
+    session: DatabaseSession,
 ) -> RegressionDetail:
     require_action(request, "admin")
-    return _run(reconfirm_regression, session, regression_id, payload,
-                principal=request.state.principal.name)
+    return _run(reconfirm_regression, session, regression_id, payload, principal=request.state.principal.name)

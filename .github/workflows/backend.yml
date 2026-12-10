@@ -17,6 +17,15 @@ jobs:
         run: python -m pip install -e '.[dev]'
       - name: Lint Python
         run: python -m ruff check src tests scripts
+      - name: Check Python formatting on reviewed modules
+        run: >-
+          python -m ruff format --check
+          src/recalltrace/api/memory.py
+          src/recalltrace/api/regressions.py
+          src/recalltrace/memory/regressions.py
+          src/recalltrace/memory/regression_lifecycle.py
+          src/recalltrace/memory/regression_schemas.py
+          src/recalltrace/ops/config.py
       - name: Type-check reviewed regression modules
         run: >-
           python -m mypy

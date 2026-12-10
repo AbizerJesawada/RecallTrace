@@ -6,7 +6,9 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from recalltrace.memory.proposal_schemas import (
-    ProposalAnswerKey, ProposalInputModel, ProposalTaskCase,
+    ProposalAnswerKey,
+    ProposalInputModel,
+    ProposalTaskCase,
 )
 
 
