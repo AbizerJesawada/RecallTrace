@@ -1,19 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import AgentPanel from "./AgentPanel";
-import {
-  api,
-  ApiError,
-  type Action,
-  type Advisory,
-  type Evidence,
-  type Proposal,
-  type Report,
-} from "./api";
+import RegressionPanel from "./RegressionPanel";
+import { api, ApiError, type Action, type Advisory, type Evidence, type Proposal, type Report } from "./api";
 
-function useRead<T>(
-  load: (signal: AbortSignal) => Promise<T>,
-  keys: unknown[],
-) {
+function useRead<T>(load: (signal: AbortSignal) => Promise<T>, keys: unknown[]) {
   const [state, setState] = useState<{
     data?: T;
     error?: string;
@@ -27,17 +17,13 @@ function useRead<T>(
         if (!controller.signal.aborted) setState({ data, loading: false });
       })
       .catch((error) => {
-        if (!controller.signal.aborted)
-          setState({ error: String(error.message || error), loading: false });
+        if (!controller.signal.aborted) setState({ error: String(error.message || error), loading: false });
       });
     return () => controller.abort();
   }, keys); // Callers supply the complete stable request key; obsolete reads are cancelled.
   return state;
 }
-const display = (value: unknown) =>
-  value === null || value === undefined
-    ? "Unknown / not recorded"
-    : String(value);
+const display = (value: unknown) => (value === null || value === undefined ? "Unknown / not recorded" : String(value));
 function Badge({ value }: { value: string }) {
   return <span className={`badge ${value}`}>{value.replaceAll("_", " ")}</span>;
 }
@@ -49,13 +35,7 @@ function Json({ value, label }: { value: unknown; label: string }) {
     </details>
   );
 }
-function EvidenceList({
-  items,
-  used = [],
-}: {
-  items: Evidence[];
-  used?: string[];
-}) {
+function EvidenceList({ items, used = [] }: { items: Evidence[]; used?: string[] }) {
   return (
     <ul className="evidence">
       {items.map((item) => (
@@ -64,9 +44,8 @@ function EvidenceList({
           {used.includes(item.evidence_id) && <Badge value="cited" />}
           <p className="content">{item.content}</p>
           <small>
-            {item.kind} · subject: {display(item.subject)} · source:{" "}
-            {display(item.source_id)} · version: {display(item.version)} ·{" "}
-            {display(item.state)}
+            {item.kind} · subject: {display(item.subject)} · source: {display(item.source_id)} · version:{" "}
+            {display(item.version)} · {display(item.state)}
             {item.proposed ? " · proposed" : ""}
           </small>
         </li>
@@ -74,20 +53,13 @@ function EvidenceList({
     </ul>
   );
 }
-function Comparison({
-  report,
-  task,
-}: {
-  report: Report;
-  task?: NonNullable<Proposal["snapshot"]["tasks"]>[number];
-}) {
+function Comparison({ report, task }: { report: Report; task?: NonNullable<Proposal["snapshot"]["tasks"]>[number] }) {
   return (
     <article className="case">
       <h3>{report.task_id}</h3>
       <p>{task?.baseline.question ?? "Question not recorded"}</p>
       <p>
-        Answer changed: {display(report.answer_changed)} · Correctness unknown:{" "}
-        {display(report.correctness_unknown)}
+        Answer changed: {display(report.answer_changed)} · Correctness unknown: {display(report.correctness_unknown)}
       </p>
       <div className="comparison">
         {(["baseline", "candidate"] as const).map((side) => {
@@ -100,22 +72,13 @@ function Comparison({
               {result ? (
                 <>
                   <Badge value={result.status} />
-                  <p className="answer">
-                    {result.answer ?? "No answer — needs information"}
-                  </p>
+                  <p className="answer">{result.answer ?? "No answer — needs information"}</p>
                   <p className="content">{result.reason}</p>
                   <p>Provider: {result.provider}</p>
-                  <p>
-                    Missing:{" "}
-                    {result.missing_information.join(", ") || "None listed"}
-                  </p>
-                  <p>
-                    Citations: {result.used_evidence_ids.join(", ") || "None"}
-                  </p>
+                  <p>Missing: {result.missing_information.join(", ") || "None listed"}</p>
+                  <p>Citations: {result.used_evidence_ids.join(", ") || "None"}</p>
                   {result.used_evidence_ids
-                    .filter(
-                      (id) => !evidence.some((item) => item.evidence_id === id),
-                    )
+                    .filter((id) => !evidence.some((item) => item.evidence_id === id))
                     .map((id) => (
                       <p className="warning" key={id}>
                         Unresolved citation: {id}
@@ -123,32 +86,19 @@ function Comparison({
                     ))}
                 </>
               ) : (
-                <p className="warning">
-                  Attempt failed: {attempt?.error ?? "No result recorded"}
-                </p>
+                <p className="warning">Attempt failed: {attempt?.error ?? "No result recorded"}</p>
               )}
-              <p>
-                Matches supplied key:{" "}
-                {display(report[`${side}_matches_expected`])}
-              </p>
+              <p>Matches supplied key: {display(report[`${side}_matches_expected`])}</p>
               <p>Project checks: {display(report[`${side}_checks`]?.status)}</p>
-              {(report[`${side}_evidence`]?.warnings ?? []).map(
-                (warning, i) => (
-                  <p className="warning" key={i}>
-                    {warning.kind}:{" "}
-                    {warning.message ??
-                      warning.evidence_ids?.join(", ") ??
-                      "Inspect the raw report."}
-                    {warning.subject ? ` · subject: ${warning.subject}` : ""}
-                  </p>
-                ),
-              )}
+              {(report[`${side}_evidence`]?.warnings ?? []).map((warning, i) => (
+                <p className="warning" key={i}>
+                  {warning.kind}: {warning.message ?? warning.evidence_ids?.join(", ") ?? "Inspect the raw report."}
+                  {warning.subject ? ` · subject: ${warning.subject}` : ""}
+                </p>
+              ))}
               <details>
                 <summary>Visible evidence ({evidence.length})</summary>
-                <EvidenceList
-                  items={evidence}
-                  used={result?.used_evidence_ids}
-                />
+                <EvidenceList items={evidence} used={result?.used_evidence_ids} />
               </details>
             </section>
           );
@@ -183,25 +133,12 @@ function ProposalView({
   const value = updated ?? read.data;
   async function decide(event: React.FormEvent) {
     event.preventDefault();
-    if (
-      !action ||
-      !confirmed ||
-      !reviewer.trim() ||
-      !reason.trim() ||
-      lock.current
-    )
-      return;
+    if (!action || !confirmed || !reviewer.trim() || !reason.trim() || lock.current) return;
     lock.current = true;
     setBusy(true);
     setNotice("Submitting human decision…");
     try {
-      const result = await api.decide(
-        id,
-        action,
-        reviewer.trim(),
-        reason.trim(),
-        category,
-      );
+      const result = await api.decide(id, action, reviewer.trim(), reason.trim(), category);
       setUpdated(result);
       setAction(undefined);
       setConfirmed(false);
@@ -236,9 +173,7 @@ function ProposalView({
       setAdvice(await api.advisory(id));
       setNotice("Advisory request finished. The gate has not changed.");
     } catch (error) {
-      setNotice(
-        `Laya unavailable: ${error instanceof Error ? error.message : error}`,
-      );
+      setNotice(`Laya unavailable: ${error instanceof Error ? error.message : error}`);
     } finally {
       lock.current = false;
       setBusy(false);
@@ -249,9 +184,7 @@ function ProposalView({
     return (
       <section>
         <p role="alert">{read.error ?? "Proposal unavailable"}</p>
-        <button onClick={() => setRevision((n) => n + 1)}>
-          Retry proposal
-        </button>
+        <button onClick={() => setRevision((n) => n + 1)}>Retry proposal</button>
       </section>
     );
   const gate = value.report.review?.status ?? "unknown";
@@ -284,13 +217,10 @@ function ProposalView({
       </p>
       <p>
         <Badge value={gate} /> · Saved answer-key comparisons:{" "}
-        {covered
-          ? "matched for this proposal only"
-          : "failed, incomplete, or unknown"}
+        {covered ? "matched for this proposal only" : "failed, incomplete, or unknown"}
       </p>
       <p className="muted">
-        Matching supplied keys is not proof of general correctness. No
-        operation-wide certification is available.
+        Matching supplied keys is not proof of general correctness. No operation-wide certification is available.
       </p>
       <ul>
         {value.report.review?.reasons.map((reason) => (
@@ -299,35 +229,29 @@ function ProposalView({
       </ul>
       {value.snapshot.context_only && (
         <p className="warning">
-          Context-only operation: approval records this tested snapshot; it does
-          not modify a persistent working-memory session.
+          Context-only operation: approval records this tested snapshot; it does not modify a persistent working-memory
+          session.
         </p>
       )}
       {value.operation === "delete" && (
         <p className="warning">
-          Forgetting is reversible. Historical content and report snapshots are
-          retained; this is not permanent erasure.
+          Forgetting is reversible. Historical content and report snapshots are retained; this is not permanent erasure.
         </p>
       )}
       <div className="comparison">
         <section>
           <h3>Original stored memory</h3>
           <p className="content">
-            {before?.content ??
-              (before === null
-                ? "New memory — no previous version"
-                : "Not recorded")}
+            {before?.content ?? (before === null ? "New memory — no previous version" : "Not recorded")}
           </p>
           <small>
-            Version: {display(before?.version)} · Source:{" "}
-            {display(before?.source)}
+            Version: {display(before?.version)} · Source: {display(before?.source)}
           </small>
         </section>
         <section>
           <h3>Proposed change</h3>
           <p className="content">
-            {value.snapshot.input?.change?.content ??
-              `No replacement text for ${value.operation}`}
+            {value.snapshot.input?.change?.content ?? `No replacement text for ${value.operation}`}
           </p>
           <small>Source: {display(value.snapshot.input?.change?.source)}</small>
         </section>
@@ -345,51 +269,33 @@ function ProposalView({
           <Comparison
             key={`${report.task_id}-${i}`}
             report={report}
-            task={value.snapshot.tasks?.find(
-              (task) => task.baseline.task_id === report.task_id,
-            )}
+            task={value.snapshot.tasks?.find((task) => task.baseline.task_id === report.task_id)}
           />
         ))
       ) : (
-        <p className="warning">
-          No task reports recorded. Do not assume this operation passed.
-        </p>
+        <p className="warning">No task reports recorded. Do not assume this operation passed.</p>
       )}
+      <RegressionPanel key={value.proposal_id} proposal={value} busy={busy} setBusy={setBusy} />
       <details>
         <summary>Context inclusion / exclusion</summary>
         <p>
-          These are saved visibility snapshots, not automatic relevance-ranking
-          traces. Selection reasons were not recorded.
+          These are saved visibility snapshots, not automatic relevance-ranking traces. Selection reasons were not
+          recorded.
         </p>
         {value.snapshot.tasks?.map((task) => {
-          const beforeIds = new Set(
-            task.baseline.evidence.map((item) => item.evidence_id),
-          );
-          const afterIds = new Set(
-            task.candidate.evidence.map((item) => item.evidence_id),
-          );
+          const beforeIds = new Set(task.baseline.evidence.map((item) => item.evidence_id));
+          const afterIds = new Set(task.candidate.evidence.map((item) => item.evidence_id));
           return (
             <div key={task.baseline.task_id}>
               <h4>{task.baseline.task_id}</h4>
               <p>Included after: {[...afterIds].join(", ") || "None"}</p>
-              <p>
-                Removed from context:{" "}
-                {[...beforeIds].filter((id) => !afterIds.has(id)).join(", ") ||
-                  "None"}
-              </p>
-              <p>
-                Added to context:{" "}
-                {[...afterIds].filter((id) => !beforeIds.has(id)).join(", ") ||
-                  "None"}
-              </p>
+              <p>Removed from context: {[...beforeIds].filter((id) => !afterIds.has(id)).join(", ") || "None"}</p>
+              <p>Added to context: {[...afterIds].filter((id) => !beforeIds.has(id)).join(", ") || "None"}</p>
             </div>
           );
         })}
       </details>
-      <Json
-        label="No-change controls"
-        value={value.report.no_change_controls}
-      />
+      <Json label="No-change controls" value={value.report.no_change_controls} />
       <Json
         label="Provider configuration and provenance"
         value={{
@@ -399,38 +305,24 @@ function ProposalView({
       />
       <section className="advisory">
         <h3>Laya · experimental advice</h3>
-        <p>
-          Not requested automatically. Uncalibrated confidence is not an
-          approval score.
-        </p>
+        <p>Not requested automatically. Uncalibrated confidence is not an approval score.</p>
         <button disabled={busy} onClick={advisory}>
           Request Laya advice
         </button>
         {advice && (
           <>
             <p>
-              Raw priority: {display(advice.laya.signal?.priority)} · Effective
-              priority: {advice.effective_review_priority}
+              Raw priority: {display(advice.laya.signal?.priority)} · Effective priority:{" "}
+              {advice.effective_review_priority}
             </p>
-            <p>
-              Confidence (uncalibrated):{" "}
-              {display(advice.laya.signal?.answer_confidence)}
-            </p>
-            {advice.laya.error && (
-              <p className="warning">{advice.laya.error}</p>
-            )}
+            <p>Confidence (uncalibrated): {display(advice.laya.signal?.answer_confidence)}</p>
+            {advice.laya.error && <p className="warning">{advice.laya.error}</p>}
             {((gate === "harmful" && advice.laya.signal?.priority !== "high") ||
-              (gate === "inconclusive" &&
-                advice.laya.signal?.priority === "low")) && (
-              <p className="warning">
-                Laya disagrees with the gate. The deterministic safety floor
-                takes precedence.
-              </p>
+              (gate === "inconclusive" && advice.laya.signal?.priority === "low")) && (
+              <p className="warning">Laya disagrees with the gate. The deterministic safety floor takes precedence.</p>
             )}
             {advice.report_hash !== value.report_hash && (
-              <p className="warning">
-                Advice belongs to another report hash; ignore it.
-              </p>
+              <p className="warning">Advice belongs to another report hash; ignore it.</p>
             )}
             <p>{advice.limitations}</p>
           </>
@@ -438,19 +330,10 @@ function ProposalView({
       </section>
       <section className="decision">
         <h3>Human decision</h3>
-        <p>
-          Reviewer names are self-declared, not authenticated identities. Local
-          synthetic use only.
-        </p>
+        <p>Reviewer names are self-declared, not authenticated identities. Local synthetic use only.</p>
         <div className="buttons">
           <button
-            disabled={
-              busy ||
-              uncertain ||
-              value.status !== "pending" ||
-              gate !== "ready_for_review" ||
-              !covered
-            }
+            disabled={busy || uncertain || value.status !== "pending" || gate !== "ready_for_review" || !covered}
             onClick={() => {
               setAction("approve");
               setConfirmed(false);
@@ -489,8 +372,8 @@ function ProposalView({
           </button>
         </div>
         <p>
-          Approval is available only for pending, ready-for-review reports. The
-          server rechecks all versions and may refuse a stale decision.
+          Approval is available only for pending, ready-for-review reports. The server rechecks all versions and may
+          refuse a stale decision.
         </p>
         {action && (
           <form onSubmit={decide}>
@@ -507,11 +390,7 @@ function ProposalView({
             </label>
             <label>
               Feedback category
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                disabled={busy}
-              >
+              <select value={category} onChange={(event) => setCategory(event.target.value)} disabled={busy}>
                 <option value="">Not categorized</option>
                 {[
                   "correctness",
@@ -548,18 +427,8 @@ function ProposalView({
               I reviewed the saved evidence, warnings, and consequences.
             </label>
             <div className="buttons">
-              <button
-                disabled={
-                  busy || !confirmed || !reviewer.trim() || !reason.trim()
-                }
-              >
-                Confirm {action}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setAction(undefined)}
-              >
+              <button disabled={busy || !confirmed || !reviewer.trim() || !reason.trim()}>Confirm {action}</button>
+              <button type="button" disabled={busy} onClick={() => setAction(undefined)}>
                 Cancel
               </button>
             </div>
@@ -614,13 +483,12 @@ function MemoryHistory({ id, revision }: { id: string; revision: number }) {
               {item.is_deleted && <Badge value="forgotten" />}
               <p className="content">{item.content}</p>
               <p>
-                Source: {item.source} · Type: {item.memory_type} · Recorded:{" "}
-                {item.created_at}
+                Source: {item.source} · Type: {item.memory_type} · Recorded: {item.created_at}
               </p>
               <p className="muted">
-                Subject: {display(item.metadata?.subject)} · fact key: {display(item.metadata?.fact_key)} ·
-                valid from: {display(item.metadata?.valid_from)} · valid through: {display(item.metadata?.valid_to)} ·
-                source available: {display(item.metadata?.source_available)} · origin: {display(item.metadata?.origin)}.
+                Subject: {display(item.metadata?.subject)} · fact key: {display(item.metadata?.fact_key)} · valid from:{" "}
+                {display(item.metadata?.valid_from)} · valid through: {display(item.metadata?.valid_to)} · source
+                available: {display(item.metadata?.source_available)} · origin: {display(item.metadata?.origin)}.
                 Declared metadata is not external truth verification.
               </p>
             </article>
@@ -639,10 +507,7 @@ export default function App() {
   const [lookup, setLookup] = useState("");
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
-  const proposals = useRead(
-    (signal) => api.proposals(filter, offset, signal),
-    [filter, offset, revision],
-  );
+  const proposals = useRead((signal) => api.proposals(filter, offset, signal), [filter, offset, revision]);
   const memories = useRead((signal) => api.memories(signal), [revision]);
   const refresh = () => setRevision((n) => n + 1);
   return (
@@ -659,25 +524,16 @@ export default function App() {
       <div className="intro">
         <p className="eyebrow">REMEMBER WITH EVIDENCE</p>
         <h1>Inspect first. Change deliberately.</h1>
+        <p>Review frozen memory tests, follow their sources, and make an explicit human decision.</p>
         <p>
-          Review frozen memory tests, follow their sources, and make an explicit
-          human decision.
+          <a href="./showcase.html">Open the recorded static showcase</a>
         </p>
-        <p><a href="./showcase.html">Open the recorded static showcase</a></p>
       </div>
       <nav aria-label="Workspace">
-        <button
-          aria-pressed={tab === "proposals"}
-          disabled={busy}
-          onClick={() => setTab("proposals")}
-        >
+        <button aria-pressed={tab === "proposals"} disabled={busy} onClick={() => setTab("proposals")}>
           Review queue
         </button>
-        <button
-          aria-pressed={tab === "memories"}
-          disabled={busy}
-          onClick={() => setTab("memories")}
-        >
+        <button aria-pressed={tab === "memories"} disabled={busy} onClick={() => setTab("memories")}>
           Memory explorer
         </button>
         <button disabled={busy} onClick={refresh}>
@@ -689,7 +545,9 @@ export default function App() {
       </nav>
       <main id="main" tabIndex={-1} className="workspace">
         <aside>
-          {tab === "agent" ? <p>Scope is caller-declared, not authentication. Local synthetic use only.</p> : tab === "proposals" ? (
+          {tab === "agent" ? (
+            <p>Scope is caller-declared, not authentication. Local synthetic use only.</p>
+          ) : tab === "proposals" ? (
             <>
               <label>
                 Proposal status
@@ -703,13 +561,11 @@ export default function App() {
                   }}
                 >
                   <option value="">All statuses</option>
-                  {["pending", "approved", "rejected", "rolled_back"].map(
-                    (status) => (
-                      <option key={status} value={status}>
-                        {status.replaceAll("_", " ")}
-                      </option>
-                    ),
-                  )}
+                  {["pending", "approved", "rejected", "rolled_back"].map((status) => (
+                    <option key={status} value={status}>
+                      {status.replaceAll("_", " ")}
+                    </option>
+                  ))}
                 </select>
               </label>
               {proposals.loading ? (
@@ -721,9 +577,8 @@ export default function App() {
                   <p>{proposals.data?.length ?? 0} proposals on this page</p>
                   {!proposals.data?.length && (
                     <p>
-                      No proposals in this view. Create a saved preview through
-                      the API; this UI does not seed or mutate memory
-                      automatically.
+                      No proposals in this view. Create a saved preview through the API; this UI does not seed or mutate
+                      memory automatically.
                     </p>
                   )}
                   {proposals.data?.map((item) => (
@@ -735,9 +590,7 @@ export default function App() {
                       onClick={() => setSelected(item.proposal_id)}
                     >
                       <strong>
-                        {item.operation} ·{" "}
-                        {item.snapshot.input?.change?.memory_id ??
-                          "Unknown target"}
+                        {item.operation} · {item.snapshot.input?.change?.memory_id ?? "Unknown target"}
                       </strong>
                       <Badge value={item.report.review?.status ?? "unknown"} />
                       <small>
@@ -758,9 +611,7 @@ export default function App() {
                   Previous
                 </button>
                 <button
-                  disabled={
-                    busy || proposals.loading || proposals.data?.length !== 20
-                  }
+                  disabled={busy || proposals.loading || proposals.data?.length !== 20}
                   onClick={() => {
                     setOffset((n) => n + 20);
                     setSelected(undefined);
@@ -796,10 +647,7 @@ export default function App() {
               ) : (
                 <>
                   {!memories.data?.length && (
-                    <p>
-                      No active memories. Forgotten versions remain accessible
-                      through proposal lineage.
-                    </p>
+                    <p>No active memories. Forgotten versions remain accessible through proposal lineage.</p>
                   )}
                   {memories.data?.map((item) => (
                     <button
@@ -821,22 +669,15 @@ export default function App() {
           )}
         </aside>
         <div className="detail">
-          {tab === "agent" ? <AgentPanel busy={busy} setBusy={setBusy} /> : tab === "proposals" ? (
+          {tab === "agent" ? (
+            <AgentPanel busy={busy} setBusy={setBusy} />
+          ) : tab === "proposals" ? (
             selected ? (
-              <ProposalView
-                key={selected}
-                id={selected}
-                onChange={refresh}
-                busy={busy}
-                setBusy={setBusy}
-              />
+              <ProposalView key={selected} id={selected} onChange={refresh} busy={busy} setBusy={setBusy} />
             ) : (
               <section className="empty">
                 <h2>Select a saved proposal</h2>
-                <p>
-                  Reports are fetched from your local API. No fabricated results
-                  or automatic writes.
-                </p>
+                <p>Reports are fetched from your local API. No fabricated results or automatic writes.</p>
               </section>
             )
           ) : memory ? (
@@ -850,8 +691,8 @@ export default function App() {
         </div>
       </main>
       <footer>
-        Decision preservation is one part of the memory lifecycle. Lexical retrieval and
-        bounded agent traces are experimental; model advice never authorizes writes.
+        Decision preservation is one part of the memory lifecycle. Lexical retrieval and bounded agent traces are
+        experimental; model advice never authorizes writes.
       </footer>
     </>
   );

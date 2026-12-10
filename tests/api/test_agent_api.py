@@ -1,8 +1,6 @@
-from datetime import date
-
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from recalltrace.api.agent import get_agent_planner, get_agent_answerer

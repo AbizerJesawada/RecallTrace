@@ -72,6 +72,28 @@ mutations require `write`; retrieval, dependency analysis, and advisory reads
 require `read`. Keys without `actions` keep full scope for backward
 compatibility.
 
+## Direct admin writes
+
+`RECALLTRACE_ENABLE_ADMIN_WRITES=false` disables `POST/PUT/DELETE /memories`,
+the legacy CRUD path that bypasses proposal review and saved regression guards.
+Production defaults this switch to **false** when it is unset, and the preflight
+reports `legacy_admin_writes_enabled` as an error if it is explicitly enabled.
+Local development keeps the historical permissive default unless the operator
+sets it to `false`. Prefer `/memory-proposals` for every active-memory change.
+
+Proposal and regression documents can span several subjects. All
+`/memory-proposals` and `/regression-tests` routes therefore require an
+**unscoped workspace principal**; even subject-scoped admin keys are denied.
+Regression capture, retirement, and reconfirmation additionally require `admin`;
+listing and revision-history detail require `read`; proposal preview requires
+`write`. Lifecycle writes use explicit revision/key CAS, and reconfirmation also
+checks the digest of the reviewed current memory snapshots. The server records
+the authenticated principal separately from the self-declared reviewer. Bounded-agent runs carrying `proposal_cases`
+require the same unscoped access; subject-scoped retrieve/answer-only runs remain
+available. This conservative boundary avoids exposing
+historical cross-subject evidence through frozen snapshots or automatic replays.
+See the [regression workflow](regression-tests.md).
+
 ## Fail-closed startup preflight
 
 Set `RECALLTRACE_ENV=production` to turn the deployment checklist into a startup

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from recalltrace.database import get_database_session
 from recalltrace.memory.metadata import read_metadata
+from recalltrace.ops.config import is_production
 from recalltrace.memory.schemas import (
     MemoryBranch,
     MemoryCreateRequest,
@@ -42,9 +43,15 @@ DatabaseSession = Annotated[
 
 
 def require_local_admin_writes() -> None:
-    """Legacy CRUD is an explicit local admin path, not a reviewed agent write."""
+    """Legacy CRUD is an explicit local admin path, not a reviewed agent write.
 
-    if os.getenv("RECALLTRACE_ENABLE_ADMIN_WRITES", "true").lower() != "true":
+    Production defaults to disabled so a deployment cannot bypass proposal and
+    regression review by accident. Local development keeps the historical
+    default unless the operator opts out explicitly.
+    """
+
+    default = "false" if is_production() else "true"
+    if os.getenv("RECALLTRACE_ENABLE_ADMIN_WRITES", default).strip().lower() != "true":
         raise HTTPException(403, "Direct admin writes are disabled; use memory proposals.")
 
 

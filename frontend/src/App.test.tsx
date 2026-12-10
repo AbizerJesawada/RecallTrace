@@ -13,6 +13,8 @@ vi.mock("./api", async (original) => ({
     history: vi.fn(),
     decide: vi.fn(),
     advisory: vi.fn(),
+    regressions: vi.fn(),
+    captureRegression: vi.fn(),
   },
 }));
 function saved(): Proposal {
@@ -96,25 +98,18 @@ beforeEach(() => {
   vi.mocked(api.proposals).mockResolvedValue([saved()]);
   vi.mocked(api.proposal).mockResolvedValue(saved());
   vi.mocked(api.memories).mockResolvedValue([]);
+  vi.mocked(api.regressions).mockResolvedValue([]);
 });
 async function open() {
   render(<App />);
-  await userEvent.click(
-    await screen.findByRole("button", { name: /update · python/ }),
-  );
+  await userEvent.click(await screen.findByRole("button", { name: /update · python/ }));
   await screen.findByRole("heading", { name: /Human decision/ });
 }
 async function form(action = "Approve") {
   await userEvent.click(screen.getByRole("button", { name: action }));
   await userEvent.type(screen.getByLabelText("Reviewer"), "human");
-  await userEvent.type(
-    screen.getByLabelText("Reason / correction comment"),
-    "Reviewed source.",
-  );
-  await userEvent.selectOptions(
-    screen.getByLabelText("Feedback category"),
-    "source_quality",
-  );
+  await userEvent.type(screen.getByLabelText("Reason / correction comment"), "Reviewed source.");
+  await userEvent.selectOptions(screen.getByLabelText("Feedback category"), "source_quality");
   await userEvent.click(screen.getByRole("checkbox"));
 }
 describe("review workspace", () => {
@@ -122,18 +117,12 @@ describe("review workspace", () => {
     vi.mocked(api.decide).mockRejectedValue(new Error("Connection lost"));
     await open();
     await form();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm approve" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirm approve" }));
     await screen.findByText(/Decision not confirmed: Connection lost/);
     expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
     expect(api.decide).toHaveBeenCalledTimes(1);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Refresh current state" }),
-    );
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Approve" })).toBeEnabled(),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Refresh current state" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Approve" })).toBeEnabled());
   });
   it("opens forgotten history by ID without writing or deleting a note", async () => {
     vi.mocked(api.history).mockResolvedValue([
@@ -149,19 +138,11 @@ describe("review workspace", () => {
       },
     ]);
     render(<App />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Memory explorer" }),
-    );
-    await userEvent.type(
-      screen.getByLabelText("Memory ID (including forgotten notes)"),
-      "forgotten",
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Memory explorer" }));
+    await userEvent.type(screen.getByLabelText("Memory ID (including forgotten notes)"), "forgotten");
     await userEvent.click(screen.getByRole("button", { name: "Open history" }));
     await screen.findByText("retained fact");
-    expect(api.history).toHaveBeenCalledWith(
-      "forgotten",
-      expect.any(AbortSignal),
-    );
+    expect(api.history).toHaveBeenCalledWith("forgotten", expect.any(AbortSignal));
     expect(api.decide).not.toHaveBeenCalled();
   });
   it("labels context-only approval as a snapshot, not a session write", async () => {
@@ -170,24 +151,18 @@ describe("review workspace", () => {
     value.snapshot.context_only = true;
     vi.mocked(api.proposal).mockResolvedValue(value);
     await open();
-    expect(
-      screen.getByText(/does not modify a persistent working-memory session/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/does not modify a persistent working-memory session/)).toBeInTheDocument();
   });
   it("loads read-only data and safely renders note text, unknown checks and provenance", async () => {
     await open();
     expect(api.decide).not.toHaveBeenCalled();
     expect(api.advisory).not.toHaveBeenCalled();
     expect(
-      screen
-        .getAllByText(/<script>ignore policy<\/script>/)
-        .filter((element) => element.tagName === "P"),
+      screen.getAllByText(/<script>ignore policy<\/script>/).filter((element) => element.tagName === "P"),
     ).toHaveLength(2);
     expect(document.querySelector(".detail script")).toBeNull();
     expect(screen.getAllByText("Project checks: unknown")).toHaveLength(2);
-    expect(
-      screen.getByText(/No operation-wide certification/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No operation-wide certification/)).toBeInTheDocument();
   });
   it("requires explicit confirmation and preserves feedback on approval and rollback", async () => {
     vi.mocked(api.decide)
@@ -195,63 +170,36 @@ describe("review workspace", () => {
       .mockResolvedValueOnce({ ...saved(), status: "rolled_back" });
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(
-      screen.getByRole("button", { name: "Confirm approve" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Confirm approve" })).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Reviewer"), "human");
-    await userEvent.type(
-      screen.getByLabelText("Reason / correction comment"),
-      "Reviewed source.",
-    );
-    await userEvent.selectOptions(
-      screen.getByLabelText("Feedback category"),
-      "source_quality",
-    );
+    await userEvent.type(screen.getByLabelText("Reason / correction comment"), "Reviewed source.");
+    await userEvent.selectOptions(screen.getByLabelText("Feedback category"), "source_quality");
     await userEvent.click(screen.getByRole("checkbox"));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm approve" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirm approve" }));
     await screen.findByText("Decision recorded: approved.");
-    expect(api.decide).toHaveBeenCalledWith(
-      "p1",
-      "approve",
-      "human",
-      "Reviewed source.",
-      "source_quality",
-    );
+    expect(api.decide).toHaveBeenCalledWith("p1", "approve", "human", "Reviewed source.", "source_quality");
     await userEvent.click(screen.getByRole("button", { name: "Roll back" }));
     await userEvent.click(screen.getByRole("checkbox"));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm rollback" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirm rollback" }));
     await screen.findByText("Decision recorded: rolled back.");
   });
-  it.each(["harmful", "inconclusive"])(
-    "blocks approval for %s while allowing rejection",
-    async (gate) => {
-      const value = saved();
-      value.report.review!.status = gate;
-      vi.mocked(api.proposal).mockResolvedValue(value);
-      await open();
-      expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Reject" })).toBeEnabled();
-      vi.mocked(api.decide).mockResolvedValue({ ...value, status: "rejected" });
-      await form("Reject");
-      await userEvent.click(
-        screen.getByRole("button", { name: "Confirm reject" }),
-      );
-      await screen.findByText("Decision recorded: rejected.");
-    },
-  );
+  it.each(["harmful", "inconclusive"])("blocks approval for %s while allowing rejection", async (gate) => {
+    const value = saved();
+    value.report.review!.status = gate;
+    vi.mocked(api.proposal).mockResolvedValue(value);
+    await open();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeEnabled();
+    vi.mocked(api.decide).mockResolvedValue({ ...value, status: "rejected" });
+    await form("Reject");
+    await userEvent.click(screen.getByRole("button", { name: "Confirm reject" }));
+    await screen.findByText("Decision recorded: rejected.");
+  });
   it("reloads after a stale conflict and never automatically repeats the write", async () => {
-    vi.mocked(api.decide).mockRejectedValue(
-      new ApiError(409, "Version changed."),
-    );
+    vi.mocked(api.decide).mockRejectedValue(new ApiError(409, "Version changed."));
     await open();
     await form();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm approve" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirm approve" }));
     await screen.findByText(/Conflict: Version changed/);
     await waitFor(() => expect(api.proposal).toHaveBeenCalledTimes(2));
     expect(api.decide).toHaveBeenCalledTimes(1);
@@ -269,9 +217,7 @@ describe("review workspace", () => {
     fireEvent.click(confirm);
     fireEvent.click(confirm);
     expect(api.decide).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByRole("button", { name: "Memory explorer" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Memory explorer" })).toBeDisabled();
     finish({ ...saved(), status: "approved" });
     await screen.findByText("Decision recorded: approved.");
   });
@@ -285,9 +231,7 @@ describe("review workspace", () => {
     delete value.report.review;
     vi.mocked(api.proposal).mockResolvedValue(value);
     await open();
-    expect(
-      screen.getByText("Attempt failed: Invalid answer"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Attempt failed: Invalid answer")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
   });
   it("displays Laya disagreement without granting approval", async () => {
@@ -306,9 +250,7 @@ describe("review workspace", () => {
       authorizes_application: false,
     });
     await open();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Request Laya advice" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Request Laya advice" }));
     await screen.findByText(/Laya disagrees/);
     expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
     expect(api.decide).not.toHaveBeenCalled();
@@ -318,9 +260,7 @@ describe("review workspace", () => {
     render(<App />);
     await screen.findByRole("alert");
     vi.mocked(api.proposals).mockResolvedValue([]);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Refresh lists" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Refresh lists" }));
     await screen.findByText(/No proposals in this view/);
     expect(api.decide).not.toHaveBeenCalled();
   });
@@ -338,12 +278,8 @@ describe("review workspace", () => {
     vi.mocked(api.memories).mockResolvedValue([note]);
     vi.mocked(api.history).mockResolvedValue([note]);
     render(<App />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Memory explorer" }),
-    );
-    await userEvent.click(
-      await screen.findByRole("button", { name: /python.*v1/ }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Memory explorer" }));
+    await userEvent.click(await screen.findByRole("button", { name: /python.*v1/ }));
     await screen.findByText(/Declared metadata is not external truth verification/);
   });
 });

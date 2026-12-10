@@ -76,6 +76,14 @@ def test_fully_configured_production_has_no_errors():
     assert assert_production_ready(PRODUCTION) is None
 
 
+def test_production_rejects_legacy_direct_admin_writes():
+    issues = validate_deployment({**PRODUCTION, "RECALLTRACE_ENABLE_ADMIN_WRITES": "true"})
+    errors = {issue.code for issue in issues if issue.severity == "error"}
+    assert "legacy_admin_writes_enabled" in errors
+    with pytest.raises(DeploymentConfigurationError, match="legacy_admin_writes_enabled"):
+        assert_production_ready({**PRODUCTION, "RECALLTRACE_ENABLE_ADMIN_WRITES": "true"})
+
+
 def test_missing_scenario_directory_fails_production():
     env = {
         **PRODUCTION,

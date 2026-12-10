@@ -37,8 +37,8 @@ def main() -> int:
         copy_database(args.database, args.destination)
     else:
         # Register tables without initializing the project's normal database.
-        from recalltrace.context import tables
-        from recalltrace.memory import table, proposal_tables
+        from recalltrace.context import tables  # noqa: F401 - registers tables with Base
+        from recalltrace.memory import table, proposal_tables  # noqa: F401 - registers tables with Base
         engine = create_engine(f"sqlite:///{args.database.resolve().as_posix()}")
         try:
             migrate_database(engine)

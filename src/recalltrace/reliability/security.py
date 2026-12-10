@@ -251,6 +251,15 @@ def require_action(request: Request, action: str) -> None:
         raise HTTPException(403, f"API key lacks the '{action}' permission.")
 
 
+def require_review_workspace(request: Request) -> None:
+    """Frozen review documents can span subjects; scoped keys must fail closed."""
+
+    require_action(request, "read")
+    principal = request.state.principal
+    if principal.scoped:
+        raise HTTPException(403, "Review documents require an unscoped workspace key.")
+
+
 def client_key(request: Request) -> str:
     if forwarded_headers_trusted(request):
         forwarded = request.headers.get("x-forwarded-for", "")

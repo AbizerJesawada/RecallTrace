@@ -104,7 +104,7 @@ reported unavailable and the deterministic gate remains intact.
 
 | Item | Current status | Distribution decision |
 | --- | --- | --- |
-| RecallTrace source | No project `LICENSE` file yet | Choose and add an explicit project license before a public reusable release. |
+| RecallTrace source | MIT (see [`LICENSE`](../LICENSE)) | Reuse and modification are permitted under the MIT terms; retain the copyright and permission notice. |
 | Synthetic fixtures and evaluation labels | Authored for this repository | No real customer or third-party dataset included; document attribution in final release. |
 | Granite 4.2 8B through local Ollama | Local Ollama model metadata reports Apache-2.0 | Do not bundle weights; point users to the model's distributor and recheck its terms before release. |
 | Local Laya checkpoints | Downloaded model cards declare Apache-2.0 | Do not bundle weights; retain model-card attribution and recheck checkpoint-specific terms. |
@@ -119,3 +119,16 @@ second machine has not been checked. Its initial bundled `pip` and
 audit pass. The editable `recalltrace` project itself is not on PyPI and is
 listed by `pip-audit` as unaudited. Do not interpret this as a security
 certification.
+
+The `dev` extras include `pip-audit`, `ruff`, and `mypy`, so the local checks
+match CI:
+
+```powershell
+python -m pip install -e '.[dev]'
+python -m pip check
+python -m pip_audit --local
+python -m ruff check src tests scripts
+python -m mypy src/recalltrace/api/memory.py src/recalltrace/api/regressions.py `
+  src/recalltrace/memory/regressions.py src/recalltrace/memory/regression_lifecycle.py `
+  src/recalltrace/memory/regression_schemas.py src/recalltrace/ops/config.py
+```

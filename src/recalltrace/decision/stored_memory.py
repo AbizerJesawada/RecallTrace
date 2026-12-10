@@ -63,8 +63,15 @@ class ResolvedProposal:
     pairs: tuple[tuple[TaskRequest, TaskRequest], ...]
 
 
-def resolve_proposal(session: Session, payload: ProposalCreate) -> ResolvedProposal:
-    """Memory text is read from the database, never accepted as a reference field."""
+def resolve_proposal(
+    session: Session, payload: ProposalCreate, *, preserve_case_context: bool = False,
+) -> ResolvedProposal:
+    """Resolve database text. Internal regression replays preserve original context.
+
+    The replay adapter mutates only evidence already referenced by the confirmed
+    case; it never injects additional summarization sources into that context.
+    This option is not exposed in the request schema.
+    """
 
     change = payload.change
     guards: dict[str, dict | None] = {}
@@ -102,7 +109,7 @@ def resolve_proposal(session: Session, payload: ProposalCreate) -> ResolvedPropo
         refs = {ref.memory_id: ref for ref in case.memories}
         if len(refs) != len(case.memories):
             raise ValueError("Each case must reference a memory at most once.")
-        if change.operation != "add":
+        if change.operation != "add" and not preserve_case_context:
             if not affected <= refs.keys():
                 raise ValueError("Each case must reference all memories affected by the operation.")
             for memory_id in affected:
@@ -131,21 +138,32 @@ def resolve_proposal(session: Session, payload: ProposalCreate) -> ResolvedPropo
 
         if change.operation == "add":
             candidate_evidence = visible + [
-                TaskEvidence(change.memory_id, change.content, "memory", proposed=True)
+                TaskEvidence(
+                    change.memory_id, change.content, "memory", proposed=True,
+                    subject=change.metadata.subject if change.metadata is not None else None,
+                )
             ]
         elif change.operation == "retrieve":
-            candidate_evidence = visible + [resolved_evidence[change.memory_id]]
+            target = resolved_evidence.get(change.memory_id)
+            candidate_evidence = visible + (
+                [target] if target is not None and not refs[change.memory_id].visible else []
+            )
         elif change.operation in {"delete", "filter"}:
-            target_id = resolved_evidence[change.memory_id].evidence_id
+            target = resolved_evidence.get(change.memory_id)
+            target_id = target.evidence_id if target else None
             candidate_evidence = [item for item in visible if item.evidence_id != target_id]
         else:
-            target_id = resolved_evidence[change.memory_id].evidence_id
+            target = resolved_evidence.get(change.memory_id)
+            target_id = target.evidence_id if target else None
             removed = {
                 resolved_evidence[memory_id].evidence_id
-                for memory_id in affected - {change.memory_id}
+                for memory_id in (affected - {change.memory_id}) & resolved_evidence.keys()
             }
             candidate_evidence = [
-                replace(item, content=change.content, source_id=None, version=None, proposed=True)
+                replace(
+                    item, content=change.content, source_id=None, version=None, proposed=True,
+                    subject=item.subject if change.metadata is None else change.metadata.subject,
+                )
                 if item.evidence_id == target_id else item
                 for item in visible if item.evidence_id not in removed
             ]

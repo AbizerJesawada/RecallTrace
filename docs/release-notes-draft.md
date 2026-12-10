@@ -3,12 +3,13 @@
 RecallTrace is a local agent-memory debugging prototype. The candidate
 includes versioned memory operations, bounded retrieval/context traces, a
 tool-choosing Ollama agent whose proposed saves require human review,
-before/after preservation tests, safety gates, rollback, a localhost review
+before/after preservation tests, human-confirmed reusable regression tests with
+audited retirement/reconfirmation, safety gates, rollback, a localhost review
 workspace, and an isolated synthetic static showcase.
 
-Local checks passed: 441 backend tests, 18 frontend unit tests, five normal
-Chromium end-to-end tests, one isolated static-showcase browser test, and both
-frontend builds. The [held-out evaluation](evaluation-results.md) did **not**
+Local checks passed: 532 backend tests, 94 frontend unit tests, seven normal
+Chromium end-to-end tests, one isolated static-showcase browser test, `ruff`,
+targeted `mypy`, `prettier --check`, `pip-audit`, and both frontend builds. The [held-out evaluation](evaluation-results.md) did **not**
 meet its predeclared demo criteria: retrieval found 6/10 required notes and
 the live agent scored 7/12 strictly. A later Day 51 normalization pass raised
 development retrieval to P 0.643/R 1.000 and the already-inspected old holdout
@@ -37,15 +38,17 @@ optional Ollama and TLS profiles, a hardened systemd unit, fail-closed startup
 preflight under `RECALLTRACE_ENV=production`, JSON logging, `/health/live` and
 `/health/version`, and digest-verified online backup/restore tools. Forwarded
 headers are trusted only from `RECALLTRACE_TRUSTED_PROXIES`, with Uvicorn's own
-proxy rewrite disabled. The image was not built on the development machine
-because the Docker daemon was unavailable; the `container` CI job builds and
-smoke-tests it. See the [deployment runbook](deployment.md) and
+proxy rewrite disabled. Production defaults `RECALLTRACE_ENABLE_ADMIN_WRITES` to
+false and the preflight rejects explicitly enabling the legacy direct-CRUD path,
+so proposal review and saved regression guards cannot be bypassed accidentally.
+The image and configured container smoke test were verified locally; the
+`container` CI job repeats the build and security checks. See the [deployment runbook](deployment.md) and
 [security guide](security.md). Reversible forgetting retains version history and
 backups. AgeMem inspired the memory operations, but its reinforcement-learning
 training was not reproduced.
 
 **Publication is pending**, not scheduled automatically: there is no GitHub
-remote/public URL, remote CI observation, independent label adjudication,
-hands-on screen-reader result, or selected project source license. The
-[release audit](release-checklist.md) must be revisited before creating a tag
-or GitHub release.
+remote/public URL, remote CI observation, independent label adjudication, or
+hands-on screen-reader result. The source is released under the MIT
+[`LICENSE`](../LICENSE). The [release audit](release-checklist.md) must be
+revisited before creating a tag or GitHub release.

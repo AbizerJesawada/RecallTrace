@@ -14,10 +14,15 @@ from recalltrace.memory.proposals import (
     ProposalConflictError, ProposalNotFoundError, approve_proposal, create_proposal,
     get_proposal, list_proposals, reject_proposal, rollback_proposal,
 )
-from recalltrace.reliability.security import require_action
+from recalltrace.memory.regression_schemas import RegressionCapture, RegressionResponse
+from recalltrace.memory.regressions import capture_regression
+from recalltrace.reliability.security import require_action, require_review_workspace
 
 
-router = APIRouter(prefix="/memory-proposals", tags=["memory review"])
+router = APIRouter(
+    prefix="/memory-proposals", tags=["memory review"],
+    dependencies=[Depends(require_review_workspace)],
+)
 DatabaseSession = Annotated[Session, Depends(get_database_session)]
 ProviderDependency = Annotated[TaskProvider, Depends(get_task_provider)]
 AdvisorDependency = Annotated[LayaReviewAdvisor | None, Depends(get_laya_review_advisor)]
@@ -69,6 +74,17 @@ def advisory(proposal_id: str, request: Request, session: DatabaseSession, advis
     # Do not hold a database transaction while loading or running a local model.
     session.rollback()
     return review_saved_proposal(proposal, advisor)
+
+
+@router.post("/{proposal_id}/regressions", response_model=RegressionResponse, status_code=201)
+def save_regression(
+    proposal_id: str, payload: RegressionCapture, request: Request, session: DatabaseSession,
+) -> RegressionResponse:
+    """Confirm a reusable answer key without inference or active-memory writes."""
+
+    require_action(request, "admin")
+    return _run(capture_regression, session, proposal_id, payload,
+                principal=request.state.principal.name)
 
 
 @router.post("/{proposal_id}/approve", response_model=ProposalResponse)

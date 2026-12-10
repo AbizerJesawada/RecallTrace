@@ -5,10 +5,13 @@ from sqlalchemy import Engine, inspect
 from recalltrace.database import Base
 
 
-CURRENT_REVISION = 1
+CURRENT_REVISION = 3
 
 
 def migrate_database(engine: Engine) -> None:
+    # Register additive regression tables even for direct migration callers.
+    from recalltrace.memory.proposal_tables import RegressionMemoryRow, RegressionTestRow, RegressionLifecycleRow
+    _ = (RegressionMemoryRow, RegressionTestRow, RegressionLifecycleRow)
     if engine.dialect.name != "sqlite":
         raise ValueError("RecallTrace migrations require SQLite")
     with engine.connect() as connection:
@@ -36,6 +39,12 @@ def migrate_database(engine: Engine) -> None:
                 connection.exec_driver_sql("INSERT INTO recalltrace_schema(revision) VALUES (1)")
             else:
                 Base.metadata.create_all(connection)
+            if revision < 2:
+                # Additive append-only regression library and dependency index.
+                connection.exec_driver_sql("INSERT INTO recalltrace_schema(revision) VALUES (2)")
+            if revision < 3:
+                # Lifecycle history is additive; immutable revision-1 captures remain byte-for-byte unchanged.
+                connection.exec_driver_sql("INSERT INTO recalltrace_schema(revision) VALUES (3)")
             connection.commit()
         except Exception:
             connection.rollback()

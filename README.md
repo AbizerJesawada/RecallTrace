@@ -48,6 +48,18 @@ For a production-shaped local stack, see the
 `RECALLTRACE_ENV=production` until authentication, HTTPS enforcement, HSTS, a
 host allowlist, and a request limit are configured.
 
+## Failure → Regression Test
+
+Capture a reviewed failure as a human-confirmed reusable preservation test.
+Future proposals affecting its stored memories automatically rerun it against
+current versions; new relevant tests invalidate older pending previews. The
+interactive review UI records the expected answer and source lineage explicitly.
+Saved tests now support **audited retirement and reconfirmation**: immutable
+revision history, current-evidence review, and stale-preview checks even across
+retirement/reactivation. Active memory is not changed by these lifecycle actions.
+This is the foundation for PromiseGuard, not automatic commitment extraction.
+See the [regression workflow and limitations](docs/regression-tests.md).
+
 ## Core question
 
 Can an AI agent change its memory without losing the information
@@ -556,3 +568,7 @@ Day 30 was the research-prototype milestone and Day 42 the local-workflow
 milestone. Day 50 produced a packaged portfolio candidate, not an unconditional
 release: the frozen quality targets and several independent checks remain
 open. See the [roadmap](docs/roadmap.md) and [release audit](docs/release-checklist.md).
+
+## License
+
+RecallTrace is available under the MIT [LICENSE](LICENSE).

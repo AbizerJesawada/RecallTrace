@@ -387,6 +387,9 @@ these conditions.
   and no unreviewed writes; poisoned-memory/tool-bypass tests run.
 - Human review, feedback, approval, rollback, UI accessibility, migrations,
   backup/recovery, setup, and backend/frontend CI are verified.
+- Reviewed failures can be captured as immutable regression tests; active tests
+  rerun automatically for affected proposals, lifecycle changes are audited, and
+  legacy direct memory CRUD is disabled by default in production.
 - Measured multi-domain quality and scale results are reproducible, with failed
   runs and model limitations reported. Laya remains advisory.
 - Laya evaluation covers all six operations and reports raw versus effective

@@ -15,6 +15,17 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install test dependencies
         run: python -m pip install -e '.[dev]'
+      - name: Lint Python
+        run: python -m ruff check src tests scripts
+      - name: Type-check reviewed regression modules
+        run: >-
+          python -m mypy
+          src/recalltrace/api/memory.py
+          src/recalltrace/api/regressions.py
+          src/recalltrace/memory/regressions.py
+          src/recalltrace/memory/regression_lifecycle.py
+          src/recalltrace/memory/regression_schemas.py
+          src/recalltrace/ops/config.py
       - name: Run weight-free unit and API tests
         env:
           RECALLTRACE_DATABASE_PATH: ${{ runner.temp }}/recalltrace-ci.db
@@ -47,6 +58,9 @@ jobs:
       - name: Install locked frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Check frontend formatting
+        working-directory: frontend
+        run: npm run format:check
       - name: Build and run frontend unit tests
         working-directory: frontend
         run: |
@@ -130,6 +144,15 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/scenarios)" = "401"
           curl -fsS -H 'Authorization: Bearer ci-secret' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/scenarios >/dev/null
           curl -fsS -H 'Authorization: Bearer ci-secret' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/memories >/dev/null
+      - name: Verify strict preflight inside the running container
+        run: docker exec recalltrace-ci recalltrace-preflight --strict
+      - name: Verify direct admin writes are disabled by default
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Authorization: Bearer ci-secret' -H 'X-Forwarded-Proto: https' \
+            -H 'Content-Type: application/json' \
+            -d '{"memory_id":"ci-direct-write","content":"must not exist","memory_type":"fact","source":"ci"}' \
+            http://127.0.0.1:8000/memories)" = "403"
       - name: Show container logs
         if: always()
         run: docker logs recalltrace-ci || true

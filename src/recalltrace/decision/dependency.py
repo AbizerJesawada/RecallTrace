@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import Callable, Sequence
 
-from recalltrace.decision.task_models import TaskEvidence, TaskRequest, TaskResult
+from recalltrace.decision.task_models import TaskEvidence, TaskResult
 
 Outcome = tuple[str, str | None]
 

@@ -1,13 +1,11 @@
 from datetime import date
-import json
 
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
-from recalltrace.database import Base
-from recalltrace.context import tables
-from recalltrace.memory import proposal_tables
+from recalltrace.context import tables  # noqa: F401 - registers tables with Base
+from recalltrace.memory import proposal_tables  # noqa: F401 - registers tables with Base
 from recalltrace.memory.proposal_schemas import ProposalCreate, ProposalDecision
 from recalltrace.memory.proposals import create_proposal, approve_proposal, rollback_proposal
 from recalltrace.memory.metadata import MemoryMetadata, read_metadata

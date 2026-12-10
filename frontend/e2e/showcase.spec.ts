@@ -7,7 +7,9 @@ test("recorded showcase is static, keyboard accessible, linked, and mobile-safe"
   page.on("request", (request) => requests.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/showcase.html");
-  await expect(page.getByRole("heading", { level: 1, name: /What breaks when an AI agent changes its memory/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /What breaks when an AI agent changes its memory/ }),
+  ).toBeVisible();
   await expect(page.getByText(/RECORDED.*SYNTHETIC/)).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
@@ -23,7 +25,9 @@ test("recorded showcase is static, keyboard accessible, linked, and mobile-safe"
   await expect(page.getByRole("heading", { name: "Leave the expired offer out" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Keep the exception" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Notice the lost answer" })).toBeVisible();
-  for (const href of await page.locator('a[href^="#"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
+  for (const href of await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
     expect(href).not.toBeNull();
     expect(await page.locator(href!).count()).toBe(1);
   }

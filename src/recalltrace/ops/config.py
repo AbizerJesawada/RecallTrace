@@ -188,6 +188,15 @@ def validate_deployment(
             "Set RECALLTRACE_RATE_LIMIT to a positive requests-per-minute value.",
         ))
 
+    if _truthy(source.get("RECALLTRACE_ENABLE_ADMIN_WRITES")):
+        issues.append(Issue(
+            "error" if production else "warning",
+            "legacy_admin_writes_enabled",
+            "RECALLTRACE_ENABLE_ADMIN_WRITES exposes direct memory CRUD that "
+            "bypasses proposal and regression review. Set it to false and use "
+            "/memory-proposals for reviewed writes.",
+        ))
+
     backend = source.get("RECALLTRACE_RATE_LIMIT_BACKEND", "memory").strip().lower()
     if backend != "sqlite":
         issues.append(Issue(

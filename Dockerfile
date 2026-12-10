@@ -28,7 +28,8 @@ ENV RECALLTRACE_DATABASE_PATH=/data/recalltrace.db \
     RECALLTRACE_RATE_LIMIT_DB=/data/rate-limit.db \
     RECALLTRACE_SCENARIO_DIRECTORY=/app/data/scenarios \
     RECALLTRACE_LOG_FORMAT=json \
-    RECALLTRACE_ENV=production
+    RECALLTRACE_ENV=production \
+    RECALLTRACE_ENABLE_ADMIN_WRITES=false
 
 USER recalltrace
 

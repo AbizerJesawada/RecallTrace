@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from recalltrace.decision.stored_memory import (
     StoredMemoryConflict, assert_current_snapshots, canonical_json, digest,
-    memory_snapshot, resolve_proposal,
+    memory_snapshot, resolve_proposal, ResolvedProposal,
 )
 from recalltrace.decision.task_checks import TaskCheck
 from recalltrace.decision.task_preservation import (
@@ -144,15 +144,41 @@ def create_proposal(
 ) -> ProposalResponse:
     """Three independent model attempts per case; no active memory writes."""
 
+    from recalltrace.memory.regressions import (
+        REGRESSION_PREFIX, assert_regression_guards, resolve_regression_cases,
+        regression_registry_guards,
+    )
+
     _release_reads(session)
+    if any(case.task_id.startswith(REGRESSION_PREFIX) for case in payload.cases):
+        raise ValueError("The regression: task namespace is reserved for saved tests.")
     resolved = resolve_proposal(session, payload)
+    registry_guards = regression_registry_guards(session, payload)
+    regression_cases, regression_guards = resolve_regression_cases(session, payload)
+    if len(payload.cases) + len(regression_cases) > 20:
+        raise ProposalConflictError("Combined proposal and regression cases exceed the 20-case budget; no tests were skipped.")
+    if regression_cases:
+        replay = resolve_proposal(
+            session, payload.model_copy(update={"cases": regression_cases}),
+            preserve_case_context=True,
+        )
+        for memory_id in resolved.guards.keys() & replay.guards.keys():
+            if resolved.guards[memory_id] != replay.guards[memory_id]:
+                raise StoredMemoryConflict("Memory changed while resolving regression dependencies.")
+        resolved = ResolvedProposal(
+            {**resolved.guards, **replay.guards}, resolved.pairs + replay.pairs,
+        )
+        payload = payload.model_copy(update={"cases": payload.cases + regression_cases})
     frozen_payload = payload.model_dump(mode="json")
     _release_reads(session)  # Never hold a database transaction during inference.
     configuration = _configuration(provider)
     checks_by_task = checks_by_task or {}
     inference_started = perf_counter()
     snapshot = {
-        "schema_version": 1,
+        "schema_version": 3,
+        "regressions": regression_guards,
+        "regression_registry": registry_guards,
+        "regression_context_policy": "original_context_current_versions_intersecting_mutations",
         "input": frozen_payload,
         "guards": resolved.guards,
         "tasks": [
@@ -253,6 +279,7 @@ def create_proposal(
     proposal_id = str(uuid4())
     with _atomic(session):
         assert_current_snapshots(session, resolved.guards)
+        assert_regression_guards(session, payload, regression_guards, registry_guards)
         row = MemoryProposalRow(
             proposal_id=proposal_id, status="pending", operation=payload.change.operation,
             author=payload.author, snapshot_json=snapshot_json, report_json=report_json,
@@ -340,6 +367,11 @@ def approve_proposal(
             if report["review"]["status"] != "ready_for_review":
                 raise ProposalConflictError("Harmful or inconclusive reports cannot be applied.")
             assert_current_snapshots(session, snapshot["guards"])
+            from recalltrace.memory.regressions import assert_regression_guards
+            assert_regression_guards(
+                session, ProposalCreate.model_validate(snapshot["input"]),
+                snapshot.get("regressions", []), snapshot.get("regression_registry"),
+            )
             change = snapshot["input"]["change"]
             applied = {}
             if not snapshot["context_only"]:

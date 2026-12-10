@@ -132,6 +132,20 @@ def test_disabled_local_admin_path_still_allows_reviewed_application(client, mon
     assert client.post(f"/memory-proposals/{saved['proposal_id']}/approve", json=decision()).status_code == 200
 
 
+def test_production_defaults_to_no_direct_admin_writes(monkeypatch):
+    from fastapi import HTTPException
+    from recalltrace.api.memory import require_local_admin_writes
+
+    monkeypatch.setenv("RECALLTRACE_ENV", "production")
+    monkeypatch.delenv("RECALLTRACE_ENABLE_ADMIN_WRITES", raising=False)
+    with pytest.raises(HTTPException) as error:
+        require_local_admin_writes()
+    assert error.value.status_code == 403
+
+    monkeypatch.setenv("RECALLTRACE_ENABLE_ADMIN_WRITES", "true")
+    require_local_admin_writes()
+
+
 def test_proposal_storage_failure_returns_safe_503(client, monkeypatch):
     def unavailable(*args, **kwargs):
         raise MemoryStorageUnavailableError("Private database path and SQL.")
