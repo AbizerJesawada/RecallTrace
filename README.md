@@ -1,53 +1,107 @@
 # RecallTrace
 
-RecallTrace is an agentic AI memory debugging project.
+**Decision-preservation tests for AI-agent memory.** Preview a memory change, compare the agent's decision before and after, and require human review before activating it.
 
-It tests whether updating, summarizing, filtering, or forgetting an
-AI agent's memory changes important decisions. The backend can test exact
-stored versions, save proposals and reports, record human decisions, and
-apply or roll back a passing proposal with version checks.
+[![Quality checks](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/backend.yml)
+[![Static showcase](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml/badge.svg)](https://github.com/AbizerJesawada/RecallTrace/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Portfolio status:** an isolated [synthetic static showcase](docs/showcase.md)
-and a localhost-only interactive review workflow are available. The Day 48
-[held-out evaluation](docs/evaluation-results.md) missed its predeclared
-retrieval and live-agent answer targets. Day 51 normalization and Day 53 BM25
-retrieval now find every labelled note on the fresh v4 holdout, but precision
-is still 0.722 because related notes share terms. Day 53 also adds the
-[Decision Dependency Map](docs/decision-dependency-map.md), which reports which
-notes a decision actually depends on, and subject-scoped API keys. Day 54 adds
-action-scoped principals, a shared SQLite rate limiter, auth-failure throttling,
-optional HTTPS/HSTS enforcement, host and payload limits, and a
-[security guide](docs/security.md). Day 55 adds a production-shaped
-[deployment path](docs/deployment.md): a non-root container image, compose stack,
-TLS proxy example, hardened systemd unit, fail-closed startup preflight, JSON
-logging, and verified online backup/restore tools. Local Laya advice missed every
-harmful-priority holdout case. There is still no identity provider, encryption
-at rest, managed Redis failover, or observed public HTTPS deployment; an optional
-Redis backend now provides cross-machine rate limiting. This is a
-research prototype, not a public customer-data service. See the
-[release audit](docs/release-checklist.md).
+[Live static showcase](https://abizerjesawada.github.io/RecallTrace/) |
+[Architecture](docs/architecture.md) |
+[Security](docs/security.md) |
+[Evaluation results](docs/evaluation-results.md) |
+[Release audit](docs/release-checklist.md)
 
-[Desktop screenshot](docs/screenshots/showcase-desktop.png) ·
-[Mobile screenshot](docs/screenshots/showcase-mobile.png) ·
-[Short recorded walkthrough](docs/videos/showcase-walkthrough.webm)
+![RecallTrace synthetic showcase](docs/screenshots/showcase-desktop.png)
 
-To try only the public-safe local showcase:
+## What it does
+
+- Versions add, update, summarize, retrieve, filter, and forget operations over SQLite.
+- Runs before/after preservation tests with answer keys, checks, and no-change controls.
+- Requires human review before activating a memory change; approval and rollback are audited.
+- Captures reviewed failures as reusable regression tests with append-only retirement and reconfirmation history.
+- Includes a bounded Ollama agent, but model output never authorizes a write.
+- Adds optional API-key scopes, HTTPS/HSTS, host and payload limits, shared rate limiting, and fail-closed production preflight.
+
+## Why it matters
+
+An AI agent can silently lose a decision-critical fact when it rewrites, summarizes, filters, or forgets memory. RecallTrace treats a memory edit like a code change: preview it, test it, review it, version it, and roll it back if needed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React review workspace] --> API[FastAPI / SQLAlchemy]
+  API --> DB[(SQLite WAL)]
+  API --> Tests[Preservation and regression runner]
+  Tests --> Provider[Synthetic or Ollama provider]
+  Tests --> Review[Human review gate]
+  Review --> DB
+  API --> Ops[Preflight, backups, health]
+```
+
+## Project status
+
+RecallTrace is a **portfolio and research prototype**, not a production service. The static showcase is public-safe and synthetic; the interactive review API is designed for localhost and synthetic data. Remaining production gaps are a real identity provider/OIDC, live-database encryption at rest, a retention/purge policy, managed Redis failover, hands-on screen-reader testing, independent evaluation-label adjudication, and an observed public API deployment. See the [release audit](docs/release-checklist.md) and [security guide](docs/security.md).
+
+## Quickstart
+
+### Static showcase
+
+From `frontend/` with Node 22.12+:
 
 ```powershell
-cd frontend
 npm ci
 npm run build:showcase
 npm run preview:showcase
 ```
 
-Open `http://127.0.0.1:4173/`. For the interactive local API workflow, use
-the [setup guide](docs/setup-demo.md); keep it on localhost with synthetic
-data. The static page is prerecorded and makes no API or model calls.
+Open `http://127.0.0.1:4173/`. The isolated build is in `frontend/dist-showcase/`; it makes no API or model calls and is the artifact deployed to GitHub Pages.
 
-For a production-shaped local stack, see the
-[deployment runbook](docs/deployment.md). The image refuses to start under
-`RECALLTRACE_ENV=production` until authentication, HTTPS enforcement, HSTS, a
-host allowlist, and a request limit are configured.
+### Interactive local review
+
+From the repository root with Python 3.11+ and Node 22.12+:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m scripts.run_local_demo --database data/demo-local-01.db --serve
+```
+
+In a second terminal:
+
+```powershell
+npm run dev --prefix frontend
+```
+
+Open `http://127.0.0.1:5173`. The API binds to `127.0.0.1:8000`; the UI proxies `/api` to it. The seed creates clean, harmful, and unknown pending proposals. Keep both ports on localhost.
+
+## Verified results
+
+| Check | Result |
+| --- | --- |
+| Backend | **542 tests** passed |
+| Frontend | **96 unit tests** and **7 Playwright browser tests** passed |
+| Static showcase | Isolated build and browser/WCAG test passed |
+| CI | GitHub Actions pipeline green |
+| Backend checks | Ruff, targeted mypy, pip check, pip-audit |
+| Frontend checks | Prettier, TypeScript build, npm audit |
+| Deployment smoke test | Docker build, strict preflight, HTTPS/key rejection, direct-admin-write 403 |
+
+Evaluation results are synthetic and development-only. The fresh v4 retrieval holdout reached precision 0.722 / recall 1.000 with the deterministic oracle; the live agent reached 16/19 after an explicit value-only output contract. Laya's raw advisory priority missed all 12 labelled harmful-priority holdout cases, so it remains optional and cannot weaken the deterministic gate. See [evaluation results](docs/evaluation-results.md).
+
+## Repository map
+
+| Area | Where |
+| --- | --- |
+| Regression workflow | [docs/regression-tests.md](docs/regression-tests.md) |
+| Decision Dependency Map | [docs/decision-dependency-map.md](docs/decision-dependency-map.md) |
+| Security model | [docs/security.md](docs/security.md) |
+| Deployment and operations | [docs/deployment.md](docs/deployment.md) |
+| Local setup | [docs/setup-demo.md](docs/setup-demo.md) |
+| Review UI | [docs/review-ui.md](docs/review-ui.md) |
+| Project history | [docs/progress/](docs/progress/) |
 
 ## Failure → Regression Test
 

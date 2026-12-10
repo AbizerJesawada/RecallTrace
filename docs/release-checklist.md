@@ -1,9 +1,9 @@
 # Day 50 portfolio release audit
 
-Status: **local candidate, not tagged or published**. The date does not waive
-unchecked gates. There is no GitHub remote or public demo URL in this local
-repository. A release tag or GitHub release should follow the remaining checks,
-not stand in for them.
+Status: **portfolio candidate, pushed and CI-verified**. The date does not waive
+unchecked gates. The repository is on GitHub and the static showcase deploys to
+GitHub Pages; the interactive API remains localhost-only. A release tag and
+GitHub release should follow the remaining checks, not stand in for them.
 
 The [draft release notes](release-notes-draft.md) are prepared but unpublished.
 

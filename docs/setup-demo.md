@@ -79,7 +79,7 @@ Development settings must be frozen before the untouched Day 48 holdout run.
 
 ## Migration, backup, recovery, and reset
 
-The app applies SQLite schema revision 1 at startup. Before upgrading an
+The app applies the current SQLite schema revision (3) at startup. Before upgrading an
 existing valuable database, make an online backup to a **new** filename:
 
 ```powershell

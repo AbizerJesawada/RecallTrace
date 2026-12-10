@@ -19,8 +19,9 @@ Open `http://127.0.0.1:4173/` or `/showcase.html`. The isolated output is
 `frontend/dist-showcase/`: `index.html`, `showcase.html`, and the showcase's
 CSS/JS assets only. It can be copied to a static host after inspecting the
 files. Do **not** publish the localhost API or the interactive review UI as an
-unauthenticated public service. There is currently no GitHub remote or public
-showcase URL, so this is a packaged local demo, not an observed deployment.
+unauthenticated public service. The isolated showcase is published at
+[abizerjesawada.github.io/RecallTrace](https://abizerjesawada.github.io/RecallTrace/)
+by the `pages.yml` workflow; the interactive API remains local.
 
 The browser smoke test checks the recorded labels, three selectable cases,
 navigation targets, keyboard skip link, mobile overflow, axe-core WCAG rules,
