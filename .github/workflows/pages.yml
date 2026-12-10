@@ -33,9 +33,11 @@ jobs:
       - name: Build the isolated static showcase
         working-directory: frontend
         run: npm run build:showcase
-      - uses: actions/configure-pages@v5
+      - name: Upload a downloadable build artifact
+        uses: actions/upload-artifact@v4
         with:
-          enablement: true
+          name: static-showcase
+          path: frontend/dist-showcase
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist-showcase

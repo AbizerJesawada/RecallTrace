@@ -58,6 +58,8 @@ npm run preview:showcase
 
 Open `http://127.0.0.1:4173/`. The isolated build is in `frontend/dist-showcase/`; it makes no API or model calls and is the artifact deployed to GitHub Pages.
 
+> **One-time repository setup:** open **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions**, then rerun the **Deploy static showcase** workflow. The workflow also uploads a downloadable `static-showcase` artifact.
+
 ### Interactive local review
 
 From the repository root with Python 3.11+ and Node 22.12+:
